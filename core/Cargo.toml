@@ -1,0 +1,12 @@
+[package]
+name = "dune-core"
+description = "Dune: Imperium core rule/analysis engine"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["rlib"]
+
+[lints]
+workspace = true

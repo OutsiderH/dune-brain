@@ -1,0 +1,98 @@
+:root {
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: #e8e6e3;
+  background-color: #16181d;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.container {
+  padding: 2rem;
+  text-align: center;
+}
+
+h1 {
+  margin: 0 0 0.25rem;
+  font-size: 2.5rem;
+  letter-spacing: 0.04em;
+}
+
+.subtitle {
+  margin: 0 0 2rem;
+  color: #8f96a3;
+}
+
+.card {
+  padding: 1.5rem;
+  border: 1px solid #2b2f38;
+  border-radius: 12px;
+  background: #1d2027;
+  min-width: 22rem;
+}
+
+.hint {
+  margin-top: 0;
+  color: #aab0bc;
+  font-size: 0.9rem;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+input {
+  width: 5rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #343945;
+  border-radius: 6px;
+  background: #12141a;
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  padding: 0.45rem 0.9rem;
+  border: 0;
+  border-radius: 6px;
+  background: #c48a4a;
+  color: #16181d;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #d9a05c;
+}
+
+strong {
+  min-width: 2.5rem;
+  color: #e0b57e;
+}
+
+.error {
+  margin-bottom: 0;
+  color: #ff8a8a;
+  font-size: 0.85rem;
+}
+
+code {
+  font-family: 'Cascadia Code', Consolas, monospace;
+  color: #e0b57e;
+}

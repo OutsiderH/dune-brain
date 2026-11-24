@@ -1,0 +1,11 @@
+# Cache
+/.cache/
+
+# Frontend / Node
+/node_modules/
+/ui/dist/
+/ui/node_modules/
+
+# Rust / Tauri
+/app/gen/
+/target/

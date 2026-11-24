@@ -1,0 +1,20 @@
+[package]
+name = "dunebrain-app"
+description = "DuneBrain GUI application backend"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+name = "dunebrain_app_lib"
+crate-type = ["rlib"]
+
+[build-dependencies]
+tauri-build = "2"
+
+[dependencies]
+dune-core = { path = "../core" }
+tauri = "2"
+
+[lints]
+workspace = true
