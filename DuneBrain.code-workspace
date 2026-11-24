@@ -4,19 +4,5 @@
 			"path": "."
 		}
 	],
-	"settings": {
-		"cSpell.words": [
-			"Bootstrapper",
-			"cdylib",
-			"clippy",
-			"codegen",
-			"dunebrain",
-			"gnullvm",
-			"nsis",
-			"rlib",
-			"serde",
-			"staticlib",
-			"tauri"
-		]
-	}
+	"settings": {}
 }
