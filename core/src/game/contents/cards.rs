@@ -754,7 +754,7 @@ pub enum PiterDeVriesTwistedIntrigue {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
 #[repr(u8)]
 pub enum LeaderSource {
-    Imperium,
+    Imperium = 1,
     RiseOfIx,
     Uprising,
     UprisingChoam,
@@ -765,7 +765,7 @@ pub enum LeaderSource {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
 #[repr(u8)]
 pub enum ImperiumSource {
-    Imperium,
+    Imperium = 1,
     ImperiumPromo,
     RiseOfIx,
     RiseOfIxPromo,
@@ -785,7 +785,7 @@ pub enum ImperiumSource {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
 #[repr(u8)]
 pub enum IntrigueSource {
-    Imperium,
+    Imperium = 1,
     RiseOfIx,
     Immortality,
     Uprising,
@@ -798,7 +798,7 @@ pub enum IntrigueSource {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
 #[repr(u8)]
 pub enum ConflictSource {
-    Imperium,
+    Imperium = 1,
     RiseOfIx,
     Uprising,
     UprisingChoam,
@@ -807,46 +807,46 @@ pub enum ConflictSource {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
 #[repr(u8)]
 pub enum TechSource {
-    RiseOfIx,
+    RiseOfIx = 1,
     BloodlinesTech,
     BloodlinesChoamTech,
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
 #[repr(u8)]
 pub enum ContractSource {
-    UprisingChoam,
+    UprisingChoam = 1,
     UprisingChoamRiseOfIx,
     BloodlinesChoam,
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
 #[repr(u8)]
 pub enum CommanderSkillSource {
-    Bloodlines,
+    Bloodlines = 1,
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
 #[repr(u8)]
 pub enum ConspiracySource {
-    Conspiracy,
+    Conspiracy = 1,
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
 #[repr(u8)]
 pub enum RaidSource {
-    Conspiracy,
+    Conspiracy = 1,
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
 #[repr(u8)]
 pub enum ImperialEdictSource {
-    ConspiracyImperialEdict,
+    ConspiracyImperialEdict = 1,
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
 #[repr(u8)]
 pub enum SteersmanYrkoonNavigationSource {
-    Bloodlines,
+    Bloodlines = 1,
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
 #[repr(u8)]
 pub enum PiterDeVriesTwistedIntrigueSource {
-    Bloodlines,
+    Bloodlines = 1,
 }
 
 impl Leader {

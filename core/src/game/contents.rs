@@ -24,13 +24,13 @@ pub struct SetupInfo {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
 #[repr(u8)]
 pub enum BaseBoard {
-    DuneImperium,
+    DuneImperium = 1,
     DuneImperiumUprising,
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
 #[repr(u8)]
 pub enum ExpansionComponent {
-    RiseOfIxMain,
+    RiseOfIxMain = 1,
     ImmortalityMain,
     ImmortalityFamilyAtomic,
     UprisingChoamModule,
