@@ -1,9 +1,7 @@
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Ord, PartialOrd)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
 #[repr(u16)]
 pub enum Leader {
-    #[default]
-    None = 0,
-    AliaAtreides,
+    AliaAtreides = 1,
     ArchdukeArmandEcaz,
     BaronVladimirHarkonnen,
     Chani,
@@ -44,12 +42,10 @@ pub enum Leader {
     TessiaVernius,
     ViscountHundroMoritani,
 }
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Ord, PartialOrd)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
 #[repr(u16)]
 pub enum Imperium {
-    #[default]
-    None = 0,
-    AliasFane,
+    AliasFane = 1,
     Appropriate,
     ArrakisLiaison,
     ArrakisListener,
@@ -327,12 +323,10 @@ pub enum Imperium {
     WheelsWithinWheels,
     WormRiders,
 }
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Ord, PartialOrd)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
 #[repr(u16)]
 pub enum Intrigue {
-    #[default]
-    None = 0,
-    AdaptiveTactics,
+    AdaptiveTactics = 1,
     AdvancedWeaponry,
     AlliedArmada,
     Ambush,
@@ -463,13 +457,24 @@ pub enum Intrigue {
     WeirdingCombat,
     Windfall,
     WithdrawalAgreement,
+    // Piter De Vries' Twisted Intrigue
+    Ambitious = 50000,
+    Calculating,
+    Controlled,
+    Devious,
+    Discerning,
+    Insidious,
+    Resourceful,
+    Sadistic,
+    Shrewd,
+    Sinister,
+    Unnatural,
+    Withdrawn,
 }
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Ord, PartialOrd)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
 #[repr(u16)]
 pub enum Conflict {
-    #[default]
-    None = 0,
-    BattleForArrakeenImperium,
+    BattleForArrakeenImperium = 1,
     BattleForArrakeenUprising,
     BattleForCarthag,
     BattleForImperialBasinImperium,
@@ -510,12 +515,10 @@ pub enum Conflict {
     TradeDispute,
     TradeMonopoly,
 }
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Ord, PartialOrd)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
 #[repr(u16)]
 pub enum Tech {
-    #[default]
-    None = 0,
-    AdvancedDataAnalysis,
+    AdvancedDataAnalysis = 1,
     Artillery,
     Chaumurky,
     ChoamTransports,
@@ -552,12 +555,10 @@ pub enum Tech {
     TroopTransports,
     Windtraps,
 }
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Ord, PartialOrd)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
 #[repr(u16)]
 pub enum Contract {
-    #[default]
-    None = 0,
-    AcquireTheSpiceMustFlow,
+    AcquireTheSpiceMustFlow = 1,
     Arrakeen1,
     Arrakeen2,
     DeliverSupplies1,
@@ -594,12 +595,10 @@ pub enum Contract {
     SpiceRefinery3,
     TechNegotiation,
 }
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Ord, PartialOrd)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
 #[repr(u16)]
 pub enum CommanderSkill {
-    #[default]
-    None = 0,
-    Canny,
+    Canny = 1,
     Charismatic,
     Desperate,
     Driven,
@@ -607,12 +606,10 @@ pub enum CommanderSkill {
     Hardy,
     Loyal,
 }
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Ord, PartialOrd)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
 #[repr(u16)]
 pub enum Conspiracy {
-    #[default]
-    None = 0,
-    AccumulateTechnology,
+    AccumulateTechnology = 1,
     AliasGolgotha,
     ApplyPressure,
     AssistanceFromAHouseMinor,
@@ -656,12 +653,10 @@ pub enum Conspiracy {
     UnlockMemories,
     WhisperNetwork,
 }
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Ord, PartialOrd)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
 #[repr(u16)]
 pub enum Raid {
-    #[default]
-    None = 0,
-    Blue01,
+    Blue01 = 1,
     Blue02,
     Blue03,
     Blue04,
@@ -686,12 +681,10 @@ pub enum Raid {
     Bronze11,
     Bronze12,
 }
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Ord, PartialOrd)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
 #[repr(u16)]
 pub enum ImperialEdict {
-    #[default]
-    None = 0,
-    Immediate01,
+    Immediate01 = 1,
     Immediate02,
     Immediate03,
     Immediate04,
@@ -717,12 +710,10 @@ pub enum ImperialEdict {
     Ongoing04,
     Ongoing05,
 }
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Ord, PartialOrd)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
 #[repr(u8)]
 pub enum SteersmanYrkoonNavigation {
-    #[default]
-    None = 0,
-    Navigation01,
+    Navigation01 = 1,
     Navigation02,
     Navigation03,
     Navigation04,
@@ -732,24 +723,6 @@ pub enum SteersmanYrkoonNavigation {
     Navigation08,
     Navigation09,
     Navigation10,
-}
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Ord, PartialOrd)]
-#[repr(u8)]
-pub enum PiterDeVriesTwistedIntrigue {
-    #[default]
-    None = 0,
-    Ambitious,
-    Calculating,
-    Controlled,
-    Devious,
-    Discerning,
-    Insidious,
-    Resourceful,
-    Sadistic,
-    Shrewd,
-    Sinister,
-    Unnatural,
-    Withdrawn,
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
 #[repr(u8)]
@@ -762,96 +735,9 @@ pub enum LeaderSource {
     BloodlinesTech,
     Conspiracy,
 }
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
-#[repr(u8)]
-pub enum ImperiumSource {
-    Imperium = 1,
-    ImperiumPromo,
-    RiseOfIx,
-    RiseOfIxPromo,
-    Immortality,
-    ImmortalityPromo,
-    Uprising,
-    UprisingPromo,
-    UprisingChoam,
-    UprisingSixPlayers,
-    Bloodlines,
-    BloodlinesPromo,
-    BloodlinesChoam,
-    BloodlinesTech,
-    Conspiracy,
-    ConspiracyOverthrow,
-}
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
-#[repr(u8)]
-pub enum IntrigueSource {
-    Imperium = 1,
-    RiseOfIx,
-    Immortality,
-    Uprising,
-    UprisingChoam,
-    Bloodlines,
-    BloodlinesChoam,
-    BloodlinesTech,
-    Conspiracy,
-}
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
-#[repr(u8)]
-pub enum ConflictSource {
-    Imperium = 1,
-    RiseOfIx,
-    Uprising,
-    UprisingChoam,
-    Bloodlines,
-}
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
-#[repr(u8)]
-pub enum TechSource {
-    RiseOfIx = 1,
-    BloodlinesTech,
-    BloodlinesChoamTech,
-}
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
-#[repr(u8)]
-pub enum ContractSource {
-    UprisingChoam = 1,
-    UprisingChoamRiseOfIx,
-    BloodlinesChoam,
-}
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
-#[repr(u8)]
-pub enum CommanderSkillSource {
-    Bloodlines = 1,
-}
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
-#[repr(u8)]
-pub enum ConspiracySource {
-    Conspiracy = 1,
-}
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
-#[repr(u8)]
-pub enum RaidSource {
-    Conspiracy = 1,
-}
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
-#[repr(u8)]
-pub enum ImperialEdictSource {
-    ConspiracyImperialEdict = 1,
-}
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
-#[repr(u8)]
-pub enum SteersmanYrkoonNavigationSource {
-    Bloodlines = 1,
-}
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
-#[repr(u8)]
-pub enum PiterDeVriesTwistedIntrigueSource {
-    Bloodlines = 1,
-}
-
-impl Leader {
-    pub const fn get_by_source(source: LeaderSource) -> &'static [Leader] {
-        match source {
+impl LeaderSource {
+    pub const fn build_for(self) -> &'static [Leader] {
+        match self {
             LeaderSource::Imperium => &[
                 Leader::BaronVladimirHarkonnen,
                 Leader::CountessArianaThorvald,
@@ -905,14 +791,39 @@ impl Leader {
         }
     }
 }
-impl Imperium {
-    pub const fn get_by_source(source: ImperiumSource) -> &'static [Imperium] {
-        match source {
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
+#[repr(u8)]
+pub enum ImperiumSource {
+    Imperium = 1,
+    ImperiumPromo,
+    RiseOfIx,
+    RiseOfIxPromo,
+    Immortality,
+    ImmortalityPromo,
+    Uprising,
+    UprisingPromo,
+    UprisingChoam,
+    UprisingSixPlayers,
+    Bloodlines,
+    BloodlinesPromo,
+    BloodlinesChoam,
+    BloodlinesTech,
+    Conspiracy,
+    ConspiracyOverthrow,
+}
+impl ImperiumSource {
+    pub const fn build_imperium_for(self) -> &'static [Imperium] {
+        match self {
             ImperiumSource::Imperium => &[
                 Imperium::ArrakisLiaison,
                 Imperium::ArrakisRecruiter,
+                Imperium::ArrakisRecruiter,
+                Imperium::AssassinationMission,
                 Imperium::AssassinationMission,
                 Imperium::BeneGesseritInitiate,
+                Imperium::BeneGesseritInitiate,
+                Imperium::BeneGesseritSister,
+                Imperium::BeneGesseritSister,
                 Imperium::BeneGesseritSister,
                 Imperium::Carryall,
                 Imperium::Chani,
@@ -925,46 +836,65 @@ impl Imperium {
                 Imperium::DuncanIdaho,
                 Imperium::DuneTheDesertPlanet,
                 Imperium::FedaykinDeathCommando,
+                Imperium::FedaykinDeathCommando,
                 Imperium::FirmGrip,
                 Imperium::Foldspace,
                 Imperium::FremenCamp,
+                Imperium::FremenCamp,
                 Imperium::GeneManipulation,
+                Imperium::GeneManipulation,
+                Imperium::GuildAdministrator,
                 Imperium::GuildAdministrator,
                 Imperium::GuildAmbassador,
                 Imperium::GuildBankers,
                 Imperium::GunThopter,
+                Imperium::GunThopter,
                 Imperium::GurneyHalleck,
+                Imperium::ImperialSpy,
                 Imperium::ImperialSpy,
                 Imperium::KwisatzHaderach,
                 Imperium::LadyJessica,
                 Imperium::LietKynes,
                 Imperium::MissionariaProtectiva,
+                Imperium::MissionariaProtectiva,
                 Imperium::Opulence,
                 Imperium::OtherMemory,
                 Imperium::PiterDeVries,
                 Imperium::PowerPlay,
+                Imperium::PowerPlay,
+                Imperium::PowerPlay,
                 Imperium::Reconnaissance,
                 Imperium::ReverendMotherMohiam,
                 Imperium::SardaukarInfantry,
+                Imperium::SardaukarInfantry,
+                Imperium::SardaukarLegion,
                 Imperium::SardaukarLegion,
                 Imperium::Scout,
+                Imperium::Scout,
                 Imperium::SeekAllies,
+                Imperium::ShiftingAllegiances,
                 Imperium::ShiftingAllegiances,
                 Imperium::SietchReverendMother,
                 Imperium::SignetRing,
                 Imperium::SmugglersThopter,
+                Imperium::SmugglersThopter,
+                Imperium::SpaceTravel,
                 Imperium::SpaceTravel,
                 Imperium::SpiceHunter,
+                Imperium::SpiceHunter,
+                Imperium::SpiceSmugglers,
                 Imperium::SpiceSmugglers,
                 Imperium::Stilgar,
                 Imperium::TestOfHumanity,
                 Imperium::TheSpiceMustFlowImperium,
+                Imperium::TheVoice,
                 Imperium::TheVoice,
                 Imperium::ThufirHawat,
             ],
             ImperiumSource::ImperiumPromo => &[
                 Imperium::DuncanLoyalBlade,
                 Imperium::JessicaOfArrakis,
+                Imperium::WormRiders,
                 Imperium::WormRiders,
             ],
             ImperiumSource::RiseOfIx => &[
@@ -977,23 +907,29 @@ impl Imperium {
                 Imperium::EmbeddedAgent,
                 Imperium::EsmarTuek,
                 Imperium::FreighterFleet,
+                Imperium::FreighterFleet,
                 Imperium::FullScaleAssault,
                 Imperium::GuildAccord,
                 Imperium::GuildChiefAdministrator,
                 Imperium::ImperialBashar,
                 Imperium::ImperialShockTrooper,
                 Imperium::InTheShadows,
+                Imperium::InTheShadows,
                 Imperium::IxGuildCompact,
+                Imperium::IxianEngineer,
                 Imperium::IxianEngineer,
                 Imperium::Jamis,
                 Imperium::LandingRights,
                 Imperium::LocalFence,
+                Imperium::NegotiatedWithdrawal,
                 Imperium::NegotiatedWithdrawal,
                 Imperium::SatelliteBan,
                 Imperium::Sayyadina,
                 Imperium::ShaiHulud,
                 Imperium::SpiceTrader,
                 Imperium::Treachery,
+                Imperium::Treachery,
+                Imperium::Truthsayer,
                 Imperium::Truthsayer,
                 Imperium::WaterPeddler,
                 Imperium::WebOfPower,
@@ -1001,26 +937,18 @@ impl Imperium {
             ],
             ImperiumSource::RiseOfIxPromo => &[Imperium::BoundlessAmbition],
             ImperiumSource::Immortality => &[
-                Imperium::BeguilingPheromones,
                 Imperium::BeneTleilaxLab,
                 Imperium::BeneTleilaxResearcher,
                 Imperium::BlankSlate,
-                Imperium::Chairdog,
                 Imperium::ClandestineMeeting,
-                Imperium::Contaminator,
-                Imperium::CorrinoGenes,
                 Imperium::CorruptSmuggler,
                 Imperium::DissectingKit,
+                Imperium::DissectingKit,
                 Imperium::Experimentation,
-                Imperium::FaceDancer,
-                Imperium::FaceDancerInitiate,
                 Imperium::ForHumanity,
-                Imperium::FromTheTanks,
-                Imperium::Ghola,
-                Imperium::GuildImpersonator,
+                Imperium::HighPriorityTravel,
                 Imperium::HighPriorityTravel,
                 Imperium::ImperiumCeremony,
-                Imperium::IndustrialEspionage,
                 Imperium::InterstellarConspiracy,
                 Imperium::KeysToPower,
                 Imperium::LisanAlGaib,
@@ -1028,29 +956,25 @@ impl Imperium {
                 Imperium::Occupation,
                 Imperium::OrganMerchants,
                 Imperium::PlannedCoupling,
+                Imperium::PlannedCoupling,
                 Imperium::ReclaimedForces,
                 Imperium::ReplacementEyes,
                 Imperium::SardaukarQuartermaster,
-                Imperium::ScientificBreakthrough,
                 Imperium::ShadoutMapes,
                 Imperium::ShowOfStrength,
-                Imperium::SligFarmer,
+                Imperium::SpiritualFervor,
                 Imperium::SpiritualFervor,
                 Imperium::StillsuitManufacturer,
-                Imperium::StitchedHorror,
-                Imperium::SubjectX137,
                 Imperium::ThroneRoomPolitics,
-                Imperium::TleilaxuInfiltrator,
+                Imperium::TleilaxuMaster,
                 Imperium::TleilaxuMaster,
                 Imperium::TleilaxuSurgeon,
-                Imperium::TwistedMentat,
-                Imperium::UnnaturalReflexes,
-                Imperium::Usurp,
             ],
-            ImperiumSource::ImmortalityPromo => &[Imperium::PiterGeniusAdvisor],
             ImperiumSource::Uprising => &[
                 Imperium::BeneGesseritOperative,
+                Imperium::BeneGesseritOperative,
                 Imperium::BranchingPath,
+                Imperium::CalculusOfPower,
                 Imperium::CalculusOfPower,
                 Imperium::CapturedMentat,
                 Imperium::ChaniCleverTactician,
@@ -1061,7 +985,9 @@ impl Imperium {
                 Imperium::DangerousRhetoric,
                 Imperium::DesertPower,
                 Imperium::DesertSurvival,
+                Imperium::DesertSurvival,
                 Imperium::Diplomacy,
+                Imperium::DoubleAgent,
                 Imperium::DoubleAgent,
                 Imperium::DuneTheDesertPlanet,
                 Imperium::EcologicalTestingStation,
@@ -1075,6 +1001,8 @@ impl Imperium {
                 Imperium::Leadership,
                 Imperium::LongLiveTheFighters,
                 Imperium::MakerKeeper,
+                Imperium::MakerKeeper,
+                Imperium::MaulaPistol,
                 Imperium::MaulaPistol,
                 Imperium::NorthernWatermaster,
                 Imperium::Overthrow,
@@ -1082,18 +1010,23 @@ impl Imperium {
                 Imperium::PrepareTheWay,
                 Imperium::PriceIsNoObject,
                 Imperium::PublicSpectacle,
+                Imperium::PublicSpectacle,
+                Imperium::RebelSupplier,
                 Imperium::RebelSupplier,
                 Imperium::Reconnaissance,
                 Imperium::ReliableInformant,
+                Imperium::SardaukarCoordination,
                 Imperium::SardaukarCoordination,
                 Imperium::SardaukarSoldier,
                 Imperium::SeekAllies,
                 Imperium::Shishakli,
                 Imperium::SignetRing,
                 Imperium::SmugglersHarvester,
+                Imperium::SmugglersHarvester,
                 Imperium::SmugglersHaven,
                 Imperium::SouthernElders,
                 Imperium::SpaceTimeFolding,
+                Imperium::SpacingGuildsFavor,
                 Imperium::SpacingGuildsFavor,
                 Imperium::SpyNetwork,
                 Imperium::Steersman,
@@ -1103,9 +1036,13 @@ impl Imperium {
                 Imperium::TheSpiceMustFlowUprising,
                 Imperium::TreacherousManeuver,
                 Imperium::TreadInDarkness,
+                Imperium::TreadInDarkness,
+                Imperium::Truthtrance,
                 Imperium::Truthtrance,
                 Imperium::UndercoverAsset,
                 Imperium::UnswervingLoyalty,
+                Imperium::UnswervingLoyalty,
+                Imperium::WeirdingWoman,
                 Imperium::WeirdingWoman,
                 Imperium::WheelsWithinWheels,
             ],
@@ -1143,6 +1080,7 @@ impl Imperium {
             ImperiumSource::Bloodlines => &[
                 Imperium::ArrakisObserver,
                 Imperium::Bombast,
+                Imperium::Bombast,
                 Imperium::CommandCenter,
                 Imperium::DisruptionTactics,
                 Imperium::EliminateAllies,
@@ -1153,14 +1091,18 @@ impl Imperium {
                 Imperium::IBelieve,
                 Imperium::ImperialThroneship,
                 Imperium::IntelligenceTraining,
+                Imperium::IntelligenceTraining,
                 Imperium::LitanyAgainstFear,
                 Imperium::PointingTheWay,
                 Imperium::PossibleFutures,
                 Imperium::QuashRebellion,
+                Imperium::QuashRebellion,
+                Imperium::Sandwalk,
                 Imperium::Sandwalk,
                 Imperium::SardaukarStandard,
                 Imperium::ShroudedCounsel,
                 Imperium::SouthernFaith,
+                Imperium::UrgentShigawire,
                 Imperium::UrgentShigawire,
             ],
             ImperiumSource::BloodlinesPromo => &[
@@ -1171,9 +1113,13 @@ impl Imperium {
                 Imperium::ChoamDemands,
                 Imperium::CorruptBureaucrat,
                 Imperium::DeliveryLogistics,
+                Imperium::DeliveryLogistics,
                 Imperium::MercantileAffairs,
             ],
-            ImperiumSource::BloodlinesTech => &[Imperium::IxianAmbassador],
+            ImperiumSource::BloodlinesTech => &[
+                Imperium::IxianAmbassador,
+                Imperium::IxianAmbassador,
+            ],
             ImperiumSource::Conspiracy => &[
                 Imperium::AliasFane,
                 Imperium::ArrakisListener,
@@ -1181,21 +1127,26 @@ impl Imperium {
                 Imperium::BeneGesseritSpy,
                 Imperium::CoConspirator,
                 Imperium::CombinedForces,
+                Imperium::CombinedForces,
                 Imperium::Conspirator,
                 Imperium::Contemplation,
                 Imperium::CoreConspiracy,
+                Imperium::Dealmaking,
                 Imperium::Dealmaking,
                 Imperium::DeepConnections,
                 Imperium::DuneTarot,
                 Imperium::EmperorsCouncil,
                 Imperium::EnhancedFaceDancer,
+                Imperium::EnhancedFaceDancer,
                 Imperium::Escort,
                 Imperium::FaroksFalcon,
+                Imperium::FedaykinCommander,
                 Imperium::FedaykinCommander,
                 Imperium::FreeTrader,
                 Imperium::GoldenElixirOfLife,
                 Imperium::GuildAttendant,
                 Imperium::GuildNegotiator,
+                Imperium::InTheNameOfMuadDib,
                 Imperium::InTheNameOfMuadDib,
                 Imperium::Lasgun,
                 Imperium::MasterResearcher,
@@ -1207,23 +1158,69 @@ impl Imperium {
                 Imperium::ShadowCouncil,
                 Imperium::Shapeshifting,
                 Imperium::SpiceMerchant,
+                Imperium::SpiceMerchant,
                 Imperium::SwayOfTheGuild,
                 Imperium::TheVoiceUnleashed,
+                Imperium::TleilaxuGeneticist,
+                Imperium::TleilaxuGeneticist,
                 Imperium::TleilaxuGeneticist,
                 Imperium::UnseenHand,
                 Imperium::UnstoppableCrusade,
                 Imperium::VictoryPlaza,
                 Imperium::WarVeteran,
+                Imperium::WarVeteran,
             ],
             ImperiumSource::ConspiracyOverthrow => &[Imperium::TheSpiceMustFlowOverthrow],
+            _ => &[],
+        }
+    }
+
+    pub const fn build_tleilaxu_for(self) -> &'static [Imperium] {
+        match self {
+            ImperiumSource::Immortality => &[
+                Imperium::BeguilingPheromones,
+                Imperium::Chairdog,
+                Imperium::Contaminator,
+                Imperium::CorrinoGenes,
+                Imperium::FaceDancer,
+                Imperium::FaceDancerInitiate,
+                Imperium::FromTheTanks,
+                Imperium::Ghola,
+                Imperium::GuildImpersonator,
+                Imperium::IndustrialEspionage,
+                Imperium::ScientificBreakthrough,
+                Imperium::SligFarmer,
+                Imperium::StitchedHorror,
+                Imperium::SubjectX137,
+                Imperium::TleilaxuInfiltrator,
+                Imperium::TwistedMentat,
+                Imperium::UnnaturalReflexes,
+                Imperium::Usurp,
+            ],
+            ImperiumSource::ImmortalityPromo => &[Imperium::PiterGeniusAdvisor],
+            _ => &[],
         }
     }
 }
-impl Intrigue {
-    pub const fn get_by_source(source: IntrigueSource) -> &'static [Intrigue] {
-        match source {
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
+#[repr(u8)]
+pub enum IntrigueSource {
+    Imperium = 1,
+    RiseOfIx,
+    Immortality,
+    Uprising,
+    UprisingChoam,
+    Bloodlines,
+    BloodlinesChoam,
+    BloodlinesTech,
+    Conspiracy,
+}
+impl IntrigueSource {
+    pub const fn build_for(self) -> &'static [Intrigue] {
+        match self {
             IntrigueSource::Imperium => &[
                 Intrigue::AlliedArmada,
+                Intrigue::Ambush,
                 Intrigue::Ambush,
                 Intrigue::BinduSuspension,
                 Intrigue::Bribery,
@@ -1235,14 +1232,19 @@ impl Intrigue {
                 Intrigue::CouncilorsDispensation,
                 Intrigue::DemandRespect,
                 Intrigue::DispatchAnEnvoy,
+                Intrigue::DispatchAnEnvoy,
                 Intrigue::DoubleCross,
                 Intrigue::FavoredSubject,
                 Intrigue::GuildAuthorization,
                 Intrigue::Infiltrate,
                 Intrigue::KnowTheirWays,
                 Intrigue::MasterTactician,
+                Intrigue::MasterTactician,
+                Intrigue::MasterTactician,
                 Intrigue::PlansWithinPlans,
                 Intrigue::PoisonSnooper,
+                Intrigue::PoisonSnooper,
+                Intrigue::PrivateArmy,
                 Intrigue::PrivateArmy,
                 Intrigue::RapidMobilization,
                 Intrigue::RecruitmentMission,
@@ -1283,11 +1285,15 @@ impl Intrigue {
                 Intrigue::DisguisedBureaucrat,
                 Intrigue::EconomicPositioning,
                 Intrigue::GruesomeSacrifice,
+                Intrigue::GruesomeSacrifice,
                 Intrigue::HarvestCells,
+                Intrigue::HarvestCells,
+                Intrigue::IllicitDealings,
                 Intrigue::IllicitDealings,
                 Intrigue::ShadowyBargain,
                 Intrigue::StudyMelange,
                 Intrigue::TleilaxuPuppet,
+                Intrigue::ViciousTalents,
                 Intrigue::ViciousTalents,
             ],
             IntrigueSource::Uprising => &[
@@ -1295,13 +1301,17 @@ impl Intrigue {
                 Intrigue::CallToArms,
                 Intrigue::ChangeAllegiances,
                 Intrigue::ContingencyPlan,
+                Intrigue::ContingencyPlan,
+                Intrigue::ContingencyPlan,
                 Intrigue::CouncilorsAmbition,
                 Intrigue::Crysknife,
                 Intrigue::Cunning,
                 Intrigue::DepartForArrakis,
                 Intrigue::DesertMouse,
                 Intrigue::Detonation,
+                Intrigue::Detonation,
                 Intrigue::Devour,
+                Intrigue::Distraction,
                 Intrigue::Distraction,
                 Intrigue::FindWeakness,
                 Intrigue::GoToGround,
@@ -1319,6 +1329,7 @@ impl Intrigue {
                 Intrigue::ShaddamsFavor,
                 Intrigue::ShadowAlliance,
                 Intrigue::SietchRitual,
+                Intrigue::SpecialMission,
                 Intrigue::SpecialMission,
                 Intrigue::SpiceIsPower,
                 Intrigue::SpringTheTrap,
@@ -1358,10 +1369,14 @@ impl Intrigue {
             IntrigueSource::Conspiracy => &[
                 Intrigue::Betrayal,
                 Intrigue::DangerousConspirator,
+                Intrigue::DangerousConspirator,
+                Intrigue::EnvoyTeam,
                 Intrigue::EnvoyTeam,
                 Intrigue::GalvanizeSupport,
                 Intrigue::GrandConspirator,
+                Intrigue::GrandConspirator,
                 Intrigue::Machinate,
+                Intrigue::RaidingParty,
                 Intrigue::RaidingParty,
                 Intrigue::SaveYourStrength,
                 Intrigue::SpoilsOfWar,
@@ -1372,9 +1387,18 @@ impl Intrigue {
         }
     }
 }
-impl Conflict {
-    pub const fn get_by_source(source: ConflictSource) -> &'static [Conflict] {
-        match source {
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
+#[repr(u8)]
+pub enum ConflictSource {
+    Imperium = 1,
+    RiseOfIx,
+    Uprising,
+    UprisingChoam,
+    Bloodlines,
+}
+impl ConflictSource {
+    pub const fn build_for(self) -> &'static [Conflict] {
+        match self {
             ConflictSource::Imperium => &[
                 Conflict::BattleForArrakeenImperium,
                 Conflict::BattleForCarthag,
@@ -1428,9 +1452,16 @@ impl Conflict {
         }
     }
 }
-impl Tech {
-    pub const fn get_by_source(source: TechSource) -> &'static [Tech] {
-        match source {
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
+#[repr(u8)]
+pub enum TechSource {
+    RiseOfIx = 1,
+    BloodlinesTech,
+    BloodlinesChoamTech,
+}
+impl TechSource {
+    pub const fn build_for(self) -> &'static [Tech] {
+        match self {
             TechSource::RiseOfIx => &[
                 Tech::Artillery,
                 Tech::Chaumurky,
@@ -1474,9 +1505,16 @@ impl Tech {
         }
     }
 }
-impl Contract {
-    pub const fn get_by_source(source: ContractSource) -> &'static [Contract] {
-        match source {
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
+#[repr(u8)]
+pub enum ContractSource {
+    UprisingChoam = 1,
+    UprisingChoamRiseOfIx,
+    BloodlinesChoam,
+}
+impl ContractSource {
+    pub const fn build_for(self) -> &'static [Contract] {
+        match self {
             ContractSource::UprisingChoam => &[
                 Contract::AcquireTheSpiceMustFlow,
                 Contract::Arrakeen1,
@@ -1522,9 +1560,14 @@ impl Contract {
         }
     }
 }
-impl CommanderSkill {
-    pub const fn get_by_source(source: CommanderSkillSource) -> &'static [CommanderSkill] {
-        match source {
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
+#[repr(u8)]
+pub enum CommanderSkillSource {
+    Bloodlines = 1,
+}
+impl CommanderSkillSource {
+    pub const fn build_for(self) -> &'static [CommanderSkill] {
+        match self {
             CommanderSkillSource::Bloodlines => &[
                 CommanderSkill::Canny,
                 CommanderSkill::Charismatic,
@@ -1537,9 +1580,14 @@ impl CommanderSkill {
         }
     }
 }
-impl Conspiracy {
-    pub const fn get_by_source(source: ConspiracySource) -> &'static [Conspiracy] {
-        match source {
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
+#[repr(u8)]
+pub enum ConspiracySource {
+    Conspiracy = 1,
+}
+impl ConspiracySource {
+    pub const fn build_for(self) -> &'static [Conspiracy] {
+        match self {
             ConspiracySource::Conspiracy => &[
                 Conspiracy::AccumulateTechnology,
                 Conspiracy::AliasGolgotha,
@@ -1588,9 +1636,14 @@ impl Conspiracy {
         }
     }
 }
-impl Raid {
-    pub const fn get_by_source(source: RaidSource) -> &'static [Raid] {
-        match source {
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
+#[repr(u8)]
+pub enum RaidSource {
+    Conspiracy = 1,
+}
+impl RaidSource {
+    pub const fn build_for(self) -> &'static [Raid] {
+        match self {
             RaidSource::Conspiracy => &[
                 Raid::Blue01,
                 Raid::Blue02,
@@ -1620,9 +1673,14 @@ impl Raid {
         }
     }
 }
-impl ImperialEdict {
-    pub const fn get_by_source(source: ImperialEdictSource) -> &'static [ImperialEdict] {
-        match source {
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
+#[repr(u8)]
+pub enum ImperialEdictSource {
+    ConspiracyImperialEdict = 1,
+}
+impl ImperialEdictSource {
+    pub const fn build_for(self) -> &'static [ImperialEdict] {
+        match self {
             ImperialEdictSource::ConspiracyImperialEdict => &[
                 ImperialEdict::Immediate01,
                 ImperialEdict::Immediate02,
@@ -1653,11 +1711,14 @@ impl ImperialEdict {
         }
     }
 }
-impl SteersmanYrkoonNavigation {
-    pub const fn get_by_source(
-        source: SteersmanYrkoonNavigationSource,
-    ) -> &'static [SteersmanYrkoonNavigation] {
-        match source {
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
+#[repr(u8)]
+pub enum SteersmanYrkoonNavigationSource {
+    Bloodlines = 1,
+}
+impl SteersmanYrkoonNavigationSource {
+    pub const fn build_for(self) -> &'static [SteersmanYrkoonNavigation] {
+        match self {
             SteersmanYrkoonNavigationSource::Bloodlines => &[
                 SteersmanYrkoonNavigation::Navigation01,
                 SteersmanYrkoonNavigation::Navigation02,
@@ -1673,24 +1734,27 @@ impl SteersmanYrkoonNavigation {
         }
     }
 }
-impl PiterDeVriesTwistedIntrigue {
-    pub const fn get_by_source(
-        source: PiterDeVriesTwistedIntrigueSource,
-    ) -> &'static [PiterDeVriesTwistedIntrigue] {
-        match source {
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Ord, PartialOrd)]
+#[repr(u8)]
+pub enum PiterDeVriesTwistedIntrigueSource {
+    Bloodlines = 1,
+}
+impl PiterDeVriesTwistedIntrigueSource {
+    pub const fn build_for(self) -> &'static [Intrigue] {
+        match self {
             PiterDeVriesTwistedIntrigueSource::Bloodlines => &[
-                PiterDeVriesTwistedIntrigue::Ambitious,
-                PiterDeVriesTwistedIntrigue::Calculating,
-                PiterDeVriesTwistedIntrigue::Controlled,
-                PiterDeVriesTwistedIntrigue::Devious,
-                PiterDeVriesTwistedIntrigue::Discerning,
-                PiterDeVriesTwistedIntrigue::Insidious,
-                PiterDeVriesTwistedIntrigue::Resourceful,
-                PiterDeVriesTwistedIntrigue::Sadistic,
-                PiterDeVriesTwistedIntrigue::Shrewd,
-                PiterDeVriesTwistedIntrigue::Sinister,
-                PiterDeVriesTwistedIntrigue::Unnatural,
-                PiterDeVriesTwistedIntrigue::Withdrawn,
+                Intrigue::Ambitious,
+                Intrigue::Calculating,
+                Intrigue::Controlled,
+                Intrigue::Devious,
+                Intrigue::Discerning,
+                Intrigue::Insidious,
+                Intrigue::Resourceful,
+                Intrigue::Sadistic,
+                Intrigue::Shrewd,
+                Intrigue::Sinister,
+                Intrigue::Unnatural,
+                Intrigue::Withdrawn,
             ],
         }
     }

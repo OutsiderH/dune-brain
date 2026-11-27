@@ -1,5 +1,5 @@
 use crate::{
-    analysis::{AllocArrayHandle, PlayerSeat},
+    analysis::{AllocSpanHandle, PlayerSeat},
     game::contents::cards::{Conflict, Imperium, Intrigue},
 };
 
@@ -9,13 +9,13 @@ const MAX_POSSIBLE_LOCATIONS: usize = 22; // TODO: placeholder, not determined y
 pub(crate) struct CoreObservation {
     round: u8,
     phase: Option<Phase>,
-    current_conflict: Conflict,
+    current_conflict: Option<Conflict>,
     first_player_token: PlayerSeat,
     imperium_row: [Imperium; 5],
-    imperium_deck_delta: AllocArrayHandle<Imperium>,
-    intrigue_deck_delta: AllocArrayHandle<Intrigue>,
-    factions: [Faction; 4],                        // * Meta not in observation
-    locations: [Location; MAX_POSSIBLE_LOCATIONS], // * Meta not in observation
+    imperium_deck_delta: Option<AllocSpanHandle<Imperium>>,
+    intrigue_deck_delta: Option<AllocSpanHandle<Intrigue>>,
+    factions: [Faction; 4],
+    locations: [Location; MAX_POSSIBLE_LOCATIONS],
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[repr(u8)]
@@ -40,6 +40,14 @@ pub(crate) struct Location {
 pub(crate) struct LocationTokens {
     bits: u16,
 }
+impl LocationTokens {
+    pub fn exists(self: &LocationTokens, flag: LocationTokensFlag) -> bool {
+        self.bits & flag as u16 != 0
+    }
+    pub fn not_exists(self: &LocationTokens, flag: LocationTokensFlag) -> bool {
+        self.bits & (flag as u16 ^ 0xFFF) != 0
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[repr(u16)]
@@ -56,10 +64,4 @@ pub(crate) enum LocationTokensFlag {
     Player4TheVoice = 1 << 9,
     SixPlayers1TheVoice = 1 << 10,
     SixPlayers2TheVoice = 1 << 11,
-}
-
-impl LocationTokens {
-    pub fn get(self: &LocationTokens, flag: LocationTokensFlag) -> bool {
-        self.bits & flag as u16 != 0
-    }
 }
