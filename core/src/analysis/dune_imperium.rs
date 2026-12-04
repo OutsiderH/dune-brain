@@ -1,6 +1,6 @@
 use crate::{
     analysis::{AllocSpanHandle, ImperiumBelief, IntrigueBelief, PlayerSeat},
-    game::contents::cards::{Imperium, Leader},
+    game::contents::card_like::{Imperium, Leader},
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

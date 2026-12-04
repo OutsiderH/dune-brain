@@ -1,4 +1,4 @@
-use crate::game::contents::cards::Tech;
+use crate::game::contents::card_like::Tech;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub(crate) struct RiseOfIxMainObservation {

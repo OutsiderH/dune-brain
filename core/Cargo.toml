@@ -8,5 +8,13 @@ publish.workspace = true
 [lib]
 crate-type = ["rlib"]
 
+[build-dependencies]
+serde = { version = "1", features = ["derive"] }
+
+toml = { version = "1", default-features = false, features = [
+    "parse",
+    "serde",
+] }
+
 [lints]
 workspace = true

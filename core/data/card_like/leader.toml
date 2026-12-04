@@ -1,0 +1,49 @@
+# Categories describe the decks. The order of entries within each source is deck order.
+# An entry has one dotted source path, with an optional leading promo segment.
+# IDs start at 1 and follow entry order within each file.
+# Omitted copies defaults to one.
+# Omit display_name for unnamed cards.
+
+leader = [
+    { id = 1, display_name = "Baron Vladimir Harkonnen", source = "imperium" },
+    { id = 2, display_name = "Countess Ariana Thorvald", source = "imperium" },
+    { id = 3, display_name = "Count Ilban Richese", source = "imperium" },
+    { id = 4, display_name = "Duke Leto Atreides", source = "imperium" },
+    { id = 5, display_name = "Earl Memnon Thorvald", source = "imperium" },
+    { id = 6, display_name = "Glossu \"The Beast\" Rabban", source = "imperium" },
+    { id = 7, display_name = "Helena Richese", source = "imperium" },
+    { id = 8, display_name = "Paul Atreides", source = "imperium" },
+    { id = 9, display_name = "Archduke Armand Ecaz", source = "rise_of_ix" },
+    { id = 10, display_name = "Ilesa Ecaz", source = "rise_of_ix" },
+    { id = 11, display_name = "Prince Rhombur Vernius", source = "rise_of_ix" },
+    { id = 12, display_name = "\"Princess\" Yuna Moritani", source = "rise_of_ix" },
+    { id = 13, display_name = "Tessia Vernius", source = "rise_of_ix" },
+    { id = 14, display_name = "Viscount Hundro Moritani", source = "rise_of_ix" },
+    { id = 15, display_name = "Feyd-Rautha Harkonnen", source = "uprising" },
+    { id = 16, display_name = "Gurney Halleck", source = "uprising" },
+    { id = 17, display_name = "Lady Amber Metulli", source = "uprising" },
+    { id = 18, display_name = "Lady Jessica", source = "uprising" },
+    { id = 19, display_name = "Lady Margot Fenring", source = "uprising" },
+    { id = 20, display_name = "Muad'Dib", source = "uprising" },
+    { id = 21, display_name = "Princess Irulan", source = "uprising" },
+    { id = 22, display_name = "Staban Tuek", source = "uprising" },
+    { id = 23, display_name = "Shaddam Corrino IV", source = "uprising.choam" },
+    { id = 24, display_name = "Chani", source = "bloodlines" },
+    { id = 25, display_name = "Count Hasimir Fenring", source = "bloodlines" },
+    { id = 26, display_name = "Duncan Idaho", source = "bloodlines" },
+    { id = 27, display_name = "Esmar Tuek", source = "bloodlines" },
+    { id = 28, display_name = "Gaius Helen Mohiam", source = "bloodlines" },
+    { id = 29, display_name = "Liet Kynes", source = "bloodlines" },
+    { id = 30, display_name = "Piter de Vries", source = "bloodlines" },
+    { id = 31, display_name = "Steersman Y'rkoon", source = "bloodlines" },
+    { id = 32, display_name = "Kota Odax of Ix", source = "bloodlines.tech" },
+    { id = 33, display_name = "Alia Atreides", source = "conspiracy" },
+    { id = 34, display_name = "Count Gorlu Synoche", source = "conspiracy" },
+    { id = 35, display_name = "Edric", source = "conspiracy" },
+    { id = 36, display_name = "Emperor Paul Muad'Dib Atreides", source = "conspiracy" },
+    { id = 37, display_name = "Emperor Paul Muad'Dib Atreides", source = "conspiracy" },
+    { id = 38, display_name = "Hayt", source = "conspiracy" },
+    { id = 39, display_name = "Sand Spider", source = "conspiracy" },
+    { id = 40, display_name = "Scytale", source = "conspiracy" },
+]
+

@@ -1,14 +1,16 @@
 use std::collections::BTreeSet;
 
-use crate::game::contents::cards::*;
+use crate::game::contents::card_like::*;
 
-pub mod cards;
+pub mod card_like;
 
 pub struct SetupInfo {
     base_board: BaseBoard,
     expansion_components: BTreeSet<ExpansionComponent>,
     leader_sources: BTreeSet<LeaderSource>,
     imperium_sources: BTreeSet<ImperiumSource>,
+    reserve_sources: BTreeSet<ReserveSource>,
+    starter_sources: BTreeSet<StarterSource>,
     intrigue_sources: BTreeSet<IntrigueSource>,
     conflict_sources: BTreeSet<ConflictSource>,
     tech_sources: BTreeSet<TechSource>,

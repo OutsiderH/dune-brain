@@ -1,6 +1,6 @@
 use crate::{
     analysis::{AllocSpanHandle, PlayerSeat},
-    game::contents::cards::{Conflict, Imperium, Intrigue},
+    game::contents::card_like::{Conflict, Imperium, Intrigue},
 };
 
 const MAX_POSSIBLE_LOCATIONS: usize = 22; // TODO: placeholder, not determined yet

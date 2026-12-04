@@ -1,0 +1,11 @@
+reserve = [
+    { id = 1, display_name = "Arrakis Liaison", source = "imperium", copies = 8 },
+    { id = 2, display_name = "Foldspace", source = "imperium", copies = 6 },
+    { id = 3, display_name = "The Spice Must Flow", source = "imperium", copies = 10 },
+    { id = 4, display_name = "Reclaimed Forces", source = "immortality" },
+    { id = 5, display_name = "Prepare the Way", source = "uprising", copies = 8 },
+    { id = 6, display_name = "The Spice Must Flow", source = "uprising", copies = 10 },
+    { id = 7, display_name = "Conspirator", source = "conspiracy", copies = 8 },
+    { id = 8, display_name = "The Spice Must Flow", source = "conspiracy.overthrow", copies = 8 },
+]
+

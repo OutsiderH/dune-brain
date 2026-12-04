@@ -4,6 +4,7 @@ use std::{
     num::NonZeroU32,
 };
 
+pub(crate) mod allocation;
 pub(crate) mod bloodlines_ixian_embassy;
 pub(crate) mod bloodlines_main;
 pub(crate) mod conspiracy_imperial_edict;
@@ -34,7 +35,7 @@ use rise_of_ix_main::RiseOfIxMainObservation;
 use uprising_choam_module::UprisingChoamModuleObservation;
 use uprising_six_players::UprisingSixPlayersObservation;
 
-use crate::game::contents::cards::{Imperium, Intrigue};
+use crate::game::contents::card_like::{Imperium, Intrigue};
 
 #[derive(Debug)]
 #[repr(transparent)]

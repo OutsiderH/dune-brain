@@ -1,0 +1,22 @@
+tleilaxu = [
+    { id = 1, display_name = "Beguiling Pheromones", source = "immortality" },
+    { id = 2, display_name = "Chairdog", source = "immortality" },
+    { id = 3, display_name = "Contaminator", source = "immortality" },
+    { id = 4, display_name = "Corrino Genes", source = "immortality" },
+    { id = 5, display_name = "Face Dancer", source = "immortality" },
+    { id = 6, display_name = "Face Dancer Initiate", source = "immortality" },
+    { id = 7, display_name = "From the Tanks", source = "immortality" },
+    { id = 8, display_name = "Ghola", source = "immortality" },
+    { id = 9, display_name = "Guild Impersonator", source = "immortality" },
+    { id = 10, display_name = "Industrial Espionage", source = "immortality" },
+    { id = 11, display_name = "Scientific Breakthrough", source = "immortality" },
+    { id = 12, display_name = "Slig Farmer", source = "immortality" },
+    { id = 13, display_name = "Stitched Horror", source = "immortality" },
+    { id = 14, display_name = "Subject X-137", source = "immortality" },
+    { id = 15, display_name = "Tleilaxu Infiltrator", source = "immortality" },
+    { id = 16, display_name = "Twisted Mentat", source = "immortality" },
+    { id = 17, display_name = "Unnatural Reflexes", source = "immortality" },
+    { id = 18, display_name = "Usurp", source = "immortality" },
+    { id = 19, display_name = "Piter, Genius Advisor", source = "promo.immortality" },
+]
+
