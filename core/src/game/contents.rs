@@ -41,6 +41,5 @@ pub enum ExpansionComponent {
     ConspiracyMain,
     ConspiracyStoneburner,
     ConspiracyImperialEdict,
-    ConspiracyEightSixSwordmaster,
     ConspiracyOverthrow,
 }
