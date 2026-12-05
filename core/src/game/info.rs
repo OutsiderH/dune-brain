@@ -1,6 +1,6 @@
 use std::fmt;
 
-use crate::game::contents::card_like::{Conflict, Imperium, Intrigue};
+use crate::game::contents::card_like::{Conflict, Imperium, Intrigue, Leader};
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct PublicInfo {
@@ -26,8 +26,8 @@ pub struct CoreInfo {
     pub revealed_conflict: Option<Conflict>,
 
     pub imperium_row: [Imperium; 5],
-    pub imperium_deck: Vec<Imperium>,
-    pub intrigue_deck: Vec<Intrigue>,
+    pub unrevealed_imperium: Vec<Imperium>,
+    pub unrevealed_intrigue: Vec<Intrigue>,
 
     pub factions: [Faction; 4],
     pub locations: Vec<Location>,
@@ -40,7 +40,14 @@ pub enum BaseBoardInfo {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct DuneImperiumInfo;
+pub struct DuneImperiumInfo {
+    pub players: [Option<DuneImperiumPlayer>; 4],
+    pub mentat_ownership: Option<PlayerSeat>,
+
+    pub remaining_foldspace: u8,
+    pub remaining_arrakis_liaison: u8,
+    pub remaining_the_spice_must_flow: u8,
+}
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct DuneImperiumUprisingInfo;
@@ -204,4 +211,30 @@ const impl Iterator for LocationTokenIter {
             Some(LocationToken::TheVoice(seats[bit - seats.len()]))
         }
     }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct DuneImperiumPlayer {
+    pub leader: Leader,
+    pub extra_vp: u8,
+    pub high_council: bool,
+    pub sword_master: bool,
+
+    pub spice: u8,
+    pub water: u8,
+    pub solari: u8,
+
+    pub troops_in_supply: u8,
+    pub troops_in_garrison: u8,
+    pub troops_in_conflict: u8,
+
+    pub deck_count: u8,
+    pub hand_count: u8,
+    pub in_play: Vec<Imperium>,
+    pub discard: Vec<Imperium>,
+    pub personal_imperium_row: Vec<Imperium>,
+
+    pub persuasion: u8,
+    pub persuasion_spent: u8,
+    pub extra_strength: u8,
 }
