@@ -2,342 +2,275 @@
 
 [[location]]
 id           = 1
-source       = "bloodlines"
-display_name = "tuek_s_sietch"
-agent_icon   = "spice_trade"
-
-[[location]]
-id = 2
-source = "conspiracy"
-display_name = "swordmaster"
-agent_icon = "landsraad"
-entry_costs = [
-    { type = "spend_solari", amount = 8, condition = "no_player_has_swordmaster" },
-    { type = "spend_solari", amount = 6, condition = "any_player_has_swordmaster" },
-]
-
-[[location]]
-id = 3
-source = "conspiracy.overthrow"
-display_name = "swordmaster"
-agent_icon = "landsraad"
-entry_costs = [
-    { type = "spend_solari", amount = 8, condition = "no_conspirator_has_swordmaster" },
-    { type = "spend_solari", amount = 6, condition = "conspirator_has_swordmaster" },
-]
-
-[[location]]
-id           = 4
-source       = "custom"
-display_name = "foldspace"
-agent_icon   = "spacing_guild"
-
-[[location]]
-id           = 5
-source       = "custom"
-display_name = "hardy_warriors"
-agent_icon   = "fremen"
-entry_costs  = [{ type = "spend_water", amount = 1 }]
-
-[[location]]
-id                 = 6
-source             = "custom"
-display_name       = "secret_base"
-agent_icon         = "city"
-required_influence = { faction = "bene_gesserit", amount = 2 }
-
-[[location]]
-id                 = 7
-source             = "custom"
-display_name       = "security_contract"
-agent_icon         = "spice_trade"
-required_influence = { faction = "emperor", amount = 2 }
-
-[[location]]
-id           = 8
-source       = "custom"
-display_name = "stillsuits"
-agent_icon   = "fremen"
-
-[[location]]
-id           = 9
-source       = "immortality"
-display_name = "research_station"
-agent_icon   = "city"
-entry_costs  = [{ type = "spend_water", amount = 2 }]
-
-[[location]]
-id           = 10
 source       = "imperium"
 display_name = "arrakeen"
 agent_icon   = "city"
 
 [[location]]
-id           = 11
+id           = 2
 source       = "imperium"
 display_name = "carthag"
 agent_icon   = "city"
 
 [[location]]
-id           = 12
+id           = 3
 source       = "imperium"
 display_name = "conspire"
 agent_icon   = "emperor"
 entry_costs  = [{ type = "spend_spice", amount = 4 }]
 
 [[location]]
-id           = 13
+id           = 4
 source       = "imperium"
 display_name = "foldspace"
 agent_icon   = "spacing_guild"
 
 [[location]]
-id           = 14
+id           = 5
 source       = "imperium"
 display_name = "hagga_basin"
 agent_icon   = "spice_trade"
 entry_costs  = [{ type = "spend_water", amount = 1 }]
 
 [[location]]
-id           = 15
+id           = 6
 source       = "imperium"
 display_name = "hall_of_oratory"
 agent_icon   = "landsraad"
 
 [[location]]
-id           = 16
+id           = 7
 source       = "imperium"
 display_name = "hardy_warriors"
 agent_icon   = "fremen"
 entry_costs  = [{ type = "spend_water", amount = 1 }]
 
 [[location]]
-id           = 17
+id           = 8
 source       = "imperium"
 display_name = "heighliner"
 agent_icon   = "spacing_guild"
 entry_costs  = [{ type = "spend_spice", amount = 6 }]
 
 [[location]]
-id           = 18
+id           = 9
 source       = "imperium"
 display_name = "high_council"
 agent_icon   = "landsraad"
 entry_costs  = [{ type = "spend_solari", amount = 5 }]
 
 [[location]]
-id           = 19
+id           = 10
 source       = "imperium"
 display_name = "imperial_basin"
 agent_icon   = "spice_trade"
 
 [[location]]
-id           = 20
+id           = 11
 source       = "imperium"
 display_name = "mentat"
 agent_icon   = "landsraad"
 entry_costs  = [{ type = "spend_solari", amount = 2 }]
 
 [[location]]
-id           = 21
+id           = 12
 source       = "imperium"
 display_name = "rally_troops"
 agent_icon   = "landsraad"
 entry_costs  = [{ type = "spend_solari", amount = 4 }]
 
 [[location]]
-id           = 22
+id           = 13
 source       = "imperium"
 display_name = "research_station"
 agent_icon   = "city"
 entry_costs  = [{ type = "spend_water", amount = 2 }]
 
 [[location]]
-id           = 23
+id           = 14
 source       = "imperium"
 display_name = "secrets"
 agent_icon   = "bene_gesserit"
 
 [[location]]
-id           = 24
+id           = 15
 source       = "imperium"
 display_name = "secure_contract"
 agent_icon   = "spice_trade"
 
 [[location]]
-id           = 25
+id           = 16
 source       = "imperium"
 display_name = "selective_breeding"
 agent_icon   = "bene_gesserit"
 entry_costs  = [{ type = "spend_spice", amount = 2 }]
 
 [[location]]
-id = 26
-source = "imperium"
+id           = 17
+source       = "imperium"
 display_name = "sell_melange"
-agent_icon = "spice_trade"
-entry_costs = [
-    { type = "spend_spice", amount = 2 },
-    { type = "spend_spice", amount = 3 },
-    { type = "spend_spice", amount = 4 },
-    { type = "spend_spice", amount = 5 },
-]
+agent_icon   = "spice_trade"
+# TODO: Add the optional entry cost of 2, 3, 4, or 5 spice.
 
 [[location]]
-id                 = 27
+id                 = 18
 source             = "imperium"
 display_name       = "sietch_tabr"
 agent_icon         = "city"
 required_influence = { faction = "fremen", amount = 2 }
 
 [[location]]
-id           = 28
+id           = 19
 source       = "imperium"
 display_name = "stillsuits"
 agent_icon   = "fremen"
 
 [[location]]
-id           = 29
+id           = 20
 source       = "imperium"
 display_name = "swordmaster"
 agent_icon   = "landsraad"
 entry_costs  = [{ type = "spend_solari", amount = 8 }]
 
 [[location]]
-id           = 30
+id           = 21
 source       = "imperium"
 display_name = "the_great_flat"
 agent_icon   = "spice_trade"
 entry_costs  = [{ type = "spend_water", amount = 2 }]
 
 [[location]]
-id           = 31
+id           = 22
 source       = "imperium"
 display_name = "wealth"
 agent_icon   = "emperor"
 
 [[location]]
-id           = 32
+id           = 23
 source       = "rise_of_ix"
 display_name = "dreadnought"
 agent_icon   = "landsraad"
 entry_costs  = [{ type = "spend_solari", amount = 3 }]
 
 [[location]]
-id                 = 33
+id                 = 24
 source             = "rise_of_ix"
 display_name       = "interstellar_shipping"
 agent_icon         = "spice_trade"
 required_influence = { faction = "spacing_guild", amount = 2 }
 
 [[location]]
-id           = 34
+id           = 25
 source       = "rise_of_ix"
 display_name = "smuggling"
 agent_icon   = "spice_trade"
 
 [[location]]
-id           = 35
+id           = 26
 source       = "rise_of_ix"
 display_name = "tech_negotiation"
 agent_icon   = "landsraad"
 
 [[location]]
-id           = 36
+id           = 27
+source       = "immortality"
+display_name = "research_station"
+agent_icon   = "city"
+entry_costs  = [{ type = "spend_water", amount = 2 }]
+
+[[location]]
+id           = 28
 source       = "uprising"
 display_name = "accept_contract"
 agent_icon   = "spice_trade"
 
 [[location]]
-id           = 37
+id           = 29
 source       = "uprising"
 display_name = "arrakeen"
 agent_icon   = "city"
 
 [[location]]
-id           = 38
+id           = 30
 source       = "uprising"
 display_name = "assembly_hall"
 agent_icon   = "landsraad"
 
 [[location]]
-id           = 39
+id           = 31
 source       = "uprising"
 display_name = "deep_desert"
 agent_icon   = "spice_trade"
 entry_costs  = [{ type = "spend_water", amount = 3 }]
 
 [[location]]
-id           = 40
+id           = 32
 source       = "uprising"
 display_name = "deliver_supplies"
 agent_icon   = "spacing_guild"
 
 [[location]]
-id           = 41
+id           = 33
 source       = "uprising"
 display_name = "desert_tactics"
 agent_icon   = "fremen"
 entry_costs  = [{ type = "spend_water", amount = 1 }]
 
 [[location]]
-id           = 42
+id           = 34
 source       = "uprising"
 display_name = "dutiful_service"
 agent_icon   = "emperor"
 
 [[location]]
-id           = 43
+id           = 35
 source       = "uprising"
 display_name = "espionage"
 agent_icon   = "bene_gesserit"
 entry_costs  = [{ type = "spend_spice", amount = 1 }]
 
 [[location]]
-id           = 44
+id           = 36
 source       = "uprising"
 display_name = "fremkit"
 agent_icon   = "fremen"
 
 [[location]]
-id = 45
-source = "uprising"
+id           = 37
+source       = "uprising"
 display_name = "gather_support"
-agent_icon = "landsraad"
-entry_costs = [
-    { type = "free" },
-    { type = "spend_solari", amount = 2 },
-]
+agent_icon   = "landsraad"
+# TODO: Add the optional 2 Solari entry cost.
 
 [[location]]
-id           = 46
+id           = 38
 source       = "uprising"
 display_name = "hagga_basin"
 agent_icon   = "spice_trade"
 entry_costs  = [{ type = "spend_water", amount = 1 }]
 
 [[location]]
-id           = 47
+id           = 39
 source       = "uprising"
 display_name = "heighliner"
 agent_icon   = "spacing_guild"
 entry_costs  = [{ type = "spend_spice", amount = 5 }]
 
 [[location]]
-id           = 48
+id           = 40
 source       = "uprising"
 display_name = "high_council"
 agent_icon   = "landsraad"
 entry_costs  = [{ type = "spend_solari", amount = 5 }]
 
 [[location]]
-id           = 49
+id           = 41
 source       = "uprising"
 display_name = "imperial_basin"
 agent_icon   = "spice_trade"
 
 [[location]]
-id                 = 50
+id                 = 42
 source             = "uprising"
 display_name       = "imperial_privilege"
 agent_icon         = "landsraad"
@@ -345,27 +278,27 @@ required_influence = { faction = "emperor", amount = 2 }
 entry_costs        = [{ type = "spend_solari", amount = 3 }]
 
 [[location]]
-id           = 51
+id           = 43
 source       = "uprising"
 display_name = "research_station"
 agent_icon   = "city"
 entry_costs  = [{ type = "spend_water", amount = 2 }]
 
 [[location]]
-id           = 52
+id           = 44
 source       = "uprising"
 display_name = "sardaukar"
 agent_icon   = "emperor"
 entry_costs  = [{ type = "spend_spice", amount = 4 }]
 
 [[location]]
-id           = 53
+id           = 45
 source       = "uprising"
 display_name = "secrets"
 agent_icon   = "bene_gesserit"
 
 [[location]]
-id                 = 54
+id                 = 46
 source             = "uprising"
 display_name       = "shipping"
 agent_icon         = "spice_trade"
@@ -373,93 +306,88 @@ required_influence = { faction = "spacing_guild", amount = 2 }
 entry_costs        = [{ type = "spend_spice", amount = 3 }]
 
 [[location]]
-id                 = 55
+id                 = 47
 source             = "uprising"
 display_name       = "sietch_tabr"
 agent_icon         = "city"
 required_influence = { faction = "fremen", amount = 2 }
 
 [[location]]
-id = 56
-source = "uprising"
+id           = 48
+source       = "uprising"
 display_name = "spice_refinery"
-agent_icon = "city"
-entry_costs = [
-    { type = "free" },
-    { type = "spend_spice", amount = 1 },
-]
+agent_icon   = "city"
+# TODO: Add the optional 1 spice entry cost.
 
 [[location]]
-id = 57
-source = "uprising"
-display_name = "swordmaster"
-agent_icon = "landsraad"
-entry_costs = [
-    { type = "spend_solari", amount = 8, condition = "no_player_has_swordmaster" },
-    { type = "spend_solari", amount = 6, condition = "any_player_has_swordmaster" },
-]
+id                   = 49
+source               = "uprising"
+display_name         = "swordmaster"
+agent_icon           = "landsraad"
+entry_costs          = [{ type = "spend_solari", amount = 8 }]
+entry_cost_overrides = [{ condition = "any_player_has_swordmaster", costs = [{ type = "spend_solari", amount = 6 }] }]
 
 [[location]]
-id           = 58
+id           = 50
 source       = "uprising.immortality"
 display_name = "research_station"
 agent_icon   = "city"
 entry_costs  = [{ type = "spend_water", amount = 2 }]
 
 [[location]]
-id           = 59
+id           = 51
 source       = "uprising.six_players"
 display_name = "carthag"
 agent_icon   = "city"
 
 [[location]]
-id           = 60
+id           = 52
 source       = "uprising.six_players"
 display_name = "controversial_technology"
 agent_icon   = "fremen"
 entry_costs  = [{ type = "spend_spice", amount = 2 }]
 
 [[location]]
-id           = 61
+id           = 53
 source       = "uprising.six_players"
 display_name = "deep_desert"
 agent_icon   = "spice_trade"
 entry_costs  = [{ type = "spend_water", amount = 2 }]
 
 [[location]]
-id           = 62
+id           = 54
 source       = "uprising.six_players"
 display_name = "desert_mastery"
 agent_icon   = "fremen"
 
 [[location]]
-id           = 63
+id           = 55
 source       = "uprising.six_players"
 display_name = "economic_support"
 agent_icon   = "emperor"
 
 [[location]]
-id           = 64
+id           = 56
 source       = "uprising.six_players"
 display_name = "expedition"
 agent_icon   = "fremen"
 
 [[location]]
-id           = 65
+id           = 57
 source       = "uprising.six_players"
 display_name = "habbanya_erg"
 agent_icon   = "spice_trade"
 entry_costs  = [{ type = "spend_water", amount = 1 }]
 
 [[location]]
-id           = 66
+id           = 58
 source       = "uprising.six_players"
 display_name = "hardy_warriors"
 agent_icon   = "fremen"
 entry_costs  = [{ type = "spend_water", amount = 1 }]
 
 [[location]]
-id                 = 67
+id                 = 59
 source             = "uprising.six_players"
 display_name       = "imperial_privilege"
 agent_icon         = "landsraad"
@@ -467,38 +395,58 @@ required_influence = { faction = "great_houses", amount = 2 }
 entry_costs        = [{ type = "spend_solari", amount = 3 }]
 
 [[location]]
-id           = 68
+id           = 60
 source       = "uprising.six_players"
 display_name = "military_support"
 agent_icon   = "emperor"
 entry_costs  = [{ type = "spend_spice", amount = 2 }]
 
 [[location]]
-id           = 69
+id           = 61
 source       = "uprising.six_players"
 display_name = "sardaukar"
 agent_icon   = "emperor"
 entry_costs  = [{ type = "spend_spice", amount = 3 }]
 
 [[location]]
-id                 = 70
+id                 = 62
 source             = "uprising.six_players"
 display_name       = "sietch_tabr"
 agent_icon         = "city"
 required_influence = { faction = "fringe_worlds", amount = 2 }
 
 [[location]]
-id = 71
-source = "uprising.six_players"
-display_name = "swordmaster"
-agent_icon = "landsraad"
-entry_costs = [
-    { type = "spend_solari", amount = 8, condition = "no_player_has_swordmaster" },
-    { type = "spend_solari", amount = 6, condition = "any_player_has_swordmaster" },
-]
+id                   = 63
+source               = "uprising.six_players"
+display_name         = "swordmaster"
+agent_icon           = "landsraad"
+entry_costs          = [{ type = "spend_solari", amount = 8 }]
+entry_cost_overrides = [{ condition = "any_player_has_swordmaster", costs = [{ type = "spend_solari", amount = 6 }] }]
 
 [[location]]
-id           = 72
+id           = 64
 source       = "uprising.six_players"
 display_name = "vast_wealth"
 agent_icon   = "emperor"
+
+[[location]]
+id           = 65
+source       = "bloodlines"
+display_name = "tuek_s_sietch"
+agent_icon   = "spice_trade"
+
+[[location]]
+id                   = 66
+source               = "conspiracy"
+display_name         = "swordmaster"
+agent_icon           = "landsraad"
+entry_costs          = [{ type = "spend_solari", amount = 8 }]
+entry_cost_overrides = [{ condition = "any_player_has_swordmaster", costs = [{ type = "spend_solari", amount = 6 }] }]
+
+[[location]]
+id                   = 67
+source               = "conspiracy.overthrow"
+display_name         = "swordmaster"
+agent_icon           = "landsraad"
+entry_costs          = [{ type = "spend_solari", amount = 8 }]
+entry_cost_overrides = [{ condition = "conspirator_has_swordmaster", costs = [{ type = "spend_solari", amount = 6 }] }]

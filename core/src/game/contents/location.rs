@@ -1,6 +1,9 @@
 // ! this file is AI-generated
 
-use crate::game::{contents::card_like::AgentIcon, effect::Effect};
+use crate::game::{
+    contents::card_like::AgentIcon,
+    effect::{Effect, SimpleEffect},
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum InfluenceFaction {
@@ -21,15 +24,13 @@ pub struct InfluenceRequirement {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EntryCostCondition {
     AnyPlayerHasSwordmaster,
-    NoPlayerHasSwordmaster,
     ConspiratorHasSwordmaster,
-    NoConspiratorHasSwordmaster,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct EntryCost {
-    pub effect: Option<Effect>,
-    pub condition: Option<EntryCostCondition>,
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct EntryCostOverride {
+    condition: EntryCostCondition,
+    costs: &'static [Effect],
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -39,7 +40,17 @@ pub struct LocationMetadata {
     pub display_name: &'static str,
     pub agent_icon: AgentIcon,
     pub required_influence: Option<InfluenceRequirement>,
-    pub entry_costs: &'static [EntryCost],
+    default_entry_costs: &'static [Effect],
+    entry_cost_overrides: &'static [EntryCostOverride],
+}
+
+impl LocationMetadata {
+    pub fn entry_costs(&self, mut condition_matches: impl FnMut(EntryCostCondition) -> bool) -> &'static [Effect] {
+        self.entry_cost_overrides
+            .iter()
+            .find(|rule| condition_matches(rule.condition))
+            .map_or(self.default_entry_costs, |rule| rule.costs)
+    }
 }
 
 include!(concat!(env!("OUT_DIR"), "/location.rs"));

@@ -26,13 +26,16 @@ pub fn legal_moves(position: &Position) -> Result<Vec<Move>, PlayerNotFound> {
         } => IntrigueKind::CombatWin,
         TurnKind::CombatReward { .. } => return Ok(Vec::new()),
     };
-
     let mut result = Vec::new();
+
     for &intrigue in &player.intrigue_hand {
         let play = Move::PlayIntrigue(intrigue);
         if intrigue.kind().contains(&intrigue_kind) && !result.contains(&play) {
             result.push(play);
         }
     }
+
+    // TODO: calc rest 4 kind moves
+
     Ok(result)
 }

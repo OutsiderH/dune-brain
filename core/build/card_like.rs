@@ -9,7 +9,7 @@ use serde::Deserialize;
 
 const DATA_DIR: &str = "data/card_like";
 
-const SOURCE_RELEASE_ORDER: &[&str] = &[
+pub(super) const SOURCE_RELEASE_ORDER: &[&str] = &[
     "imperium",
     "promo.imperium",
     "rise_of_ix",
@@ -19,6 +19,8 @@ const SOURCE_RELEASE_ORDER: &[&str] = &[
     "uprising",
     "uprising.choam",
     "uprising.choam.rise_of_ix",
+    "uprising.immortality",
+    "uprising.six_players",
     "uprising.six_players.muad_dib",
     "uprising.six_players.shaddam",
     "promo.uprising",
@@ -249,15 +251,7 @@ fn generate() -> Result<String, String> {
         entries.sort_unstable_by_key(|(id, _)| *id);
         write_enum(&mut output, name, &entries)?;
     }
-    writeln!(output, "impl Intrigue {{").unwrap();
-    writeln!(output, "    pub const fn kind(self) -> &'static [IntrigueKind] {{").unwrap();
-    writeln!(output, "        match self {{").unwrap();
-    for (variant, kinds) in intrigue_kinds.into_values() {
-        let kinds = kinds.iter().map(|kind| format!("IntrigueKind::{kind:?}")).collect::<Vec<_>>();
-        writeln!(output, "            Self::{variant} => &[{}],", kinds.join(", ")).unwrap();
-    }
-    writeln!(output, "        }}\n    }}\n}}").unwrap();
-    writeln!(output, "\nimpl Imperium {{").unwrap();
+    writeln!(output, "impl Imperium {{").unwrap();
     writeln!(output, "    pub const fn agent_icons(self) -> &'static [AgentIcon] {{").unwrap();
     writeln!(output, "        match self {{").unwrap();
     for (variant, icons) in imperium_agent_icons.into_values() {
@@ -276,6 +270,14 @@ fn generate() -> Result<String, String> {
         .unwrap();
     }
     writeln!(output, "            _ => None,\n        }}\n    }}\n}}").unwrap();
+    writeln!(output, "\nimpl Intrigue {{").unwrap();
+    writeln!(output, "    pub const fn kind(self) -> &'static [IntrigueKind] {{").unwrap();
+    writeln!(output, "        match self {{").unwrap();
+    for (variant, kinds) in intrigue_kinds.into_values() {
+        let kinds = kinds.iter().map(|kind| format!("IntrigueKind::{kind:?}")).collect::<Vec<_>>();
+        writeln!(output, "            Self::{variant} => &[{}],", kinds.join(", ")).unwrap();
+    }
+    writeln!(output, "        }}\n    }}\n}}").unwrap();
     Ok(output)
 }
 

@@ -7,7 +7,7 @@ use std::{env, fs, path::PathBuf};
 
 use serde::Deserialize;
 
-use super::card_like::AgentIcon;
+use super::card_like::{AgentIcon, SOURCE_RELEASE_ORDER};
 
 const DATA_PATH: &str = "data/location.toml";
 const TRANSLATION_PATH: &str = "data/translation/en_us.toml";
@@ -25,7 +25,9 @@ struct Location {
     agent_icon: AgentIcon,
     required_influence: Option<InfluenceRequirement>,
     #[serde(default)]
-    entry_costs: Vec<EntryCost>,
+    entry_costs: Vec<CostEffect>,
+    #[serde(default)]
+    entry_cost_overrides: Vec<EntryCostOverride>,
 }
 
 #[derive(Deserialize)]
@@ -46,16 +48,14 @@ enum InfluenceFaction {
 }
 
 #[derive(Deserialize)]
-struct EntryCost {
-    #[serde(flatten)]
-    effect: CostEffect,
-    condition: Option<EntryCostCondition>,
+struct EntryCostOverride {
+    condition: EntryCostCondition,
+    costs: Vec<CostEffect>,
 }
 
 #[derive(Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 enum CostEffect {
-    Free,
     SpendSpice { amount: NonZeroU8 },
     SpendWater { amount: NonZeroU8 },
     SpendSolari { amount: NonZeroU8 },
@@ -65,9 +65,7 @@ enum CostEffect {
 #[serde(rename_all = "snake_case")]
 enum EntryCostCondition {
     AnyPlayerHasSwordmaster,
-    NoPlayerHasSwordmaster,
     ConspiratorHasSwordmaster,
-    NoConspiratorHasSwordmaster,
 }
 
 #[derive(Deserialize)]
@@ -78,8 +76,9 @@ struct Translations {
 pub(super) fn generate_locations() {
     let locations = load::<Locations>(DATA_PATH).location;
     let translations = load::<Translations>(TRANSLATION_PATH).location;
-    let mut previous_key = None::<(String, String)>;
-    let mut output = format!("// Generated from {DATA_PATH} by build.rs.\n\npub static LOCATIONS: &[LocationMetadata] = &[\n");
+    let mut previous_key = None;
+    let mut output =
+        format!("// Generated from {DATA_PATH} by build.rs.\n\npub static LOCATIONS: &[LocationMetadata] = &[\n");
     for (index, location) in locations.into_iter().enumerate() {
         let Location {
             id,
@@ -88,18 +87,23 @@ pub(super) fn generate_locations() {
             agent_icon,
             required_influence,
             entry_costs,
+            entry_cost_overrides,
         } = location;
         assert_eq!(
             usize::from(id),
             index + 1,
             "{DATA_PATH}: location IDs must be consecutive from 1"
         );
-        let key = (source, display_name);
+        let source_rank = SOURCE_RELEASE_ORDER
+            .iter()
+            .position(|&candidate| candidate == source)
+            .unwrap_or_else(|| panic!("{DATA_PATH}: missing release order for source {source:?} (ID {id})"));
+        let key = (source_rank, display_name);
         assert!(
             previous_key.as_ref().is_none_or(|previous| previous < &key),
-            "{DATA_PATH}: locations must be ordered by source and display_name (ID {id})"
+            "{DATA_PATH}: locations must be ordered by source release order and display_name (ID {id})"
         );
-        let (source, display_name) = &key;
+        let (_, display_name) = &key;
         assert!(
             translations.contains_key(display_name),
             "{DATA_PATH}: missing translation for {id}: {display_name}"
@@ -113,25 +117,14 @@ pub(super) fn generate_locations() {
             format!("InfluenceRequirement {{ faction: InfluenceFaction::{faction:?}, amount: {amount} }}")
         });
         writeln!(output, "        required_influence: {},", option(&influence)).unwrap();
-        writeln!(output, "        entry_costs: &[").unwrap();
-        for EntryCost { effect, condition } in entry_costs {
-            let effect = match effect {
-                CostEffect::Free => String::new(),
-                CostEffect::SpendSpice { amount } => format!("SimpleEffect::SpendSpice {{ amount: {amount} }}"),
-                CostEffect::SpendWater { amount } => format!("SimpleEffect::SpendWater {{ amount: {amount} }}"),
-                CostEffect::SpendSolari { amount } => format!("SimpleEffect::SpendSolari {{ amount: {amount} }}"),
-            };
-            let effect = if effect.is_empty() {
-                effect
-            } else {
-                format!("Effect::Simple(crate::game::effect::{effect})")
-            };
-            let condition = condition.map_or_else(String::new, |condition| format!("EntryCostCondition::{condition:?}"));
+        let default_costs = cost_list(&entry_costs);
+        writeln!(output, "        default_entry_costs: {default_costs},").unwrap();
+        writeln!(output, "        entry_cost_overrides: &[").unwrap();
+        for EntryCostOverride { condition, costs } in entry_cost_overrides {
+            let costs = cost_list(&costs);
             writeln!(
                 output,
-                "            EntryCost {{ effect: {}, condition: {} }},",
-                option(&effect),
-                option(&condition)
+                "            EntryCostOverride {{ condition: EntryCostCondition::{condition:?}, costs: {costs} }},"
             )
             .unwrap();
         }
@@ -142,6 +135,20 @@ pub(super) fn generate_locations() {
 
     let path = PathBuf::from(env::var_os("OUT_DIR").expect("Cargo sets OUT_DIR")).join("location.rs");
     fs::write(&path, output).unwrap_or_else(|error| panic!("{}: {error}", path.display()));
+}
+
+fn cost_list(costs: &[CostEffect]) -> String {
+    let mut output = String::from("&[");
+    for effect in costs {
+        let (variant, amount) = match effect {
+            CostEffect::SpendSpice { amount } => ("SpendSpice", amount),
+            CostEffect::SpendWater { amount } => ("SpendWater", amount),
+            CostEffect::SpendSolari { amount } => ("SpendSolari", amount),
+        };
+        write!(output, "Effect::Simple(SimpleEffect::{variant} {{ amount: {amount} }}), ").unwrap();
+    }
+    output.push(']');
+    output
 }
 
 fn load<T: serde::de::DeserializeOwned>(path: &str) -> T {
