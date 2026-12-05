@@ -1,27 +1,95 @@
-raid = [
-    { id = 1, source = "conspiracy" },
-    { id = 2, source = "conspiracy" },
-    { id = 3, source = "conspiracy" },
-    { id = 4, source = "conspiracy" },
-    { id = 5, source = "conspiracy" },
-    { id = 6, source = "conspiracy" },
-    { id = 7, source = "conspiracy" },
-    { id = 8, source = "conspiracy" },
-    { id = 9, source = "conspiracy" },
-    { id = 10, source = "conspiracy" },
-    { id = 11, source = "conspiracy" },
-    { id = 12, source = "conspiracy" },
-    { id = 13, source = "conspiracy" },
-    { id = 14, source = "conspiracy" },
-    { id = 15, source = "conspiracy" },
-    { id = 16, source = "conspiracy" },
-    { id = 17, source = "conspiracy" },
-    { id = 18, source = "conspiracy" },
-    { id = 19, source = "conspiracy" },
-    { id = 20, source = "conspiracy" },
-    { id = 21, source = "conspiracy" },
-    { id = 22, source = "conspiracy" },
-    { id = 23, source = "conspiracy" },
-    { id = 24, source = "conspiracy" },
-]
+[[raid]]
+id     = 1
+source = "conspiracy"
 
+[[raid]]
+id     = 2
+source = "conspiracy"
+
+[[raid]]
+id     = 3
+source = "conspiracy"
+
+[[raid]]
+id     = 4
+source = "conspiracy"
+
+[[raid]]
+id     = 5
+source = "conspiracy"
+
+[[raid]]
+id     = 6
+source = "conspiracy"
+
+[[raid]]
+id     = 7
+source = "conspiracy"
+
+[[raid]]
+id     = 8
+source = "conspiracy"
+
+[[raid]]
+id     = 9
+source = "conspiracy"
+
+[[raid]]
+id     = 10
+source = "conspiracy"
+
+[[raid]]
+id     = 11
+source = "conspiracy"
+
+[[raid]]
+id     = 12
+source = "conspiracy"
+
+[[raid]]
+id     = 13
+source = "conspiracy"
+
+[[raid]]
+id     = 14
+source = "conspiracy"
+
+[[raid]]
+id     = 15
+source = "conspiracy"
+
+[[raid]]
+id     = 16
+source = "conspiracy"
+
+[[raid]]
+id     = 17
+source = "conspiracy"
+
+[[raid]]
+id     = 18
+source = "conspiracy"
+
+[[raid]]
+id     = 19
+source = "conspiracy"
+
+[[raid]]
+id     = 20
+source = "conspiracy"
+
+[[raid]]
+id     = 21
+source = "conspiracy"
+
+[[raid]]
+id     = 22
+source = "conspiracy"
+
+[[raid]]
+id     = 23
+source = "conspiracy"
+
+[[raid]]
+id     = 24
+source = "conspiracy"

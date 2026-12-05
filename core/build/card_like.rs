@@ -2,6 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
+use std::num::NonZeroU8;
 use std::{env, fs, path::PathBuf};
 
 use serde::Deserialize;
@@ -87,12 +88,52 @@ const DECKS: &[DeckSpec] = &[
 struct Card {
     id: u16,
     source: String,
+    #[serde(default)]
+    kind: Vec<IntrigueKind>,
+    #[serde(default)]
+    agent_icons: Vec<AgentIcon>,
+    cost: Option<NonZeroU8>,
+    cost_type: Option<CostType>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum CostType {
+    Persuasion,
+    Specimens,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub(super) enum AgentIcon {
+    Emperor,
+    SpacingGuild,
+    BeneGesserit,
+    Fremen,
+    Landsraad,
+    City,
+    SpiceTrade,
+    EmperorInfiltration,
+    SpacingGuildInfiltration,
+    BeneGesseritInfiltration,
+    FremenInfiltration,
+    LandsraadInfiltration,
+    CityInfiltration,
+    SpiceTradeInfiltration,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum IntrigueKind {
+    Plot,
+    Combat,
+    CombatWin,
+    Endgame,
 }
 
 pub(super) fn generate_card_like() {
     let generated = generate().unwrap_or_else(|error| panic!("{error}"));
-    let output =
-        PathBuf::from(env::var_os("OUT_DIR").expect("Cargo sets OUT_DIR")).join("card_like.rs");
+    let output = PathBuf::from(env::var_os("OUT_DIR").expect("Cargo sets OUT_DIR")).join("card_like.rs");
     fs::write(&output, generated).unwrap_or_else(|error| panic!("{}: {error}", output.display()));
 }
 
@@ -100,8 +141,7 @@ fn load_deck(category: &str) -> Result<Vec<Card>, String> {
     let path = format!("{DATA_DIR}/{category}.toml");
     println!("cargo:rerun-if-changed={path}");
     let input = fs::read_to_string(&path).map_err(|error| format!("{path}: {error}"))?;
-    let mut tables: BTreeMap<String, Vec<Card>> =
-        toml::from_str(&input).map_err(|error| format!("{path}: {error}"))?;
+    let mut tables: BTreeMap<String, Vec<Card>> = toml::from_str(&input).map_err(|error| format!("{path}: {error}"))?;
     let expected_table = || format!("{path}: expected only the {category} table");
     let cards = tables.remove(category).ok_or_else(expected_table)?;
     if !tables.is_empty() {
@@ -125,6 +165,9 @@ fn generate() -> Result<String, String> {
 
     let mut card_enums = BTreeMap::new();
     let mut sources = BTreeSet::new();
+    let mut intrigue_kinds = BTreeMap::new();
+    let mut imperium_agent_icons = BTreeMap::new();
+    let mut imperium_costs = BTreeMap::new();
     for (name, decks) in decks_by_enum {
         let max_id = decks
             .iter()
@@ -138,7 +181,15 @@ fn generate() -> Result<String, String> {
 
         let mut entries = Vec::new();
         for (index, (spec, cards)) in decks.into_iter().enumerate() {
-            for Card { id, source } in cards {
+            for Card {
+                id,
+                source,
+                kind,
+                agent_icons,
+                cost,
+                cost_type,
+            } in cards
+            {
                 sources.insert(source);
                 let discriminant = index
                     .checked_mul(stride)
@@ -151,7 +202,31 @@ fn generate() -> Result<String, String> {
                             spec.category
                         )
                     })?;
-                entries.push((discriminant, format!("{}{id}", spec.variant_prefix)));
+                let variant = format!("{}{id}", spec.variant_prefix);
+                if name == "Intrigue" {
+                    if kind.is_empty() {
+                        return Err(format!("{DATA_DIR}/{}.toml: ID {id} has no kind", spec.category));
+                    }
+                    intrigue_kinds.insert(discriminant, (variant.clone(), kind));
+                }
+                if name == "Imperium" && !agent_icons.is_empty() {
+                    imperium_agent_icons.insert(discriminant, (variant.clone(), agent_icons));
+                }
+                if name == "Imperium" {
+                    match (cost, cost_type) {
+                        (Some(amount), Some(cost_type)) => {
+                            imperium_costs.insert(discriminant, (variant.clone(), cost_type, amount));
+                        }
+                        (None, None) => {}
+                        _ => {
+                            return Err(format!(
+                                "{DATA_DIR}/{}.toml: ID {id} must specify cost and cost_type together",
+                                spec.category
+                            ));
+                        }
+                    }
+                }
+                entries.push((discriminant, variant));
             }
         }
         card_enums.insert(name, entries);
@@ -174,27 +249,44 @@ fn generate() -> Result<String, String> {
         entries.sort_unstable_by_key(|(id, _)| *id);
         write_enum(&mut output, name, &entries)?;
     }
+    writeln!(output, "impl Intrigue {{").unwrap();
+    writeln!(output, "    pub const fn kind(self) -> &'static [IntrigueKind] {{").unwrap();
+    writeln!(output, "        match self {{").unwrap();
+    for (variant, kinds) in intrigue_kinds.into_values() {
+        let kinds = kinds.iter().map(|kind| format!("IntrigueKind::{kind:?}")).collect::<Vec<_>>();
+        writeln!(output, "            Self::{variant} => &[{}],", kinds.join(", ")).unwrap();
+    }
+    writeln!(output, "        }}\n    }}\n}}").unwrap();
+    writeln!(output, "\nimpl Imperium {{").unwrap();
+    writeln!(output, "    pub const fn agent_icons(self) -> &'static [AgentIcon] {{").unwrap();
+    writeln!(output, "        match self {{").unwrap();
+    for (variant, icons) in imperium_agent_icons.into_values() {
+        let icons = icons.iter().map(|icon| format!("AgentIcon::{icon:?}")).collect::<Vec<_>>();
+        writeln!(output, "            Self::{variant} => &[{}],", icons.join(", ")).unwrap();
+    }
+    writeln!(output, "            _ => &[],").unwrap();
+    writeln!(output, "        }}\n    }}\n").unwrap();
+    writeln!(output, "    pub const fn acquire_cost(self) -> Option<AcquireCost> {{").unwrap();
+    writeln!(output, "        match self {{").unwrap();
+    for (variant, cost_type, amount) in imperium_costs.into_values() {
+        writeln!(
+            output,
+            "            Self::{variant} => Some(AcquireCost::{cost_type:?}({amount})),"
+        )
+        .unwrap();
+    }
+    writeln!(output, "            _ => None,\n        }}\n    }}\n}}").unwrap();
     Ok(output)
 }
 
 fn write_enum(output: &mut String, name: &str, entries: &[(u16, String)]) -> Result<(), String> {
-    let repr = if entries
-        .last()
-        .is_some_and(|(id, _)| *id > u16::from(u8::MAX))
-    {
-        "u16"
-    } else {
-        "u8"
-    };
     writeln!(output, "#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]").unwrap();
-    writeln!(output, "#[repr({repr})]\npub enum {name} {{").unwrap();
+    writeln!(output, "pub enum {name} {{").unwrap();
     let mut variants = BTreeSet::new();
     let mut previous_id = None::<u16>;
     for &(id, ref variant) in entries {
         if id == 0 || previous_id == Some(id) {
-            return Err(format!(
-                "{name}::{variant}: invalid or duplicate {repr} ID {id}"
-            ));
+            return Err(format!("{name}::{variant}: invalid or duplicate ID {id}"));
         }
         if variant == "Self" || !variants.insert(variant) {
             return Err(format!("{name}: invalid or duplicate variant {variant}"));
@@ -216,9 +308,7 @@ fn source_variant(path: &str) -> String {
         '.', '_',
     ]) {
         let mut letters = word.chars();
-        let first = letters
-            .next()
-            .expect("source path segments must not be empty");
+        let first = letters.next().expect("source path segments must not be empty");
         variant.push(first.to_ascii_uppercase());
         variant.extend(letters);
     }

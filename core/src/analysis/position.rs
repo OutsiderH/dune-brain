@@ -9,19 +9,29 @@ use super::World;
 pub struct Position {
     pub info: PublicInfo,
     pub world: World,
-    pub turn: Turn,
+    pub turn: TurnInfo,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Turn {
+pub struct TurnInfo {
     pub player: PlayerSeat,
-    pub step: TurnStep,
+    pub kind: TurnKind,
+    pub pending: Vec<ComplexEffect>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum TurnStep {
-    TurnStart,
-    ResolveEffects { pending: Vec<ComplexEffect> },
-    AcquireImperium,
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TurnKind {
+    PlayerTurnBegin,
+    AgentTurn,
+    RevealTurn,
     PlayCombatIntrigue,
+    CombatReward { rank: CombatRewardRank },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CombatRewardRank {
+    First,
+    Second,
+    Third,
+    None,
 }

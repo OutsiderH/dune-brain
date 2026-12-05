@@ -1,226 +1,1818 @@
-imperium = [
-    { id = 1, display_name = "arrakis_recruiter", source = "imperium", copies = 2 },
-    { id = 2, display_name = "assassination_mission", source = "imperium", copies = 2 },
-    { id = 3, display_name = "bene_gesserit_initiate", source = "imperium", copies = 2 },
-    { id = 4, display_name = "bene_gesserit_sister", source = "imperium", copies = 3 },
-    { id = 5, display_name = "carryall", source = "imperium" },
-    { id = 6, display_name = "chani", source = "imperium" },
-    { id = 7, display_name = "choam_directorship", source = "imperium" },
-    { id = 8, display_name = "crysknife", source = "imperium" },
-    { id = 9, display_name = "dr_yueh", source = "imperium" },
-    { id = 10, display_name = "duncan_idaho", source = "imperium" },
-    { id = 11, display_name = "fedaykin_death_commando", source = "imperium", copies = 2 },
-    { id = 12, display_name = "firm_grip", source = "imperium" },
-    { id = 13, display_name = "fremen_camp", source = "imperium", copies = 2 },
-    { id = 14, display_name = "gene_manipulation", source = "imperium", copies = 2 },
-    { id = 15, display_name = "guild_administrator", source = "imperium", copies = 2 },
-    { id = 16, display_name = "guild_ambassador", source = "imperium" },
-    { id = 17, display_name = "guild_bankers", source = "imperium" },
-    { id = 18, display_name = "gun_thopter", source = "imperium", copies = 2 },
-    { id = 19, display_name = "gurney_halleck", source = "imperium" },
-    { id = 20, display_name = "imperial_spy", source = "imperium", copies = 2 },
-    { id = 21, display_name = "kwisatz_haderach", source = "imperium" },
-    { id = 22, display_name = "lady_jessica", source = "imperium" },
-    { id = 23, display_name = "liet_kynes", source = "imperium" },
-    { id = 24, display_name = "missionaria_protectiva", source = "imperium", copies = 2 },
-    { id = 25, display_name = "opulence", source = "imperium" },
-    { id = 26, display_name = "other_memory", source = "imperium" },
-    { id = 27, display_name = "piter_de_vries", source = "imperium" },
-    { id = 28, display_name = "power_play", source = "imperium", copies = 3 },
-    { id = 29, display_name = "reverend_mother_mohiam", source = "imperium" },
-    { id = 30, display_name = "sardaukar_infantry", source = "imperium", copies = 2 },
-    { id = 31, display_name = "sardaukar_legion", source = "imperium", copies = 2 },
-    { id = 32, display_name = "scout", source = "imperium", copies = 2 },
-    { id = 33, display_name = "shifting_allegiances", source = "imperium", copies = 2 },
-    { id = 34, display_name = "sietch_reverend_mother", source = "imperium" },
-    { id = 35, display_name = "smuggler_s_thopter", source = "imperium", copies = 2 },
-    { id = 36, display_name = "space_travel", source = "imperium", copies = 2 },
-    { id = 37, display_name = "spice_hunter", source = "imperium", copies = 2 },
-    { id = 38, display_name = "spice_smugglers", source = "imperium", copies = 2 },
-    { id = 39, display_name = "stilgar", source = "imperium" },
-    { id = 40, display_name = "test_of_humanity", source = "imperium" },
-    { id = 41, display_name = "the_voice", source = "imperium", copies = 2 },
-    { id = 42, display_name = "thufir_hawat", source = "imperium" },
-    { id = 43, display_name = "duncan_loyal_blade", source = "promo.imperium" },
-    { id = 44, display_name = "jessica_of_arrakis", source = "promo.imperium" },
-    { id = 45, display_name = "worm_riders", source = "promo.imperium", copies = 2 },
-    { id = 46, display_name = "appropriate", source = "rise_of_ix" },
-    { id = 47, display_name = "bounty_hunter", source = "rise_of_ix" },
-    { id = 48, display_name = "choam_delegate", source = "rise_of_ix" },
-    { id = 49, display_name = "court_intrigue", source = "rise_of_ix" },
-    { id = 50, display_name = "desert_ambush", source = "rise_of_ix" },
-    { id = 51, display_name = "embedded_agent", source = "rise_of_ix" },
-    { id = 52, display_name = "esmar_tuek", source = "rise_of_ix" },
-    { id = 53, display_name = "freighter_fleet", source = "rise_of_ix", copies = 2 },
-    { id = 54, display_name = "full_scale_assault", source = "rise_of_ix" },
-    { id = 55, display_name = "guild_accord", source = "rise_of_ix" },
-    { id = 56, display_name = "guild_chief_administrator", source = "rise_of_ix" },
-    { id = 57, display_name = "imperial_bashar", source = "rise_of_ix" },
-    { id = 58, display_name = "imperial_shock_trooper", source = "rise_of_ix" },
-    { id = 59, display_name = "in_the_shadows", source = "rise_of_ix", copies = 2 },
-    { id = 60, display_name = "ix_guild_compact", source = "rise_of_ix" },
-    { id = 61, display_name = "ixian_engineer", source = "rise_of_ix", copies = 2 },
-    { id = 62, display_name = "jamis", source = "rise_of_ix" },
-    { id = 63, display_name = "landing_rights", source = "rise_of_ix" },
-    { id = 64, display_name = "local_fence", source = "rise_of_ix" },
-    { id = 65, display_name = "negotiated_withdrawal", source = "rise_of_ix", copies = 2 },
-    { id = 66, display_name = "satellite_ban", source = "rise_of_ix" },
-    { id = 67, display_name = "sayyadina", source = "rise_of_ix" },
-    { id = 68, display_name = "shai_hulud", source = "rise_of_ix" },
-    { id = 69, display_name = "spice_trader", source = "rise_of_ix" },
-    { id = 70, display_name = "treachery", source = "rise_of_ix", copies = 2 },
-    { id = 71, display_name = "truthsayer", source = "rise_of_ix", copies = 2 },
-    { id = 72, display_name = "water_peddler", source = "rise_of_ix" },
-    { id = 73, display_name = "web_of_power", source = "rise_of_ix" },
-    { id = 74, display_name = "weirding_way", source = "rise_of_ix" },
-    { id = 75, display_name = "boundless_ambition", source = "promo.rise_of_ix" },
-    { id = 76, display_name = "bene_tleilax_lab", source = "immortality" },
-    { id = 77, display_name = "bene_tleilax_researcher", source = "immortality" },
-    { id = 78, display_name = "blank_slate", source = "immortality" },
-    { id = 79, display_name = "clandestine_meeting", source = "immortality" },
-    { id = 80, display_name = "corrupt_smuggler", source = "immortality" },
-    { id = 81, display_name = "dissecting_kit", source = "immortality", copies = 2 },
-    { id = 82, display_name = "for_humanity", source = "immortality" },
-    { id = 83, display_name = "high_priority_travel", source = "immortality", copies = 2 },
-    { id = 84, display_name = "imperium_ceremony", source = "immortality" },
-    { id = 85, display_name = "interstellar_conspiracy", source = "immortality" },
-    { id = 86, display_name = "keys_to_power", source = "immortality" },
-    { id = 87, display_name = "lisan_al_gaib", source = "immortality" },
-    { id = 88, display_name = "long_reach", source = "immortality" },
-    { id = 89, display_name = "occupation", source = "immortality" },
-    { id = 90, display_name = "organ_merchants", source = "immortality" },
-    { id = 91, display_name = "planned_coupling", source = "immortality", copies = 2 },
-    { id = 92, display_name = "replacement_eyes", source = "immortality" },
-    { id = 93, display_name = "sardaukar_quartermaster", source = "immortality" },
-    { id = 94, display_name = "shadout_mapes", source = "immortality" },
-    { id = 95, display_name = "show_of_strength", source = "immortality" },
-    { id = 96, display_name = "spiritual_fervor", source = "immortality", copies = 2 },
-    { id = 97, display_name = "stillsuit_manufacturer", source = "immortality" },
-    { id = 98, display_name = "throne_room_politics", source = "immortality" },
-    { id = 99, display_name = "tleilaxu_master", source = "immortality", copies = 2 },
-    { id = 100, display_name = "tleilaxu_surgeon", source = "immortality" },
-    { id = 101, display_name = "bene_gesserit_operative", source = "uprising", copies = 2 },
-    { id = 102, display_name = "branching_path", source = "uprising" },
-    { id = 103, display_name = "calculus_of_power", source = "uprising", copies = 2 },
-    { id = 104, display_name = "captured_mentat", source = "uprising" },
-    { id = 105, display_name = "chani_clever_tactician", source = "uprising" },
-    { id = 106, display_name = "corrinth_city", source = "uprising" },
-    { id = 107, display_name = "covert_operation", source = "uprising" },
-    { id = 108, display_name = "dangerous_rhetoric", source = "uprising" },
-    { id = 109, display_name = "desert_power", source = "uprising" },
-    { id = 110, display_name = "desert_survival", source = "uprising", copies = 2 },
-    { id = 111, display_name = "double_agent", source = "uprising", copies = 2 },
-    { id = 112, display_name = "ecological_testing_station", source = "uprising" },
-    { id = 113, display_name = "fedaykin_stilltent", source = "uprising" },
-    { id = 114, display_name = "guild_envoy", source = "uprising" },
-    { id = 115, display_name = "guild_spy", source = "uprising" },
-    { id = 116, display_name = "hidden_missive", source = "uprising" },
-    { id = 117, display_name = "imperial_spymaster", source = "uprising" },
-    { id = 118, display_name = "in_high_places", source = "uprising" },
-    { id = 119, display_name = "junction_headquarters", source = "uprising" },
-    { id = 120, display_name = "leadership", source = "uprising" },
-    { id = 121, display_name = "long_live_the_fighters", source = "uprising" },
-    { id = 122, display_name = "maker_keeper", source = "uprising", copies = 2 },
-    { id = 123, display_name = "maula_pistol", source = "uprising", copies = 2 },
-    { id = 124, display_name = "northern_watermaster", source = "uprising" },
-    { id = 125, display_name = "overthrow", source = "uprising" },
-    { id = 126, display_name = "paracompass", source = "uprising" },
-    { id = 127, display_name = "price_is_no_object", source = "uprising" },
-    { id = 128, display_name = "public_spectacle", source = "uprising", copies = 2 },
-    { id = 129, display_name = "rebel_supplier", source = "uprising", copies = 2 },
-    { id = 130, display_name = "reliable_informant", source = "uprising" },
-    { id = 131, display_name = "sardaukar_coordination", source = "uprising", copies = 2 },
-    { id = 132, display_name = "sardaukar_soldier", source = "uprising" },
-    { id = 133, display_name = "shishakli", source = "uprising" },
-    { id = 134, display_name = "smuggler_s_harvester", source = "uprising", copies = 2 },
-    { id = 135, display_name = "smuggler_s_haven", source = "uprising" },
-    { id = 136, display_name = "southern_elders", source = "uprising" },
-    { id = 137, display_name = "space_time_folding", source = "uprising" },
-    { id = 138, display_name = "spacing_guild_s_favor", source = "uprising", copies = 2 },
-    { id = 139, display_name = "spy_network", source = "uprising" },
-    { id = 140, display_name = "steersman", source = "uprising" },
-    { id = 141, display_name = "stilgar_the_devoted", source = "uprising" },
-    { id = 142, display_name = "strike_fleet", source = "uprising" },
-    { id = 143, display_name = "subversive_advisor", source = "uprising" },
-    { id = 144, display_name = "treacherous_maneuver", source = "uprising" },
-    { id = 145, display_name = "tread_in_darkness", source = "uprising", copies = 2 },
-    { id = 146, display_name = "truthtrance", source = "uprising", copies = 2 },
-    { id = 147, display_name = "undercover_asset", source = "uprising" },
-    { id = 148, display_name = "unswerving_loyalty", source = "uprising", copies = 2 },
-    { id = 149, display_name = "weirding_woman", source = "uprising", copies = 2 },
-    { id = 150, display_name = "wheels_within_wheels", source = "uprising" },
-    { id = 151, display_name = "arrakis_revolt", source = "promo.uprising" },
-    { id = 152, display_name = "the_beast_s_spoils", source = "promo.uprising" },
-    { id = 153, display_name = "thumper", source = "promo.uprising" },
-    { id = 154, display_name = "cargo_runner", source = "uprising.choam" },
-    { id = 155, display_name = "delivery_agreement", source = "uprising.choam" },
-    { id = 156, display_name = "interstellar_trade", source = "uprising.choam" },
-    { id = 157, display_name = "priority_contracts", source = "uprising.choam" },
-    { id = 158, display_name = "arrakis_observer", source = "bloodlines" },
-    { id = 159, display_name = "bombast", source = "bloodlines", copies = 2 },
-    { id = 160, display_name = "command_center", source = "bloodlines" },
-    { id = 161, display_name = "disruption_tactics", source = "bloodlines" },
-    { id = 162, display_name = "eliminate_allies", source = "bloodlines" },
-    { id = 163, display_name = "elite_forces", source = "bloodlines" },
-    { id = 164, display_name = "engineered_miracle", source = "bloodlines" },
-    { id = 165, display_name = "fremen_war_name", source = "bloodlines" },
-    { id = 166, display_name = "holy_war", source = "bloodlines" },
-    { id = 167, display_name = "i_believe", source = "bloodlines" },
-    { id = 168, display_name = "imperial_throneship", source = "bloodlines" },
-    { id = 169, display_name = "intelligence_training", source = "bloodlines", copies = 2 },
-    { id = 170, display_name = "litany_against_fear", source = "bloodlines" },
-    { id = 171, display_name = "pointing_the_way", source = "bloodlines" },
-    { id = 172, display_name = "possible_futures", source = "bloodlines" },
-    { id = 173, display_name = "quash_rebellion", source = "bloodlines", copies = 2 },
-    { id = 174, display_name = "sandwalk", source = "bloodlines", copies = 2 },
-    { id = 175, display_name = "sardaukar_standard", source = "bloodlines" },
-    { id = 176, display_name = "shrouded_counsel", source = "bloodlines" },
-    { id = 177, display_name = "southern_faith", source = "bloodlines" },
-    { id = 178, display_name = "urgent_shigawire", source = "bloodlines", copies = 2 },
-    { id = 179, display_name = "pivotal_gambit", source = "promo.bloodlines" },
-    { id = 180, display_name = "ruthless_leadership", source = "promo.bloodlines" },
-    { id = 181, display_name = "choam_demands", source = "bloodlines.choam" },
-    { id = 182, display_name = "corrupt_bureaucrat", source = "bloodlines.choam" },
-    { id = 183, display_name = "delivery_logistics", source = "bloodlines.choam", copies = 2 },
-    { id = 184, display_name = "mercantile_affairs", source = "bloodlines.choam" },
-    { id = 185, display_name = "ixian_ambassador", source = "bloodlines.tech", copies = 2 },
-    { id = 186, display_name = "alia_s_fane", source = "conspiracy" },
-    { id = 187, display_name = "arrakis_listener", source = "conspiracy" },
-    { id = 188, display_name = "atreides_warship", source = "conspiracy" },
-    { id = 189, display_name = "bene_gesserit_spy", source = "conspiracy" },
-    { id = 190, display_name = "co_conspirator", source = "conspiracy" },
-    { id = 191, display_name = "combined_forces", source = "conspiracy", copies = 2 },
-    { id = 192, display_name = "contemplation", source = "conspiracy" },
-    { id = 193, display_name = "core_conspiracy", source = "conspiracy" },
-    { id = 194, display_name = "dealmaking", source = "conspiracy", copies = 2 },
-    { id = 195, display_name = "deep_connections", source = "conspiracy" },
-    { id = 196, display_name = "dune_tarot", source = "conspiracy" },
-    { id = 197, display_name = "emperor_s_council", source = "conspiracy" },
-    { id = 198, display_name = "enhanced_face_dancer", source = "conspiracy", copies = 2 },
-    { id = 199, display_name = "escort", source = "conspiracy" },
-    { id = 200, display_name = "farok_s_falcon", source = "conspiracy" },
-    { id = 201, display_name = "fedaykin_commander", source = "conspiracy", copies = 2 },
-    { id = 202, display_name = "free_trader", source = "conspiracy" },
-    { id = 203, display_name = "golden_elixir_of_life", source = "conspiracy" },
-    { id = 204, display_name = "guild_attendant", source = "conspiracy" },
-    { id = 205, display_name = "guild_negotiator", source = "conspiracy" },
-    { id = 206, display_name = "in_the_name_of_muad_dib", source = "conspiracy", copies = 2 },
-    { id = 207, display_name = "lasgun", source = "conspiracy" },
-    { id = 208, display_name = "master_researcher", source = "conspiracy" },
-    { id = 209, display_name = "otheym", source = "conspiracy" },
-    { id = 210, display_name = "pull_strings", source = "conspiracy" },
-    { id = 211, display_name = "qizara_tafwid", source = "conspiracy" },
-    { id = 212, display_name = "remove_obstacles", source = "conspiracy" },
-    { id = 213, display_name = "second_sight", source = "conspiracy" },
-    { id = 214, display_name = "shadow_council", source = "conspiracy" },
-    { id = 215, display_name = "shapeshifting", source = "conspiracy" },
-    { id = 216, display_name = "spice_merchant", source = "conspiracy", copies = 2 },
-    { id = 217, display_name = "sway_of_the_guild", source = "conspiracy" },
-    { id = 218, display_name = "the_voice_unleashed", source = "conspiracy" },
-    { id = 219, display_name = "tleilaxu_geneticist", source = "conspiracy", copies = 3 },
-    { id = 220, display_name = "unseen_hand", source = "conspiracy" },
-    { id = 221, display_name = "unstoppable_crusade", source = "conspiracy" },
-    { id = 222, display_name = "victory_plaza", source = "conspiracy" },
-    { id = 223, display_name = "war_veteran", source = "conspiracy", copies = 2 },
-]
+[[imperium]]
+id           = 1
+display_name = "arrakis_recruiter"
+source       = "imperium"
+cost         = 2
+cost_type    = "persuasion"
+agent_icons  = ["city"]
+copies       = 2
 
+[[imperium]]
+id           = 2
+display_name = "assassination_mission"
+source       = "imperium"
+cost         = 1
+cost_type    = "persuasion"
+copies       = 2
+
+[[imperium]]
+id           = 3
+display_name = "bene_gesserit_initiate"
+source       = "imperium"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "city", "spice_trade"]
+copies       = 2
+
+[[imperium]]
+id           = 4
+display_name = "bene_gesserit_sister"
+source       = "imperium"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "bene_gesserit"]
+copies       = 3
+
+[[imperium]]
+id           = 5
+display_name = "carryall"
+source       = "imperium"
+cost         = 5
+cost_type    = "persuasion"
+agent_icons  = ["spice_trade"]
+
+[[imperium]]
+id           = 6
+display_name = "chani"
+source       = "imperium"
+cost         = 5
+cost_type    = "persuasion"
+agent_icons  = ["city", "spice_trade", "fremen"]
+
+[[imperium]]
+id           = 7
+display_name = "choam_directorship"
+source       = "imperium"
+cost         = 8
+cost_type    = "persuasion"
+
+[[imperium]]
+id           = 8
+display_name = "crysknife"
+source       = "imperium"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["spice_trade", "fremen"]
+
+[[imperium]]
+id           = 9
+display_name = "dr_yueh"
+source       = "imperium"
+cost         = 1
+cost_type    = "persuasion"
+agent_icons  = ["city"]
+
+[[imperium]]
+id           = 10
+display_name = "duncan_idaho"
+source       = "imperium"
+cost         = 4
+cost_type    = "persuasion"
+agent_icons  = ["city"]
+
+[[imperium]]
+id           = 11
+display_name = "fedaykin_death_commando"
+source       = "imperium"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["city", "spice_trade"]
+copies       = 2
+
+[[imperium]]
+id           = 12
+display_name = "firm_grip"
+source       = "imperium"
+cost         = 4
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "emperor"]
+
+[[imperium]]
+id           = 13
+display_name = "fremen_camp"
+source       = "imperium"
+cost         = 4
+cost_type    = "persuasion"
+agent_icons  = ["spice_trade"]
+copies       = 2
+
+[[imperium]]
+id           = 14
+display_name = "gene_manipulation"
+source       = "imperium"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "city"]
+copies       = 2
+
+[[imperium]]
+id           = 15
+display_name = "guild_administrator"
+source       = "imperium"
+cost         = 2
+cost_type    = "persuasion"
+agent_icons  = ["spice_trade", "spacing_guild"]
+copies       = 2
+
+[[imperium]]
+id           = 16
+display_name = "guild_ambassador"
+source       = "imperium"
+cost         = 4
+cost_type    = "persuasion"
+agent_icons  = ["landsraad"]
+
+[[imperium]]
+id           = 17
+display_name = "guild_bankers"
+source       = "imperium"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "emperor", "spacing_guild"]
+
+[[imperium]]
+id           = 18
+display_name = "gun_thopter"
+source       = "imperium"
+cost         = 4
+cost_type    = "persuasion"
+agent_icons  = ["city", "spice_trade"]
+copies       = 2
+
+[[imperium]]
+id           = 19
+display_name = "gurney_halleck"
+source       = "imperium"
+cost         = 6
+cost_type    = "persuasion"
+agent_icons  = ["city"]
+
+[[imperium]]
+id           = 20
+display_name = "imperial_spy"
+source       = "imperium"
+cost         = 2
+cost_type    = "persuasion"
+agent_icons  = ["emperor"]
+copies       = 2
+
+[[imperium]]
+id           = 21
+display_name = "kwisatz_haderach"
+source       = "imperium"
+cost         = 8
+cost_type    = "persuasion"
+
+[[imperium]]
+id           = 22
+display_name = "lady_jessica"
+source       = "imperium"
+cost         = 7
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "city", "spice_trade", "bene_gesserit"]
+
+[[imperium]]
+id           = 23
+display_name = "liet_kynes"
+source       = "imperium"
+cost         = 5
+cost_type    = "persuasion"
+agent_icons  = ["city", "fremen"]
+
+[[imperium]]
+id           = 24
+display_name = "missionaria_protectiva"
+source       = "imperium"
+cost         = 1
+cost_type    = "persuasion"
+agent_icons  = ["city"]
+copies       = 2
+
+[[imperium]]
+id           = 25
+display_name = "opulence"
+source       = "imperium"
+cost         = 6
+cost_type    = "persuasion"
+agent_icons  = ["emperor"]
+
+[[imperium]]
+id           = 26
+display_name = "other_memory"
+source       = "imperium"
+cost         = 4
+cost_type    = "persuasion"
+agent_icons  = ["city", "spice_trade"]
+
+[[imperium]]
+id           = 27
+display_name = "piter_de_vries"
+source       = "imperium"
+cost         = 5
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "city"]
+
+[[imperium]]
+id           = 28
+display_name = "power_play"
+source       = "imperium"
+cost         = 5
+cost_type    = "persuasion"
+agent_icons  = ["emperor", "spacing_guild", "bene_gesserit", "fremen"]
+copies       = 3
+
+[[imperium]]
+id           = 29
+display_name = "reverend_mother_mohiam"
+source       = "imperium"
+cost         = 6
+cost_type    = "persuasion"
+agent_icons  = ["emperor", "bene_gesserit"]
+
+[[imperium]]
+id           = 30
+display_name = "sardaukar_infantry"
+source       = "imperium"
+cost         = 1
+cost_type    = "persuasion"
+copies       = 2
+
+[[imperium]]
+id           = 31
+display_name = "sardaukar_legion"
+source       = "imperium"
+cost         = 5
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "emperor"]
+copies       = 2
+
+[[imperium]]
+id           = 32
+display_name = "scout"
+source       = "imperium"
+cost         = 1
+cost_type    = "persuasion"
+agent_icons  = ["city", "spice_trade"]
+copies       = 2
+
+[[imperium]]
+id           = 33
+display_name = "shifting_allegiances"
+source       = "imperium"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "spice_trade"]
+copies       = 2
+
+[[imperium]]
+id           = 34
+display_name = "sietch_reverend_mother"
+source       = "imperium"
+cost         = 4
+cost_type    = "persuasion"
+agent_icons  = ["bene_gesserit", "fremen"]
+
+[[imperium]]
+id           = 35
+display_name = "smuggler_s_thopter"
+source       = "imperium"
+cost         = 4
+cost_type    = "persuasion"
+agent_icons  = ["spice_trade"]
+copies       = 2
+
+[[imperium]]
+id           = 36
+display_name = "space_travel"
+source       = "imperium"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["spacing_guild"]
+copies       = 2
+
+[[imperium]]
+id           = 37
+display_name = "spice_hunter"
+source       = "imperium"
+cost         = 2
+cost_type    = "persuasion"
+agent_icons  = ["spice_trade", "fremen"]
+copies       = 2
+
+[[imperium]]
+id           = 38
+display_name = "spice_smugglers"
+source       = "imperium"
+cost         = 2
+cost_type    = "persuasion"
+agent_icons  = ["city"]
+copies       = 2
+
+[[imperium]]
+id           = 39
+display_name = "stilgar"
+source       = "imperium"
+cost         = 5
+cost_type    = "persuasion"
+agent_icons  = ["city", "spice_trade", "fremen"]
+
+[[imperium]]
+id           = 40
+display_name = "test_of_humanity"
+source       = "imperium"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "city", "bene_gesserit"]
+
+[[imperium]]
+id           = 41
+display_name = "the_voice"
+source       = "imperium"
+cost         = 2
+cost_type    = "persuasion"
+agent_icons  = ["city", "spice_trade"]
+copies       = 2
+
+[[imperium]]
+id           = 42
+display_name = "thufir_hawat"
+source       = "imperium"
+cost         = 5
+cost_type    = "persuasion"
+agent_icons  = ["city", "spice_trade", "emperor", "spacing_guild", "bene_gesserit", "fremen"]
+
+[[imperium]]
+id           = 43
+display_name = "duncan_loyal_blade"
+source       = "promo.imperium"
+cost         = 5
+cost_type    = "persuasion"
+agent_icons  = ["fremen", "city"]
+
+[[imperium]]
+id           = 44
+display_name = "jessica_of_arrakis"
+source       = "promo.imperium"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["spice_trade"]
+
+[[imperium]]
+id           = 45
+display_name = "worm_riders"
+source       = "promo.imperium"
+cost         = 6
+cost_type    = "persuasion"
+agent_icons  = ["city", "spice_trade"]
+copies       = 2
+
+[[imperium]]
+id           = 46
+display_name = "appropriate"
+source       = "rise_of_ix"
+cost         = 5
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "spice_trade"]
+
+[[imperium]]
+id           = 47
+display_name = "bounty_hunter"
+source       = "rise_of_ix"
+cost         = 1
+cost_type    = "persuasion"
+agent_icons  = ["city_infiltration"]
+
+[[imperium]]
+id           = 48
+display_name = "choam_delegate"
+source       = "rise_of_ix"
+cost         = 1
+cost_type    = "persuasion"
+agent_icons  = ["spice_trade_infiltration"]
+
+[[imperium]]
+id           = 49
+display_name = "court_intrigue"
+source       = "rise_of_ix"
+cost         = 2
+cost_type    = "persuasion"
+agent_icons  = ["emperor_infiltration"]
+
+[[imperium]]
+id           = 50
+display_name = "desert_ambush"
+source       = "rise_of_ix"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["spice_trade"]
+
+[[imperium]]
+id           = 51
+display_name = "embedded_agent"
+source       = "rise_of_ix"
+cost         = 5
+cost_type    = "persuasion"
+agent_icons  = ["landsraad_infiltration"]
+
+[[imperium]]
+id           = 52
+display_name = "esmar_tuek"
+source       = "rise_of_ix"
+cost         = 5
+cost_type    = "persuasion"
+agent_icons  = ["city", "spice_trade"]
+
+[[imperium]]
+id           = 53
+display_name = "freighter_fleet"
+source       = "rise_of_ix"
+cost         = 2
+cost_type    = "persuasion"
+agent_icons  = ["spice_trade"]
+copies       = 2
+
+[[imperium]]
+id           = 54
+display_name = "full_scale_assault"
+source       = "rise_of_ix"
+cost         = 8
+cost_type    = "persuasion"
+agent_icons  = ["city", "emperor"]
+
+[[imperium]]
+id           = 55
+display_name = "guild_accord"
+source       = "rise_of_ix"
+cost         = 6
+cost_type    = "persuasion"
+agent_icons  = ["spacing_guild_infiltration"]
+
+[[imperium]]
+id           = 56
+display_name = "guild_chief_administrator"
+source       = "rise_of_ix"
+cost         = 4
+cost_type    = "persuasion"
+agent_icons  = ["city", "spice_trade", "spacing_guild"]
+
+[[imperium]]
+id           = 57
+display_name = "imperial_bashar"
+source       = "rise_of_ix"
+cost         = 4
+cost_type    = "persuasion"
+agent_icons  = ["city"]
+
+[[imperium]]
+id           = 58
+display_name = "imperial_shock_trooper"
+source       = "rise_of_ix"
+cost         = 3
+cost_type    = "persuasion"
+
+[[imperium]]
+id           = 59
+display_name = "in_the_shadows"
+source       = "rise_of_ix"
+cost         = 2
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "city"]
+copies       = 2
+
+[[imperium]]
+id           = 60
+display_name = "ix_guild_compact"
+source       = "rise_of_ix"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["spacing_guild"]
+
+[[imperium]]
+id           = 61
+display_name = "ixian_engineer"
+source       = "rise_of_ix"
+cost         = 5
+cost_type    = "persuasion"
+agent_icons  = ["spice_trade"]
+copies       = 2
+
+[[imperium]]
+id           = 62
+display_name = "jamis"
+source       = "rise_of_ix"
+cost         = 2
+cost_type    = "persuasion"
+agent_icons  = ["fremen_infiltration"]
+
+[[imperium]]
+id           = 63
+display_name = "landing_rights"
+source       = "rise_of_ix"
+cost         = 4
+cost_type    = "persuasion"
+agent_icons  = ["city"]
+
+[[imperium]]
+id           = 64
+display_name = "local_fence"
+source       = "rise_of_ix"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["city"]
+
+[[imperium]]
+id           = 65
+display_name = "negotiated_withdrawal"
+source       = "rise_of_ix"
+cost         = 4
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "city", "spice_trade"]
+copies       = 2
+
+[[imperium]]
+id           = 66
+display_name = "satellite_ban"
+source       = "rise_of_ix"
+cost         = 5
+cost_type    = "persuasion"
+agent_icons  = ["spacing_guild", "fremen"]
+
+[[imperium]]
+id           = 67
+display_name = "sayyadina"
+source       = "rise_of_ix"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["bene_gesserit", "fremen"]
+
+[[imperium]]
+id           = 68
+display_name = "shai_hulud"
+source       = "rise_of_ix"
+cost         = 7
+cost_type    = "persuasion"
+agent_icons  = ["spice_trade"]
+
+[[imperium]]
+id           = 69
+display_name = "spice_trader"
+source       = "rise_of_ix"
+cost         = 4
+cost_type    = "persuasion"
+agent_icons  = ["city", "spice_trade"]
+
+[[imperium]]
+id           = 70
+display_name = "treachery"
+source       = "rise_of_ix"
+cost         = 6
+cost_type    = "persuasion"
+agent_icons  = ["emperor", "spacing_guild", "bene_gesserit", "fremen"]
+copies       = 2
+
+[[imperium]]
+id           = 71
+display_name = "truthsayer"
+source       = "rise_of_ix"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "emperor", "bene_gesserit"]
+copies       = 2
+
+[[imperium]]
+id           = 72
+display_name = "water_peddler"
+source       = "rise_of_ix"
+cost         = 1
+cost_type    = "persuasion"
+
+[[imperium]]
+id           = 73
+display_name = "web_of_power"
+source       = "rise_of_ix"
+cost         = 4
+cost_type    = "persuasion"
+agent_icons  = ["bene_gesserit_infiltration"]
+
+[[imperium]]
+id           = 74
+display_name = "weirding_way"
+source       = "rise_of_ix"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["city", "spice_trade"]
+
+[[imperium]]
+id           = 75
+display_name = "boundless_ambition"
+source       = "promo.rise_of_ix"
+cost         = 5
+cost_type    = "persuasion"
+agent_icons  = ["emperor", "spacing_guild", "bene_gesserit", "fremen"]
+
+[[imperium]]
+id           = 76
+display_name = "bene_tleilax_lab"
+source       = "immortality"
+cost         = 2
+cost_type    = "persuasion"
+agent_icons  = ["city", "spice_trade"]
+
+[[imperium]]
+id           = 77
+display_name = "bene_tleilax_researcher"
+source       = "immortality"
+cost         = 4
+cost_type    = "persuasion"
+agent_icons  = ["landsraad"]
+
+[[imperium]]
+id           = 78
+display_name = "blank_slate"
+source       = "immortality"
+cost         = 1
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "city", "spice_trade"]
+
+[[imperium]]
+id           = 79
+display_name = "clandestine_meeting"
+source       = "immortality"
+cost         = 4
+cost_type    = "persuasion"
+
+[[imperium]]
+id           = 80
+display_name = "corrupt_smuggler"
+source       = "immortality"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["spice_trade", "spacing_guild"]
+
+[[imperium]]
+id           = 81
+display_name = "dissecting_kit"
+source       = "immortality"
+cost         = 2
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "city"]
+copies       = 2
+
+[[imperium]]
+id           = 82
+display_name = "for_humanity"
+source       = "immortality"
+cost         = 7
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "spice_trade", "bene_gesserit"]
+
+[[imperium]]
+id           = 83
+display_name = "high_priority_travel"
+source       = "immortality"
+cost         = 1
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "spice_trade"]
+copies       = 2
+
+[[imperium]]
+id           = 84
+display_name = "imperium_ceremony"
+source       = "immortality"
+cost         = 6
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "emperor", "spacing_guild"]
+
+[[imperium]]
+id           = 85
+display_name = "interstellar_conspiracy"
+source       = "immortality"
+cost         = 4
+cost_type    = "persuasion"
+agent_icons  = ["city"]
+
+[[imperium]]
+id           = 86
+display_name = "keys_to_power"
+source       = "immortality"
+cost         = 5
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "spacing_guild", "bene_gesserit"]
+
+[[imperium]]
+id           = 87
+display_name = "lisan_al_gaib"
+source       = "immortality"
+cost         = 4
+cost_type    = "persuasion"
+agent_icons  = ["city", "spice_trade", "fremen"]
+
+[[imperium]]
+id           = 88
+display_name = "long_reach"
+source       = "immortality"
+cost         = 6
+cost_type    = "persuasion"
+
+[[imperium]]
+id           = 89
+display_name = "occupation"
+source       = "immortality"
+cost         = 8
+cost_type    = "persuasion"
+agent_icons  = ["city", "spice_trade", "emperor", "spacing_guild", "bene_gesserit", "fremen"]
+
+[[imperium]]
+id           = 90
+display_name = "organ_merchants"
+source       = "immortality"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["city", "spice_trade"]
+
+[[imperium]]
+id           = 91
+display_name = "planned_coupling"
+source       = "immortality"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["bene_gesserit"]
+copies       = 2
+
+[[imperium]]
+id           = 92
+display_name = "replacement_eyes"
+source       = "immortality"
+cost         = 5
+cost_type    = "persuasion"
+agent_icons  = ["city"]
+
+[[imperium]]
+id           = 93
+display_name = "sardaukar_quartermaster"
+source       = "immortality"
+cost         = 2
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "city"]
+
+[[imperium]]
+id           = 94
+display_name = "shadout_mapes"
+source       = "immortality"
+cost         = 2
+cost_type    = "persuasion"
+agent_icons  = ["spice_trade", "fremen"]
+
+[[imperium]]
+id           = 95
+display_name = "show_of_strength"
+source       = "immortality"
+cost         = 3
+cost_type    = "persuasion"
+
+[[imperium]]
+id           = 96
+display_name = "spiritual_fervor"
+source       = "immortality"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["spice_trade"]
+copies       = 2
+
+[[imperium]]
+id           = 97
+display_name = "stillsuit_manufacturer"
+source       = "immortality"
+cost         = 5
+cost_type    = "persuasion"
+agent_icons  = ["city", "fremen"]
+
+[[imperium]]
+id           = 98
+display_name = "throne_room_politics"
+source       = "immortality"
+cost         = 4
+cost_type    = "persuasion"
+agent_icons  = ["emperor"]
+
+[[imperium]]
+id           = 99
+display_name = "tleilaxu_master"
+source       = "immortality"
+cost         = 5
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "spice_trade"]
+copies       = 2
+
+[[imperium]]
+id           = 100
+display_name = "tleilaxu_surgeon"
+source       = "immortality"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["city", "emperor"]
+
+[[imperium]]
+id           = 101
+display_name = "bene_gesserit_operative"
+source       = "uprising"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["bene_gesserit"]
+copies       = 2
+
+[[imperium]]
+id           = 102
+display_name = "branching_path"
+source       = "uprising"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["city", "bene_gesserit"]
+
+[[imperium]]
+id           = 103
+display_name = "calculus_of_power"
+source       = "uprising"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["city"]
+copies       = 2
+
+[[imperium]]
+id           = 104
+display_name = "captured_mentat"
+source       = "uprising"
+cost         = 5
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "spice_trade"]
+
+[[imperium]]
+id           = 105
+display_name = "chani_clever_tactician"
+source       = "uprising"
+cost         = 5
+cost_type    = "persuasion"
+agent_icons  = ["city", "spice_trade", "fremen"]
+
+[[imperium]]
+id           = 106
+display_name = "corrinth_city"
+source       = "uprising"
+cost         = 6
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "emperor"]
+
+[[imperium]]
+id           = 107
+display_name = "covert_operation"
+source       = "uprising"
+cost         = 3
+cost_type    = "persuasion"
+
+[[imperium]]
+id           = 108
+display_name = "dangerous_rhetoric"
+source       = "uprising"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["landsraad"]
+
+[[imperium]]
+id           = 109
+display_name = "desert_power"
+source       = "uprising"
+cost         = 6
+cost_type    = "persuasion"
+agent_icons  = ["spice_trade"]
+
+[[imperium]]
+id           = 110
+display_name = "desert_survival"
+source       = "uprising"
+cost         = 2
+cost_type    = "persuasion"
+agent_icons  = ["spice_trade"]
+copies       = 2
+
+[[imperium]]
+id           = 111
+display_name = "double_agent"
+source       = "uprising"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "city", "spice_trade"]
+copies       = 2
+
+[[imperium]]
+id           = 112
+display_name = "ecological_testing_station"
+source       = "uprising"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["city", "fremen"]
+
+[[imperium]]
+id           = 113
+display_name = "fedaykin_stilltent"
+source       = "uprising"
+cost         = 2
+cost_type    = "persuasion"
+agent_icons  = ["spice_trade"]
+
+[[imperium]]
+id           = 114
+display_name = "guild_envoy"
+source       = "uprising"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["emperor", "spacing_guild", "bene_gesserit", "fremen"]
+
+[[imperium]]
+id           = 115
+display_name = "guild_spy"
+source       = "uprising"
+cost         = 3
+cost_type    = "persuasion"
+
+[[imperium]]
+id           = 116
+display_name = "hidden_missive"
+source       = "uprising"
+cost         = 2
+cost_type    = "persuasion"
+agent_icons  = ["landsraad"]
+
+[[imperium]]
+id           = 117
+display_name = "imperial_spymaster"
+source       = "uprising"
+cost         = 2
+cost_type    = "persuasion"
+agent_icons  = ["emperor"]
+
+[[imperium]]
+id           = 118
+display_name = "in_high_places"
+source       = "uprising"
+cost         = 5
+cost_type    = "persuasion"
+agent_icons  = ["emperor", "bene_gesserit"]
+
+[[imperium]]
+id           = 119
+display_name = "junction_headquarters"
+source       = "uprising"
+cost         = 6
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "city", "spice_trade"]
+
+[[imperium]]
+id           = 120
+display_name = "leadership"
+source       = "uprising"
+cost         = 5
+cost_type    = "persuasion"
+agent_icons  = ["spice_trade", "fremen"]
+
+[[imperium]]
+id           = 121
+display_name = "long_live_the_fighters"
+source       = "uprising"
+cost         = 7
+cost_type    = "persuasion"
+agent_icons  = ["city", "fremen"]
+
+[[imperium]]
+id           = 122
+display_name = "maker_keeper"
+source       = "uprising"
+cost         = 2
+cost_type    = "persuasion"
+agent_icons  = ["city"]
+copies       = 2
+
+[[imperium]]
+id           = 123
+display_name = "maula_pistol"
+source       = "uprising"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["city", "spice_trade"]
+copies       = 2
+
+[[imperium]]
+id           = 124
+display_name = "northern_watermaster"
+source       = "uprising"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["city"]
+
+[[imperium]]
+id           = 125
+display_name = "overthrow"
+source       = "uprising"
+cost         = 8
+cost_type    = "persuasion"
+agent_icons  = ["emperor", "spacing_guild", "bene_gesserit", "fremen"]
+
+[[imperium]]
+id           = 126
+display_name = "paracompass"
+source       = "uprising"
+cost         = 4
+cost_type    = "persuasion"
+agent_icons  = ["city"]
+
+[[imperium]]
+id           = 127
+display_name = "price_is_no_object"
+source       = "uprising"
+cost         = 6
+cost_type    = "persuasion"
+agent_icons  = ["emperor", "bene_gesserit"]
+
+[[imperium]]
+id           = 128
+display_name = "public_spectacle"
+source       = "uprising"
+cost         = 4
+cost_type    = "persuasion"
+copies       = 2
+
+[[imperium]]
+id           = 129
+display_name = "rebel_supplier"
+source       = "uprising"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["city"]
+copies       = 2
+
+[[imperium]]
+id           = 130
+display_name = "reliable_informant"
+source       = "uprising"
+cost         = 2
+cost_type    = "persuasion"
+agent_icons  = ["spacing_guild"]
+
+[[imperium]]
+id           = 131
+display_name = "sardaukar_coordination"
+source       = "uprising"
+cost         = 4
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "emperor"]
+copies       = 2
+
+[[imperium]]
+id           = 132
+display_name = "sardaukar_soldier"
+source       = "uprising"
+cost         = 1
+cost_type    = "persuasion"
+agent_icons  = ["city"]
+
+[[imperium]]
+id           = 133
+display_name = "shishakli"
+source       = "uprising"
+cost         = 4
+cost_type    = "persuasion"
+agent_icons  = ["city", "spice_trade"]
+
+[[imperium]]
+id           = 134
+display_name = "smuggler_s_harvester"
+source       = "uprising"
+cost         = 1
+cost_type    = "persuasion"
+agent_icons  = ["spice_trade"]
+copies       = 2
+
+[[imperium]]
+id           = 135
+display_name = "smuggler_s_haven"
+source       = "uprising"
+cost         = 4
+cost_type    = "persuasion"
+agent_icons  = ["spice_trade", "spacing_guild"]
+
+[[imperium]]
+id           = 136
+display_name = "southern_elders"
+source       = "uprising"
+cost         = 4
+cost_type    = "persuasion"
+agent_icons  = ["bene_gesserit", "fremen"]
+
+[[imperium]]
+id           = 137
+display_name = "space_time_folding"
+source       = "uprising"
+cost         = 1
+cost_type    = "persuasion"
+agent_icons  = ["spacing_guild"]
+
+[[imperium]]
+id           = 138
+display_name = "spacing_guild_s_favor"
+source       = "uprising"
+cost         = 5
+cost_type    = "persuasion"
+agent_icons  = ["spice_trade", "spacing_guild"]
+copies       = 2
+
+[[imperium]]
+id           = 139
+display_name = "spy_network"
+source       = "uprising"
+cost         = 2
+cost_type    = "persuasion"
+
+[[imperium]]
+id           = 140
+display_name = "steersman"
+source       = "uprising"
+cost         = 8
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "city", "spice_trade", "spacing_guild"]
+
+[[imperium]]
+id           = 141
+display_name = "stilgar_the_devoted"
+source       = "uprising"
+cost         = 6
+cost_type    = "persuasion"
+agent_icons  = ["city", "spice_trade", "fremen"]
+
+[[imperium]]
+id           = 142
+display_name = "strike_fleet"
+source       = "uprising"
+cost         = 5
+cost_type    = "persuasion"
+
+[[imperium]]
+id           = 143
+display_name = "subversive_advisor"
+source       = "uprising"
+cost         = 5
+cost_type    = "persuasion"
+
+[[imperium]]
+id           = 144
+display_name = "treacherous_maneuver"
+source       = "uprising"
+cost         = 5
+cost_type    = "persuasion"
+agent_icons  = ["emperor", "spacing_guild", "bene_gesserit", "fremen"]
+
+[[imperium]]
+id           = 145
+display_name = "tread_in_darkness"
+source       = "uprising"
+cost         = 4
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "city", "spice_trade"]
+copies       = 2
+
+[[imperium]]
+id           = 146
+display_name = "truthtrance"
+source       = "uprising"
+cost         = 4
+cost_type    = "persuasion"
+agent_icons  = ["emperor", "spacing_guild", "bene_gesserit", "fremen"]
+copies       = 2
+
+[[imperium]]
+id           = 147
+display_name = "undercover_asset"
+source       = "uprising"
+cost         = 2
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "city", "spice_trade"]
+
+[[imperium]]
+id           = 148
+display_name = "unswerving_loyalty"
+source       = "uprising"
+cost         = 1
+cost_type    = "persuasion"
+copies       = 2
+
+[[imperium]]
+id           = 149
+display_name = "weirding_woman"
+source       = "uprising"
+cost         = 1
+cost_type    = "persuasion"
+agent_icons  = ["city", "spice_trade"]
+copies       = 2
+
+[[imperium]]
+id           = 150
+display_name = "wheels_within_wheels"
+source       = "uprising"
+cost         = 2
+cost_type    = "persuasion"
+
+[[imperium]]
+id           = 151
+display_name = "arrakis_revolt"
+source       = "promo.uprising"
+cost         = 6
+cost_type    = "persuasion"
+agent_icons  = ["city"]
+
+[[imperium]]
+id           = 152
+display_name = "the_beast_s_spoils"
+source       = "promo.uprising"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["city"]
+
+[[imperium]]
+id           = 153
+display_name = "thumper"
+source       = "promo.uprising"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["spice_trade"]
+
+[[imperium]]
+id           = 154
+display_name = "cargo_runner"
+source       = "uprising.choam"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "city", "spice_trade"]
+
+[[imperium]]
+id           = 155
+display_name = "delivery_agreement"
+source       = "uprising.choam"
+cost         = 5
+cost_type    = "persuasion"
+agent_icons  = ["city"]
+
+[[imperium]]
+id           = 156
+display_name = "interstellar_trade"
+source       = "uprising.choam"
+cost         = 7
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "city", "spice_trade"]
+
+[[imperium]]
+id           = 157
+display_name = "priority_contracts"
+source       = "uprising.choam"
+cost         = 6
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "spice_trade"]
+
+[[imperium]]
+id           = 158
+display_name = "arrakis_observer"
+source       = "bloodlines"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["city", "spice_trade"]
+
+[[imperium]]
+id           = 159
+display_name = "bombast"
+source       = "bloodlines"
+cost         = 1
+cost_type    = "persuasion"
+agent_icons  = ["landsraad"]
+copies       = 2
+
+[[imperium]]
+id           = 160
+display_name = "command_center"
+source       = "bloodlines"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["city", "emperor"]
+
+[[imperium]]
+id           = 161
+display_name = "disruption_tactics"
+source       = "bloodlines"
+cost         = 2
+cost_type    = "persuasion"
+agent_icons  = ["spice_trade", "fremen"]
+
+[[imperium]]
+id           = 162
+display_name = "eliminate_allies"
+source       = "bloodlines"
+cost         = 2
+cost_type    = "persuasion"
+
+[[imperium]]
+id           = 163
+display_name = "elite_forces"
+source       = "bloodlines"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["emperor", "spacing_guild"]
+
+[[imperium]]
+id           = 164
+display_name = "engineered_miracle"
+source       = "bloodlines"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["spice_trade", "fremen"]
+
+[[imperium]]
+id           = 165
+display_name = "fremen_war_name"
+source       = "bloodlines"
+cost         = 4
+cost_type    = "persuasion"
+agent_icons  = ["spice_trade", "fremen"]
+
+[[imperium]]
+id           = 166
+display_name = "holy_war"
+source       = "bloodlines"
+cost         = 5
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "emperor", "spacing_guild", "bene_gesserit"]
+
+[[imperium]]
+id           = 167
+display_name = "i_believe"
+source       = "bloodlines"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["city", "fremen"]
+
+[[imperium]]
+id           = 168
+display_name = "imperial_throneship"
+source       = "bloodlines"
+cost         = 7
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "city", "spice_trade", "emperor", "spacing_guild", "bene_gesserit"]
+
+[[imperium]]
+id           = 169
+display_name = "intelligence_training"
+source       = "bloodlines"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "city"]
+copies       = 2
+
+[[imperium]]
+id           = 170
+display_name = "litany_against_fear"
+source       = "bloodlines"
+cost         = 3
+cost_type    = "persuasion"
+
+[[imperium]]
+id           = 171
+display_name = "pointing_the_way"
+source       = "bloodlines"
+cost         = 6
+cost_type    = "persuasion"
+agent_icons  = ["city", "spice_trade", "fremen"]
+
+[[imperium]]
+id           = 172
+display_name = "possible_futures"
+source       = "bloodlines"
+cost         = 8
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "city", "spice_trade"]
+
+[[imperium]]
+id           = 173
+display_name = "quash_rebellion"
+source       = "bloodlines"
+cost         = 5
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "emperor", "spacing_guild"]
+copies       = 2
+
+[[imperium]]
+id           = 174
+display_name = "sandwalk"
+source       = "bloodlines"
+cost         = 1
+cost_type    = "persuasion"
+agent_icons  = ["spice_trade"]
+copies       = 2
+
+[[imperium]]
+id           = 175
+display_name = "sardaukar_standard"
+source       = "bloodlines"
+cost         = 4
+cost_type    = "persuasion"
+agent_icons  = ["city", "emperor"]
+
+[[imperium]]
+id           = 176
+display_name = "shrouded_counsel"
+source       = "bloodlines"
+cost         = 4
+cost_type    = "persuasion"
+
+[[imperium]]
+id           = 177
+display_name = "southern_faith"
+source       = "bloodlines"
+cost         = 5
+cost_type    = "persuasion"
+agent_icons  = ["city", "fremen"]
+
+[[imperium]]
+id           = 178
+display_name = "urgent_shigawire"
+source       = "bloodlines"
+cost         = 2
+cost_type    = "persuasion"
+agent_icons  = ["city", "bene_gesserit"]
+copies       = 2
+
+[[imperium]]
+id           = 179
+display_name = "pivotal_gambit"
+source       = "promo.bloodlines"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["fremen", "city"]
+
+[[imperium]]
+id           = 180
+display_name = "ruthless_leadership"
+source       = "promo.bloodlines"
+cost         = 4
+cost_type    = "persuasion"
+agent_icons  = ["city", "spice_trade"]
+
+[[imperium]]
+id           = 181
+display_name = "choam_demands"
+source       = "bloodlines.choam"
+cost         = 6
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "city", "spice_trade"]
+
+[[imperium]]
+id           = 182
+display_name = "corrupt_bureaucrat"
+source       = "bloodlines.choam"
+cost         = 4
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "spacing_guild"]
+
+[[imperium]]
+id           = 183
+display_name = "delivery_logistics"
+source       = "bloodlines.choam"
+cost         = 2
+cost_type    = "persuasion"
+copies       = 2
+
+[[imperium]]
+id           = 184
+display_name = "mercantile_affairs"
+source       = "bloodlines.choam"
+cost         = 5
+cost_type    = "persuasion"
+agent_icons  = ["city", "spice_trade", "bene_gesserit"]
+
+[[imperium]]
+id           = 185
+display_name = "ixian_ambassador"
+source       = "bloodlines.tech"
+cost         = 4
+cost_type    = "persuasion"
+agent_icons  = ["landsraad"]
+copies       = 2
+
+[[imperium]]
+id           = 186
+display_name = "alia_s_fane"
+source       = "conspiracy"
+cost         = 5
+cost_type    = "persuasion"
+agent_icons  = ["city", "spice_trade"]
+
+[[imperium]]
+id           = 187
+display_name = "arrakis_listener"
+source       = "conspiracy"
+cost         = 1
+cost_type    = "persuasion"
+agent_icons  = ["city"]
+
+[[imperium]]
+id           = 188
+display_name = "atreides_warship"
+source       = "conspiracy"
+cost         = 7
+cost_type    = "persuasion"
+agent_icons  = ["emperor", "fremen"]
+
+[[imperium]]
+id           = 189
+display_name = "bene_gesserit_spy"
+source       = "conspiracy"
+cost         = 5
+cost_type    = "persuasion"
+agent_icons  = ["emperor", "spacing_guild", "bene_gesserit", "fremen"]
+
+[[imperium]]
+id           = 190
+display_name = "co_conspirator"
+source       = "conspiracy"
+cost         = 2
+cost_type    = "persuasion"
+agent_icons  = ["landsraad"]
+
+[[imperium]]
+id           = 191
+display_name = "combined_forces"
+source       = "conspiracy"
+cost         = 1
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "city", "spice_trade"]
+copies       = 2
+
+[[imperium]]
+id           = 192
+display_name = "contemplation"
+source       = "conspiracy"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["city", "spice_trade"]
+
+[[imperium]]
+id           = 193
+display_name = "core_conspiracy"
+source       = "conspiracy"
+cost         = 6
+cost_type    = "persuasion"
+agent_icons  = ["spacing_guild", "bene_gesserit"]
+
+[[imperium]]
+id           = 194
+display_name = "dealmaking"
+source       = "conspiracy"
+cost         = 5
+cost_type    = "persuasion"
+agent_icons  = ["landsraad"]
+copies       = 2
+
+[[imperium]]
+id           = 195
+display_name = "deep_connections"
+source       = "conspiracy"
+cost         = 4
+cost_type    = "persuasion"
+
+[[imperium]]
+id           = 196
+display_name = "dune_tarot"
+source       = "conspiracy"
+cost         = 2
+cost_type    = "persuasion"
+agent_icons  = ["landsraad"]
+
+[[imperium]]
+id           = 197
+display_name = "emperor_s_council"
+source       = "conspiracy"
+cost         = 4
+cost_type    = "persuasion"
+agent_icons  = ["emperor", "bene_gesserit"]
+
+[[imperium]]
+id           = 198
+display_name = "enhanced_face_dancer"
+source       = "conspiracy"
+cost         = 6
+cost_type    = "persuasion"
+agent_icons  = ["emperor", "spacing_guild", "fremen"]
+copies       = 2
+
+[[imperium]]
+id           = 199
+display_name = "escort"
+source       = "conspiracy"
+cost         = 1
+cost_type    = "persuasion"
+agent_icons  = ["bene_gesserit"]
+
+[[imperium]]
+id           = 200
+display_name = "farok_s_falcon"
+source       = "conspiracy"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["city", "spice_trade"]
+
+[[imperium]]
+id           = 201
+display_name = "fedaykin_commander"
+source       = "conspiracy"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["city", "spice_trade"]
+copies       = 2
+
+[[imperium]]
+id           = 202
+display_name = "free_trader"
+source       = "conspiracy"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["emperor", "spacing_guild"]
+
+[[imperium]]
+id           = 203
+display_name = "golden_elixir_of_life"
+source       = "conspiracy"
+cost         = 4
+cost_type    = "persuasion"
+agent_icons  = ["fremen"]
+
+[[imperium]]
+id           = 204
+display_name = "guild_attendant"
+source       = "conspiracy"
+cost         = 2
+cost_type    = "persuasion"
+agent_icons  = ["spacing_guild"]
+
+[[imperium]]
+id           = 205
+display_name = "guild_negotiator"
+source       = "conspiracy"
+cost         = 5
+cost_type    = "persuasion"
+agent_icons  = ["spice_trade"]
+
+[[imperium]]
+id           = 206
+display_name = "in_the_name_of_muad_dib"
+source       = "conspiracy"
+cost         = 4
+cost_type    = "persuasion"
+agent_icons  = ["spice_trade"]
+copies       = 2
+
+[[imperium]]
+id           = 207
+display_name = "lasgun"
+source       = "conspiracy"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["city"]
+
+[[imperium]]
+id           = 208
+display_name = "master_researcher"
+source       = "conspiracy"
+cost         = 4
+cost_type    = "persuasion"
+agent_icons  = ["city"]
+
+[[imperium]]
+id           = 209
+display_name = "otheym"
+source       = "conspiracy"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["fremen", "spice_trade"]
+
+[[imperium]]
+id           = 210
+display_name = "pull_strings"
+source       = "conspiracy"
+cost         = 6
+cost_type    = "persuasion"
+agent_icons  = ["bene_gesserit", "landsraad", "city"]
+
+[[imperium]]
+id           = 211
+display_name = "qizara_tafwid"
+source       = "conspiracy"
+cost         = 1
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "city"]
+
+[[imperium]]
+id           = 212
+display_name = "remove_obstacles"
+source       = "conspiracy"
+cost         = 4
+cost_type    = "persuasion"
+
+[[imperium]]
+id           = 213
+display_name = "second_sight"
+source       = "conspiracy"
+cost         = 8
+cost_type    = "persuasion"
+
+[[imperium]]
+id           = 214
+display_name = "shadow_council"
+source       = "conspiracy"
+cost         = 5
+cost_type    = "persuasion"
+
+[[imperium]]
+id           = 215
+display_name = "shapeshifting"
+source       = "conspiracy"
+cost         = 5
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "city"]
+
+[[imperium]]
+id           = 216
+display_name = "spice_merchant"
+source       = "conspiracy"
+cost         = 2
+cost_type    = "persuasion"
+agent_icons  = ["spice_trade"]
+copies       = 2
+
+[[imperium]]
+id           = 217
+display_name = "sway_of_the_guild"
+source       = "conspiracy"
+cost         = 2
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "city"]
+
+[[imperium]]
+id           = 218
+display_name = "the_voice_unleashed"
+source       = "conspiracy"
+cost         = 4
+cost_type    = "persuasion"
+agent_icons  = ["bene_gesserit", "landsraad"]
+
+[[imperium]]
+id           = 219
+display_name = "tleilaxu_geneticist"
+source       = "conspiracy"
+cost         = 2
+cost_type    = "persuasion"
+copies       = 3
+
+[[imperium]]
+id           = 220
+display_name = "unseen_hand"
+source       = "conspiracy"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["spice_trade"]
+
+[[imperium]]
+id           = 221
+display_name = "unstoppable_crusade"
+source       = "conspiracy"
+cost         = 6
+cost_type    = "persuasion"
+agent_icons  = ["city"]
+
+[[imperium]]
+id           = 222
+display_name = "victory_plaza"
+source       = "conspiracy"
+cost         = 1
+cost_type    = "persuasion"
+
+[[imperium]]
+id           = 223
+display_name = "war_veteran"
+source       = "conspiracy"
+cost         = 2
+cost_type    = "persuasion"
+copies       = 2

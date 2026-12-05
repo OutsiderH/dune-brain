@@ -1,49 +1,199 @@
-# Categories describe the decks. The order of entries within each source is deck order.
-# An entry has one dotted source path, with an optional leading promo segment.
-# IDs start at 1 and follow entry order within each file.
-# Omitted copies defaults to one.
-# Omit display_name for unnamed cards.
+[[leader]]
+id           = 1
+display_name = "baron_vladimir_harkonnen"
+source       = "imperium"
 
-leader = [
-    { id = 1, display_name = "baron_vladimir_harkonnen", source = "imperium" },
-    { id = 2, display_name = "countess_ariana_thorvald", source = "imperium" },
-    { id = 3, display_name = "count_ilban_richese", source = "imperium" },
-    { id = 4, display_name = "duke_leto_atreides", source = "imperium" },
-    { id = 5, display_name = "earl_memnon_thorvald", source = "imperium" },
-    { id = 6, display_name = "glossu_the_beast_rabban", source = "imperium" },
-    { id = 7, display_name = "helena_richese", source = "imperium" },
-    { id = 8, display_name = "paul_atreides", source = "imperium" },
-    { id = 9, display_name = "archduke_armand_ecaz", source = "rise_of_ix" },
-    { id = 10, display_name = "ilesa_ecaz", source = "rise_of_ix" },
-    { id = 11, display_name = "prince_rhombur_vernius", source = "rise_of_ix" },
-    { id = 12, display_name = "princess_yuna_moritani", source = "rise_of_ix" },
-    { id = 13, display_name = "tessia_vernius", source = "rise_of_ix" },
-    { id = 14, display_name = "viscount_hundro_moritani", source = "rise_of_ix" },
-    { id = 15, display_name = "feyd_rautha_harkonnen", source = "uprising" },
-    { id = 16, display_name = "gurney_halleck", source = "uprising" },
-    { id = 17, display_name = "lady_amber_metulli", source = "uprising" },
-    { id = 18, display_name = "lady_jessica", source = "uprising" },
-    { id = 19, display_name = "lady_margot_fenring", source = "uprising" },
-    { id = 20, display_name = "muad_dib", source = "uprising" },
-    { id = 21, display_name = "princess_irulan", source = "uprising" },
-    { id = 22, display_name = "staban_tuek", source = "uprising" },
-    { id = 23, display_name = "shaddam_corrino_iv", source = "uprising.choam" },
-    { id = 24, display_name = "chani", source = "bloodlines" },
-    { id = 25, display_name = "count_hasimir_fenring", source = "bloodlines" },
-    { id = 26, display_name = "duncan_idaho", source = "bloodlines" },
-    { id = 27, display_name = "esmar_tuek", source = "bloodlines" },
-    { id = 28, display_name = "gaius_helen_mohiam", source = "bloodlines" },
-    { id = 29, display_name = "liet_kynes", source = "bloodlines" },
-    { id = 30, display_name = "piter_de_vries", source = "bloodlines" },
-    { id = 31, display_name = "steersman_yrkoon", source = "bloodlines" },
-    { id = 32, display_name = "kota_odax_of_ix", source = "bloodlines.tech" },
-    { id = 33, display_name = "alia_atreides", source = "conspiracy" },
-    { id = 34, display_name = "count_gorlu_synoche", source = "conspiracy" },
-    { id = 35, display_name = "edric", source = "conspiracy" },
-    { id = 36, display_name = "emperor_paul_muad_dib_atreides", source = "conspiracy" },
-    { id = 37, display_name = "emperor_paul_muad_dib_atreides", source = "conspiracy" },
-    { id = 38, display_name = "hayt", source = "conspiracy" },
-    { id = 39, display_name = "sand_spider", source = "conspiracy" },
-    { id = 40, display_name = "scytale", source = "conspiracy" },
-]
+[[leader]]
+id           = 2
+display_name = "countess_ariana_thorvald"
+source       = "imperium"
 
+[[leader]]
+id           = 3
+display_name = "count_ilban_richese"
+source       = "imperium"
+
+[[leader]]
+id           = 4
+display_name = "duke_leto_atreides"
+source       = "imperium"
+
+[[leader]]
+id           = 5
+display_name = "earl_memnon_thorvald"
+source       = "imperium"
+
+[[leader]]
+id           = 6
+display_name = "glossu_the_beast_rabban"
+source       = "imperium"
+
+[[leader]]
+id           = 7
+display_name = "helena_richese"
+source       = "imperium"
+
+[[leader]]
+id           = 8
+display_name = "paul_atreides"
+source       = "imperium"
+
+[[leader]]
+id           = 9
+display_name = "archduke_armand_ecaz"
+source       = "rise_of_ix"
+
+[[leader]]
+id           = 10
+display_name = "ilesa_ecaz"
+source       = "rise_of_ix"
+
+[[leader]]
+id           = 11
+display_name = "prince_rhombur_vernius"
+source       = "rise_of_ix"
+
+[[leader]]
+id           = 12
+display_name = "princess_yuna_moritani"
+source       = "rise_of_ix"
+
+[[leader]]
+id           = 13
+display_name = "tessia_vernius"
+source       = "rise_of_ix"
+
+[[leader]]
+id           = 14
+display_name = "viscount_hundro_moritani"
+source       = "rise_of_ix"
+
+[[leader]]
+id           = 15
+display_name = "feyd_rautha_harkonnen"
+source       = "uprising"
+
+[[leader]]
+id           = 16
+display_name = "gurney_halleck"
+source       = "uprising"
+
+[[leader]]
+id           = 17
+display_name = "lady_amber_metulli"
+source       = "uprising"
+
+[[leader]]
+id           = 18
+display_name = "lady_jessica"
+source       = "uprising"
+
+[[leader]]
+id           = 19
+display_name = "lady_margot_fenring"
+source       = "uprising"
+
+[[leader]]
+id           = 20
+display_name = "muad_dib"
+source       = "uprising"
+
+[[leader]]
+id           = 21
+display_name = "princess_irulan"
+source       = "uprising"
+
+[[leader]]
+id           = 22
+display_name = "staban_tuek"
+source       = "uprising"
+
+[[leader]]
+id           = 23
+display_name = "shaddam_corrino_iv"
+source       = "uprising.choam"
+
+[[leader]]
+id           = 24
+display_name = "chani"
+source       = "bloodlines"
+
+[[leader]]
+id           = 25
+display_name = "count_hasimir_fenring"
+source       = "bloodlines"
+
+[[leader]]
+id           = 26
+display_name = "duncan_idaho"
+source       = "bloodlines"
+
+[[leader]]
+id           = 27
+display_name = "esmar_tuek"
+source       = "bloodlines"
+
+[[leader]]
+id           = 28
+display_name = "gaius_helen_mohiam"
+source       = "bloodlines"
+
+[[leader]]
+id           = 29
+display_name = "liet_kynes"
+source       = "bloodlines"
+
+[[leader]]
+id           = 30
+display_name = "piter_de_vries"
+source       = "bloodlines"
+
+[[leader]]
+id           = 31
+display_name = "steersman_yrkoon"
+source       = "bloodlines"
+
+[[leader]]
+id           = 32
+display_name = "kota_odax_of_ix"
+source       = "bloodlines.tech"
+
+[[leader]]
+id           = 33
+display_name = "alia_atreides"
+source       = "conspiracy"
+
+[[leader]]
+id           = 34
+display_name = "count_gorlu_synoche"
+source       = "conspiracy"
+
+[[leader]]
+id           = 35
+display_name = "edric"
+source       = "conspiracy"
+
+[[leader]]
+id           = 36
+display_name = "emperor_paul_muad_dib_atreides"
+source       = "conspiracy"
+
+[[leader]]
+id           = 37
+display_name = "emperor_paul_muad_dib_atreides"
+source       = "conspiracy"
+
+[[leader]]
+id           = 38
+display_name = "hayt"
+source       = "conspiracy"
+
+[[leader]]
+id           = 39
+display_name = "sand_spider"
+source       = "conspiracy"
+
+[[leader]]
+id           = 40
+display_name = "scytale"
+source       = "conspiracy"

@@ -1,13 +1,39 @@
-navigation = [
-    { id = 1, source = "bloodlines" },
-    { id = 2, source = "bloodlines" },
-    { id = 3, source = "bloodlines" },
-    { id = 4, source = "bloodlines" },
-    { id = 5, source = "bloodlines" },
-    { id = 6, source = "bloodlines" },
-    { id = 7, source = "bloodlines" },
-    { id = 8, source = "bloodlines" },
-    { id = 9, source = "bloodlines" },
-    { id = 10, source = "bloodlines" },
-]
+[[navigation]]
+id     = 1
+source = "bloodlines"
 
+[[navigation]]
+id     = 2
+source = "bloodlines"
+
+[[navigation]]
+id     = 3
+source = "bloodlines"
+
+[[navigation]]
+id     = 4
+source = "bloodlines"
+
+[[navigation]]
+id     = 5
+source = "bloodlines"
+
+[[navigation]]
+id     = 6
+source = "bloodlines"
+
+[[navigation]]
+id     = 7
+source = "bloodlines"
+
+[[navigation]]
+id     = 8
+source = "bloodlines"
+
+[[navigation]]
+id     = 9
+source = "bloodlines"
+
+[[navigation]]
+id     = 10
+source = "bloodlines"

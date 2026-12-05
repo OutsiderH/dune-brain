@@ -11,6 +11,9 @@ pub enum SimpleEffect {
     GainSpice { amount: u8 },
     GainWater { amount: u8 },
     GainSolari { amount: u8 },
+    SpendSpice { amount: u8 },
+    SpendWater { amount: u8 },
+    SpendSolari { amount: u8 },
 }
 
 #[allow(unpredictable_function_pointer_comparisons, reason = "When condition currently is WIP")]

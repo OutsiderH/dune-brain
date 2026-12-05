@@ -1,46 +1,214 @@
-conspiracy = [
-    { id = 1, display_name = "accumulate_technology", source = "conspiracy" },
-    { id = 2, display_name = "alia_s_golgotha", source = "conspiracy" },
-    { id = 3, display_name = "apply_pressure", source = "conspiracy" },
-    { id = 4, display_name = "assistance_from_a_house_minor", source = "conspiracy" },
-    { id = 5, display_name = "back_channel_diplomacy", source = "conspiracy" },
-    { id = 6, display_name = "bold_acquisition", source = "conspiracy" },
-    { id = 7, display_name = "bury_the_past", source = "conspiracy" },
-    { id = 8, display_name = "circle_of_conspirators", source = "conspiracy" },
-    { id = 9, display_name = "eliminate_and_impersonate", source = "conspiracy" },
-    { id = 10, display_name = "fanatical_following", source = "conspiracy" },
-    { id = 11, display_name = "follow_the_trail", source = "conspiracy" },
-    { id = 12, display_name = "foretell_the_future", source = "conspiracy" },
-    { id = 13, display_name = "form_coalition", source = "conspiracy" },
-    { id = 14, display_name = "fremkites", source = "conspiracy" },
-    { id = 15, display_name = "guild_transport", source = "conspiracy" },
-    { id = 16, display_name = "inner_sanctum", source = "conspiracy" },
-    { id = 17, display_name = "inspiration", source = "conspiracy" },
-    { id = 18, display_name = "ixian_ambitions", source = "conspiracy" },
-    { id = 19, display_name = "lucrative_contracts", source = "conspiracy" },
-    { id = 20, display_name = "military_domination", source = "conspiracy" },
-    { id = 21, display_name = "onslaught", source = "conspiracy" },
-    { id = 22, display_name = "open_rebellion", source = "conspiracy" },
-    { id = 23, display_name = "path_to_paradise", source = "conspiracy" },
-    { id = 24, display_name = "peace_of_the_prophet", source = "conspiracy" },
-    { id = 25, display_name = "peacetime_economy", source = "conspiracy" },
-    { id = 26, display_name = "personal_shuttle", source = "conspiracy" },
-    { id = 27, display_name = "plans_within_plans_within_plans", source = "conspiracy" },
-    { id = 28, display_name = "political_ally", source = "conspiracy" },
-    { id = 29, display_name = "political_domination", source = "conspiracy" },
-    { id = 30, display_name = "qizarate_temple", source = "conspiracy" },
-    { id = 31, display_name = "refitted_harvesters", source = "conspiracy" },
-    { id = 32, display_name = "seize_directorship", source = "conspiracy" },
-    { id = 33, display_name = "semuta_music", source = "conspiracy" },
-    { id = 34, display_name = "serving_the_guild", source = "conspiracy" },
-    { id = 35, display_name = "spice_raider", source = "conspiracy" },
-    { id = 36, display_name = "spice_smuggling_operation", source = "conspiracy" },
-    { id = 37, display_name = "steady_spice_supply", source = "conspiracy" },
-    { id = 38, display_name = "terraforming", source = "conspiracy" },
-    { id = 39, display_name = "the_emperor_s_attention", source = "conspiracy" },
-    { id = 40, display_name = "treachery", source = "conspiracy" },
-    { id = 41, display_name = "unfettered_progress", source = "conspiracy" },
-    { id = 42, display_name = "unlock_memories", source = "conspiracy" },
-    { id = 43, display_name = "whisper_network", source = "conspiracy" },
-]
+[[conspiracy]]
+id           = 1
+display_name = "accumulate_technology"
+source       = "conspiracy"
 
+[[conspiracy]]
+id           = 2
+display_name = "alia_s_golgotha"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 3
+display_name = "apply_pressure"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 4
+display_name = "assistance_from_a_house_minor"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 5
+display_name = "back_channel_diplomacy"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 6
+display_name = "bold_acquisition"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 7
+display_name = "bury_the_past"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 8
+display_name = "circle_of_conspirators"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 9
+display_name = "eliminate_and_impersonate"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 10
+display_name = "fanatical_following"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 11
+display_name = "follow_the_trail"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 12
+display_name = "foretell_the_future"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 13
+display_name = "form_coalition"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 14
+display_name = "fremkites"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 15
+display_name = "guild_transport"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 16
+display_name = "inner_sanctum"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 17
+display_name = "inspiration"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 18
+display_name = "ixian_ambitions"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 19
+display_name = "lucrative_contracts"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 20
+display_name = "military_domination"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 21
+display_name = "onslaught"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 22
+display_name = "open_rebellion"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 23
+display_name = "path_to_paradise"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 24
+display_name = "peace_of_the_prophet"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 25
+display_name = "peacetime_economy"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 26
+display_name = "personal_shuttle"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 27
+display_name = "plans_within_plans_within_plans"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 28
+display_name = "political_ally"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 29
+display_name = "political_domination"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 30
+display_name = "qizarate_temple"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 31
+display_name = "refitted_harvesters"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 32
+display_name = "seize_directorship"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 33
+display_name = "semuta_music"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 34
+display_name = "serving_the_guild"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 35
+display_name = "spice_raider"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 36
+display_name = "spice_smuggling_operation"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 37
+display_name = "steady_spice_supply"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 38
+display_name = "terraforming"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 39
+display_name = "the_emperor_s_attention"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 40
+display_name = "treachery"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 41
+display_name = "unfettered_progress"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 42
+display_name = "unlock_memories"
+source       = "conspiracy"
+
+[[conspiracy]]
+id           = 43
+display_name = "whisper_network"
+source       = "conspiracy"

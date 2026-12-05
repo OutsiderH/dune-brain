@@ -1,22 +1,150 @@
-tleilaxu = [
-    { id = 1, display_name = "beguiling_pheromones", source = "immortality" },
-    { id = 2, display_name = "chairdog", source = "immortality" },
-    { id = 3, display_name = "contaminator", source = "immortality" },
-    { id = 4, display_name = "corrino_genes", source = "immortality" },
-    { id = 5, display_name = "face_dancer", source = "immortality" },
-    { id = 6, display_name = "face_dancer_initiate", source = "immortality" },
-    { id = 7, display_name = "from_the_tanks", source = "immortality" },
-    { id = 8, display_name = "ghola", source = "immortality" },
-    { id = 9, display_name = "guild_impersonator", source = "immortality" },
-    { id = 10, display_name = "industrial_espionage", source = "immortality" },
-    { id = 11, display_name = "scientific_breakthrough", source = "immortality" },
-    { id = 12, display_name = "slig_farmer", source = "immortality" },
-    { id = 13, display_name = "stitched_horror", source = "immortality" },
-    { id = 14, display_name = "subject_x_137", source = "immortality" },
-    { id = 15, display_name = "tleilaxu_infiltrator", source = "immortality" },
-    { id = 16, display_name = "twisted_mentat", source = "immortality" },
-    { id = 17, display_name = "unnatural_reflexes", source = "immortality" },
-    { id = 18, display_name = "usurp", source = "immortality" },
-    { id = 19, display_name = "piter_genius_advisor", source = "promo.immortality" },
-]
+[[tleilaxu]]
+id           = 1
+display_name = "beguiling_pheromones"
+source       = "immortality"
+cost         = 3
+cost_type    = "specimens"
+agent_icons  = ["city", "spice_trade"]
 
+[[tleilaxu]]
+id           = 2
+display_name = "chairdog"
+source       = "immortality"
+cost         = 2
+cost_type    = "specimens"
+agent_icons  = ["city"]
+
+[[tleilaxu]]
+id           = 3
+display_name = "contaminator"
+source       = "immortality"
+cost         = 1
+cost_type    = "specimens"
+agent_icons  = ["fremen"]
+
+[[tleilaxu]]
+id           = 4
+display_name = "corrino_genes"
+source       = "immortality"
+cost         = 1
+cost_type    = "specimens"
+agent_icons  = ["emperor"]
+
+[[tleilaxu]]
+id           = 5
+display_name = "face_dancer"
+source       = "immortality"
+cost         = 2
+cost_type    = "specimens"
+agent_icons  = ["emperor", "spacing_guild", "fremen"]
+
+[[tleilaxu]]
+id           = 6
+display_name = "face_dancer_initiate"
+source       = "immortality"
+cost         = 1
+cost_type    = "specimens"
+agent_icons  = ["emperor", "spacing_guild", "fremen"]
+
+[[tleilaxu]]
+id           = 7
+display_name = "from_the_tanks"
+source       = "immortality"
+cost         = 2
+cost_type    = "specimens"
+agent_icons  = ["landsraad"]
+
+[[tleilaxu]]
+id           = 8
+display_name = "ghola"
+source       = "immortality"
+cost         = 3
+cost_type    = "specimens"
+agent_icons  = ["city"]
+
+[[tleilaxu]]
+id           = 9
+display_name = "guild_impersonator"
+source       = "immortality"
+cost         = 2
+cost_type    = "specimens"
+agent_icons  = ["spacing_guild"]
+
+[[tleilaxu]]
+id           = 10
+display_name = "industrial_espionage"
+source       = "immortality"
+cost         = 1
+cost_type    = "specimens"
+agent_icons  = ["landsraad"]
+
+[[tleilaxu]]
+id           = 11
+display_name = "scientific_breakthrough"
+source       = "immortality"
+cost         = 3
+cost_type    = "specimens"
+agent_icons  = ["landsraad", "city", "spice_trade"]
+
+[[tleilaxu]]
+id           = 12
+display_name = "slig_farmer"
+source       = "immortality"
+cost         = 2
+cost_type    = "specimens"
+agent_icons  = ["landsraad"]
+
+[[tleilaxu]]
+id           = 13
+display_name = "stitched_horror"
+source       = "immortality"
+cost         = 3
+cost_type    = "specimens"
+agent_icons  = ["city"]
+
+[[tleilaxu]]
+id           = 14
+display_name = "subject_x_137"
+source       = "immortality"
+cost         = 2
+cost_type    = "specimens"
+agent_icons  = ["landsraad", "spice_trade"]
+
+[[tleilaxu]]
+id           = 15
+display_name = "tleilaxu_infiltrator"
+source       = "immortality"
+cost         = 2
+cost_type    = "specimens"
+agent_icons  = ["city"]
+
+[[tleilaxu]]
+id           = 16
+display_name = "twisted_mentat"
+source       = "immortality"
+cost         = 4
+cost_type    = "specimens"
+agent_icons  = ["landsraad", "city"]
+
+[[tleilaxu]]
+id           = 17
+display_name = "unnatural_reflexes"
+source       = "immortality"
+cost         = 3
+cost_type    = "specimens"
+agent_icons  = ["spice_trade"]
+
+[[tleilaxu]]
+id           = 18
+display_name = "usurp"
+source       = "immortality"
+cost         = 4
+cost_type    = "specimens"
+
+[[tleilaxu]]
+id           = 19
+display_name = "piter_genius_advisor"
+source       = "promo.immortality"
+cost         = 3
+cost_type    = "specimens"
+agent_icons  = ["landsraad", "spice_trade"]

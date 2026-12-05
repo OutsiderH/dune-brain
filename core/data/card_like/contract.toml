@@ -1,39 +1,179 @@
-contract = [
-    { id = 1, display_name = "acquire_the_spice_must_flow", source = "uprising.choam" },
-    { id = 2, display_name = "arrakeen", source = "uprising.choam" },
-    { id = 3, display_name = "arrakeen", source = "uprising.choam" },
-    { id = 4, display_name = "deliver_supplies", source = "uprising.choam" },
-    { id = 5, display_name = "espionage", source = "uprising.choam" },
-    { id = 6, display_name = "harvest_four", source = "uprising.choam" },
-    { id = 7, display_name = "harvest_three", source = "uprising.choam" },
-    { id = 8, display_name = "heighliner", source = "uprising.choam" },
-    { id = 9, display_name = "heighliner", source = "uprising.choam" },
-    { id = 10, display_name = "high_council", source = "uprising.choam" },
-    { id = 11, display_name = "high_council", source = "uprising.choam" },
-    { id = 12, display_name = "immediate", source = "uprising.choam" },
-    { id = 13, display_name = "research_station", source = "uprising.choam" },
-    { id = 14, display_name = "research_station", source = "uprising.choam" },
-    { id = 15, display_name = "sardaukar", source = "uprising.choam" },
-    { id = 16, display_name = "sardaukar", source = "uprising.choam" },
-    { id = 17, display_name = "spice_refinery", source = "uprising.choam" },
-    { id = 18, display_name = "spice_refinery", source = "uprising.choam" },
-    { id = 19, display_name = "dreadnought", source = "uprising.choam.rise_of_ix" },
-    { id = 20, display_name = "espionage", source = "uprising.choam.rise_of_ix" },
-    { id = 21, display_name = "harvest_four", source = "uprising.choam.rise_of_ix" },
-    { id = 22, display_name = "harvest_three", source = "uprising.choam.rise_of_ix" },
-    { id = 23, display_name = "heighliner", source = "uprising.choam.rise_of_ix" },
-    { id = 24, display_name = "high_council", source = "uprising.choam.rise_of_ix" },
-    { id = 25, display_name = "interstellar_shipping", source = "uprising.choam.rise_of_ix" },
-    { id = 26, display_name = "secrets", source = "uprising.choam.rise_of_ix" },
-    { id = 27, display_name = "smuggling", source = "uprising.choam.rise_of_ix" },
-    { id = 28, display_name = "tech_negotiation", source = "uprising.choam.rise_of_ix" },
-    { id = 29, display_name = "deliver_supplies", source = "bloodlines.choam" },
-    { id = 30, display_name = "earn_any_alliance", source = "bloodlines.choam" },
-    { id = 31, display_name = "harvest_four", source = "bloodlines.choam" },
-    { id = 32, display_name = "harvest_three", source = "bloodlines.choam" },
-    { id = 33, display_name = "high_council", source = "bloodlines.choam" },
-    { id = 34, display_name = "immediate", source = "bloodlines.choam" },
-    { id = 35, display_name = "secrets", source = "bloodlines.choam" },
-    { id = 36, display_name = "spice_refinery", source = "bloodlines.choam" },
-]
+[[contract]]
+id           = 1
+display_name = "acquire_the_spice_must_flow"
+source       = "uprising.choam"
 
+[[contract]]
+id           = 2
+display_name = "arrakeen"
+source       = "uprising.choam"
+
+[[contract]]
+id           = 3
+display_name = "arrakeen"
+source       = "uprising.choam"
+
+[[contract]]
+id           = 4
+display_name = "deliver_supplies"
+source       = "uprising.choam"
+
+[[contract]]
+id           = 5
+display_name = "espionage"
+source       = "uprising.choam"
+
+[[contract]]
+id           = 6
+display_name = "harvest_four"
+source       = "uprising.choam"
+
+[[contract]]
+id           = 7
+display_name = "harvest_three"
+source       = "uprising.choam"
+
+[[contract]]
+id           = 8
+display_name = "heighliner"
+source       = "uprising.choam"
+
+[[contract]]
+id           = 9
+display_name = "heighliner"
+source       = "uprising.choam"
+
+[[contract]]
+id           = 10
+display_name = "high_council"
+source       = "uprising.choam"
+
+[[contract]]
+id           = 11
+display_name = "high_council"
+source       = "uprising.choam"
+
+[[contract]]
+id           = 12
+display_name = "immediate"
+source       = "uprising.choam"
+
+[[contract]]
+id           = 13
+display_name = "research_station"
+source       = "uprising.choam"
+
+[[contract]]
+id           = 14
+display_name = "research_station"
+source       = "uprising.choam"
+
+[[contract]]
+id           = 15
+display_name = "sardaukar"
+source       = "uprising.choam"
+
+[[contract]]
+id           = 16
+display_name = "sardaukar"
+source       = "uprising.choam"
+
+[[contract]]
+id           = 17
+display_name = "spice_refinery"
+source       = "uprising.choam"
+
+[[contract]]
+id           = 18
+display_name = "spice_refinery"
+source       = "uprising.choam"
+
+[[contract]]
+id           = 19
+display_name = "dreadnought"
+source       = "uprising.choam.rise_of_ix"
+
+[[contract]]
+id           = 20
+display_name = "espionage"
+source       = "uprising.choam.rise_of_ix"
+
+[[contract]]
+id           = 21
+display_name = "harvest_four"
+source       = "uprising.choam.rise_of_ix"
+
+[[contract]]
+id           = 22
+display_name = "harvest_three"
+source       = "uprising.choam.rise_of_ix"
+
+[[contract]]
+id           = 23
+display_name = "heighliner"
+source       = "uprising.choam.rise_of_ix"
+
+[[contract]]
+id           = 24
+display_name = "high_council"
+source       = "uprising.choam.rise_of_ix"
+
+[[contract]]
+id           = 25
+display_name = "interstellar_shipping"
+source       = "uprising.choam.rise_of_ix"
+
+[[contract]]
+id           = 26
+display_name = "secrets"
+source       = "uprising.choam.rise_of_ix"
+
+[[contract]]
+id           = 27
+display_name = "smuggling"
+source       = "uprising.choam.rise_of_ix"
+
+[[contract]]
+id           = 28
+display_name = "tech_negotiation"
+source       = "uprising.choam.rise_of_ix"
+
+[[contract]]
+id           = 29
+display_name = "deliver_supplies"
+source       = "bloodlines.choam"
+
+[[contract]]
+id           = 30
+display_name = "earn_any_alliance"
+source       = "bloodlines.choam"
+
+[[contract]]
+id           = 31
+display_name = "harvest_four"
+source       = "bloodlines.choam"
+
+[[contract]]
+id           = 32
+display_name = "harvest_three"
+source       = "bloodlines.choam"
+
+[[contract]]
+id           = 33
+display_name = "high_council"
+source       = "bloodlines.choam"
+
+[[contract]]
+id           = 34
+display_name = "immediate"
+source       = "bloodlines.choam"
+
+[[contract]]
+id           = 35
+display_name = "secrets"
+source       = "bloodlines.choam"
+
+[[contract]]
+id           = 36
+display_name = "spice_refinery"
+source       = "bloodlines.choam"

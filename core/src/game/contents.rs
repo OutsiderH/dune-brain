@@ -1,6 +1,7 @@
 use crate::game::contents::card_like::Source;
 
 pub mod card_like;
+pub mod location;
 
 pub struct Setup {
     base_board: BaseBoard,

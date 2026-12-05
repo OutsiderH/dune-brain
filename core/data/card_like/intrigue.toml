@@ -1,134 +1,802 @@
-intrigue = [
-    { id = 1, display_name = "allied_armada", source = "imperium" },
-    { id = 2, display_name = "ambush", source = "imperium", copies = 2 },
-    { id = 3, display_name = "bindu_suspension", source = "imperium" },
-    { id = 4, display_name = "bribery", source = "imperium" },
-    { id = 5, display_name = "bypass_protocol", source = "imperium" },
-    { id = 6, display_name = "calculated_hire", source = "imperium" },
-    { id = 7, display_name = "charisma", source = "imperium" },
-    { id = 8, display_name = "choam_shares", source = "imperium" },
-    { id = 9, display_name = "corner_the_market", source = "imperium" },
-    { id = 10, display_name = "councilor_s_dispensation", source = "imperium" },
-    { id = 11, display_name = "demand_respect", source = "imperium" },
-    { id = 12, display_name = "dispatch_an_envoy", source = "imperium", copies = 2 },
-    { id = 13, display_name = "double_cross", source = "imperium" },
-    { id = 14, display_name = "favored_subject", source = "imperium" },
-    { id = 15, display_name = "guild_authorization", source = "imperium" },
-    { id = 16, display_name = "infiltrate", source = "imperium" },
-    { id = 17, display_name = "know_their_ways", source = "imperium" },
-    { id = 18, display_name = "master_tactician", source = "imperium", copies = 3 },
-    { id = 19, display_name = "plans_within_plans", source = "imperium" },
-    { id = 20, display_name = "poison_snooper", source = "imperium", copies = 2 },
-    { id = 21, display_name = "private_army", source = "imperium", copies = 2 },
-    { id = 22, display_name = "rapid_mobilization", source = "imperium" },
-    { id = 23, display_name = "recruitment_mission", source = "imperium" },
-    { id = 24, display_name = "refocus", source = "imperium" },
-    { id = 25, display_name = "reinforcements", source = "imperium" },
-    { id = 26, display_name = "secret_of_the_sisterhood", source = "imperium" },
-    { id = 27, display_name = "staged_incident", source = "imperium" },
-    { id = 28, display_name = "the_sleeper_must_awaken", source = "imperium" },
-    { id = 29, display_name = "tiebreaker", source = "imperium" },
-    { id = 30, display_name = "to_the_victor", source = "imperium" },
-    { id = 31, display_name = "urgent_mission", source = "imperium" },
-    { id = 32, display_name = "water_of_life", source = "imperium" },
-    { id = 33, display_name = "water_peddlers_union", source = "imperium" },
-    { id = 34, display_name = "windfall", source = "imperium" },
-    { id = 35, display_name = "advanced_weaponry", source = "rise_of_ix" },
-    { id = 36, display_name = "blackmail", source = "rise_of_ix" },
-    { id = 37, display_name = "cannon_turrets", source = "rise_of_ix" },
-    { id = 38, display_name = "cull", source = "rise_of_ix" },
-    { id = 39, display_name = "diversion", source = "rise_of_ix" },
-    { id = 40, display_name = "expedite", source = "rise_of_ix" },
-    { id = 41, display_name = "finesse", source = "rise_of_ix" },
-    { id = 42, display_name = "glimpse_the_path", source = "rise_of_ix" },
-    { id = 43, display_name = "grand_conspiracy", source = "rise_of_ix" },
-    { id = 44, display_name = "ixian_probe", source = "rise_of_ix" },
-    { id = 45, display_name = "machine_culture", source = "rise_of_ix" },
-    { id = 46, display_name = "quid_pro_quo", source = "rise_of_ix" },
-    { id = 47, display_name = "second_wave", source = "rise_of_ix" },
-    { id = 48, display_name = "secret_forces", source = "rise_of_ix" },
-    { id = 49, display_name = "strategic_push", source = "rise_of_ix" },
-    { id = 50, display_name = "strongarm", source = "rise_of_ix" },
-    { id = 51, display_name = "war_chest", source = "rise_of_ix" },
-    { id = 52, display_name = "breakthrough", source = "immortality" },
-    { id = 53, display_name = "counterattack", source = "immortality" },
-    { id = 54, display_name = "disguised_bureaucrat", source = "immortality" },
-    { id = 55, display_name = "economic_positioning", source = "immortality" },
-    { id = 56, display_name = "gruesome_sacrifice", source = "immortality", copies = 2 },
-    { id = 57, display_name = "harvest_cells", source = "immortality", copies = 2 },
-    { id = 58, display_name = "illicit_dealings", source = "immortality", copies = 2 },
-    { id = 59, display_name = "shadowy_bargain", source = "immortality" },
-    { id = 60, display_name = "study_melange", source = "immortality" },
-    { id = 61, display_name = "tleilaxu_puppet", source = "immortality" },
-    { id = 62, display_name = "vicious_talents", source = "immortality", copies = 2 },
-    { id = 63, display_name = "buy_access", source = "uprising" },
-    { id = 64, display_name = "call_to_arms", source = "uprising" },
-    { id = 65, display_name = "change_allegiances", source = "uprising" },
-    { id = 66, display_name = "contingency_plan", source = "uprising", copies = 3 },
-    { id = 67, display_name = "councilor_s_ambition", source = "uprising" },
-    { id = 68, display_name = "crysknife", source = "uprising" },
-    { id = 69, display_name = "cunning", source = "uprising" },
-    { id = 70, display_name = "depart_for_arrakis", source = "uprising" },
-    { id = 71, display_name = "desert_mouse", source = "uprising" },
-    { id = 72, display_name = "detonation", source = "uprising", copies = 2 },
-    { id = 73, display_name = "devour", source = "uprising" },
-    { id = 74, display_name = "distraction", source = "uprising", copies = 2 },
-    { id = 75, display_name = "find_weakness", source = "uprising" },
-    { id = 76, display_name = "go_to_ground", source = "uprising" },
-    { id = 77, display_name = "imperium_politics", source = "uprising" },
-    { id = 78, display_name = "impress", source = "uprising" },
-    { id = 79, display_name = "inspire_awe", source = "uprising" },
-    { id = 80, display_name = "intelligence_report", source = "uprising" },
-    { id = 81, display_name = "manipulate", source = "uprising" },
-    { id = 82, display_name = "market_opportunity", source = "uprising" },
-    { id = 83, display_name = "mercenaries", source = "uprising" },
-    { id = 84, display_name = "opportunism", source = "uprising" },
-    { id = 85, display_name = "ornithopter", source = "uprising" },
-    { id = 86, display_name = "questionable_methods", source = "uprising" },
-    { id = 87, display_name = "secure_spice_trade", source = "uprising" },
-    { id = 88, display_name = "shaddam_s_favor", source = "uprising" },
-    { id = 89, display_name = "shadow_alliance", source = "uprising" },
-    { id = 90, display_name = "sietch_ritual", source = "uprising" },
-    { id = 91, display_name = "special_mission", source = "uprising", copies = 2 },
-    { id = 92, display_name = "spice_is_power", source = "uprising" },
-    { id = 93, display_name = "spring_the_trap", source = "uprising" },
-    { id = 94, display_name = "strategic_stockpiling", source = "uprising" },
-    { id = 95, display_name = "tactical_option", source = "uprising" },
-    { id = 96, display_name = "unexpected_allies", source = "uprising" },
-    { id = 97, display_name = "weirding_combat", source = "uprising" },
-    { id = 98, display_name = "backed_by_choam", source = "uprising.choam" },
-    { id = 99, display_name = "choam_profits", source = "uprising.choam" },
-    { id = 100, display_name = "leverage", source = "uprising.choam" },
-    { id = 101, display_name = "reach_agreement", source = "uprising.choam" },
-    { id = 102, display_name = "adaptive_tactics", source = "bloodlines" },
-    { id = 103, display_name = "desert_support", source = "bloodlines" },
-    { id = 104, display_name = "emperor_s_invitation", source = "bloodlines" },
-    { id = 105, display_name = "false_orders", source = "bloodlines" },
-    { id = 106, display_name = "grasp_arrakis", source = "bloodlines" },
-    { id = 107, display_name = "honor_guard", source = "bloodlines" },
-    { id = 108, display_name = "insider_information", source = "bloodlines" },
-    { id = 109, display_name = "return_the_favor", source = "bloodlines" },
-    { id = 110, display_name = "ripples_in_the_sand", source = "bloodlines" },
-    { id = 111, display_name = "sacred_pools", source = "bloodlines" },
-    { id = 112, display_name = "seize_production", source = "bloodlines" },
-    { id = 113, display_name = "sleeper_unit", source = "bloodlines" },
-    { id = 114, display_name = "tenuous_bond", source = "bloodlines" },
-    { id = 115, display_name = "the_strong_survive", source = "bloodlines" },
-    { id = 116, display_name = "withdrawal_agreement", source = "bloodlines" },
-    { id = 117, display_name = "coercive_negotiation", source = "bloodlines.choam" },
-    { id = 118, display_name = "battlefield_research", source = "bloodlines.tech" },
-    { id = 119, display_name = "rapid_engineering", source = "bloodlines.tech" },
-    { id = 120, display_name = "betrayal", source = "conspiracy" },
-    { id = 121, display_name = "dangerous_conspirator", source = "conspiracy", copies = 2 },
-    { id = 122, display_name = "envoy_team", source = "conspiracy", copies = 2 },
-    { id = 123, display_name = "galvanize_support", source = "conspiracy" },
-    { id = 124, display_name = "grand_conspirator", source = "conspiracy", copies = 2 },
-    { id = 125, display_name = "machinate", source = "conspiracy" },
-    { id = 126, display_name = "raiding_party", source = "conspiracy", copies = 2 },
-    { id = 127, display_name = "save_your_strength", source = "conspiracy" },
-    { id = 128, display_name = "spoils_of_war", source = "conspiracy" },
-    { id = 129, display_name = "spycraft", source = "conspiracy" },
-    { id = 130, display_name = "undermine", source = "conspiracy" },
-    { id = 131, display_name = "warlord", source = "conspiracy" },
-]
+[[intrigue]]
+id           = 1
+display_name = "allied_armada"
+source       = "imperium"
+kind         = ["combat"]
 
+[[intrigue]]
+id           = 2
+display_name = "ambush"
+source       = "imperium"
+kind         = ["combat"]
+copies       = 2
+
+[[intrigue]]
+id           = 3
+display_name = "bindu_suspension"
+source       = "imperium"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 4
+display_name = "bribery"
+source       = "imperium"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 5
+display_name = "bypass_protocol"
+source       = "imperium"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 6
+display_name = "calculated_hire"
+source       = "imperium"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 7
+display_name = "charisma"
+source       = "imperium"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 8
+display_name = "choam_shares"
+source       = "imperium"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 9
+display_name = "corner_the_market"
+source       = "imperium"
+kind         = ["endgame"]
+
+[[intrigue]]
+id           = 10
+display_name = "councilor_s_dispensation"
+source       = "imperium"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 11
+display_name = "demand_respect"
+source       = "imperium"
+kind         = ["combat_win"]
+
+[[intrigue]]
+id           = 12
+display_name = "dispatch_an_envoy"
+source       = "imperium"
+kind         = ["plot"]
+copies       = 2
+
+[[intrigue]]
+id           = 13
+display_name = "double_cross"
+source       = "imperium"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 14
+display_name = "favored_subject"
+source       = "imperium"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 15
+display_name = "guild_authorization"
+source       = "imperium"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 16
+display_name = "infiltrate"
+source       = "imperium"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 17
+display_name = "know_their_ways"
+source       = "imperium"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 18
+display_name = "master_tactician"
+source       = "imperium"
+kind         = ["combat"]
+copies       = 3
+
+[[intrigue]]
+id           = 19
+display_name = "plans_within_plans"
+source       = "imperium"
+kind         = ["endgame"]
+
+[[intrigue]]
+id           = 20
+display_name = "poison_snooper"
+source       = "imperium"
+kind         = ["plot"]
+copies       = 2
+
+[[intrigue]]
+id           = 21
+display_name = "private_army"
+source       = "imperium"
+kind         = ["combat"]
+copies       = 2
+
+[[intrigue]]
+id           = 22
+display_name = "rapid_mobilization"
+source       = "imperium"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 23
+display_name = "recruitment_mission"
+source       = "imperium"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 24
+display_name = "refocus"
+source       = "imperium"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 25
+display_name = "reinforcements"
+source       = "imperium"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 26
+display_name = "secret_of_the_sisterhood"
+source       = "imperium"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 27
+display_name = "staged_incident"
+source       = "imperium"
+kind         = ["combat"]
+
+[[intrigue]]
+id           = 28
+display_name = "the_sleeper_must_awaken"
+source       = "imperium"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 29
+display_name = "tiebreaker"
+source       = "imperium"
+kind         = ["combat", "endgame"]
+
+[[intrigue]]
+id           = 30
+display_name = "to_the_victor"
+source       = "imperium"
+kind         = ["combat_win"]
+
+[[intrigue]]
+id           = 31
+display_name = "urgent_mission"
+source       = "imperium"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 32
+display_name = "water_of_life"
+source       = "imperium"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 33
+display_name = "water_peddlers_union"
+source       = "imperium"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 34
+display_name = "windfall"
+source       = "imperium"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 35
+display_name = "advanced_weaponry"
+source       = "rise_of_ix"
+kind         = ["plot", "combat"]
+
+[[intrigue]]
+id           = 36
+display_name = "blackmail"
+source       = "rise_of_ix"
+kind         = ["combat"]
+
+[[intrigue]]
+id           = 37
+display_name = "cannon_turrets"
+source       = "rise_of_ix"
+kind         = ["combat"]
+
+[[intrigue]]
+id           = 38
+display_name = "cull"
+source       = "rise_of_ix"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 39
+display_name = "diversion"
+source       = "rise_of_ix"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 40
+display_name = "expedite"
+source       = "rise_of_ix"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 41
+display_name = "finesse"
+source       = "rise_of_ix"
+kind         = ["plot", "combat"]
+
+[[intrigue]]
+id           = 42
+display_name = "glimpse_the_path"
+source       = "rise_of_ix"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 43
+display_name = "grand_conspiracy"
+source       = "rise_of_ix"
+kind         = ["endgame"]
+
+[[intrigue]]
+id           = 44
+display_name = "ixian_probe"
+source       = "rise_of_ix"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 45
+display_name = "machine_culture"
+source       = "rise_of_ix"
+kind         = ["plot", "endgame"]
+
+[[intrigue]]
+id           = 46
+display_name = "quid_pro_quo"
+source       = "rise_of_ix"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 47
+display_name = "second_wave"
+source       = "rise_of_ix"
+kind         = ["combat"]
+
+[[intrigue]]
+id           = 48
+display_name = "secret_forces"
+source       = "rise_of_ix"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 49
+display_name = "strategic_push"
+source       = "rise_of_ix"
+kind         = ["combat"]
+
+[[intrigue]]
+id           = 50
+display_name = "strongarm"
+source       = "rise_of_ix"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 51
+display_name = "war_chest"
+source       = "rise_of_ix"
+kind         = ["combat", "endgame"]
+
+[[intrigue]]
+id           = 52
+display_name = "breakthrough"
+source       = "immortality"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 53
+display_name = "counterattack"
+source       = "immortality"
+kind         = ["plot", "combat"]
+
+[[intrigue]]
+id           = 54
+display_name = "disguised_bureaucrat"
+source       = "immortality"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 55
+display_name = "economic_positioning"
+source       = "immortality"
+kind         = ["combat", "endgame"]
+
+[[intrigue]]
+id           = 56
+display_name = "gruesome_sacrifice"
+source       = "immortality"
+kind         = ["combat"]
+copies       = 2
+
+[[intrigue]]
+id           = 57
+display_name = "harvest_cells"
+source       = "immortality"
+kind         = ["combat"]
+copies       = 2
+
+[[intrigue]]
+id           = 58
+display_name = "illicit_dealings"
+source       = "immortality"
+kind         = ["plot"]
+copies       = 2
+
+[[intrigue]]
+id           = 59
+display_name = "shadowy_bargain"
+source       = "immortality"
+kind         = ["plot", "endgame"]
+
+[[intrigue]]
+id           = 60
+display_name = "study_melange"
+source       = "immortality"
+kind         = ["plot", "endgame"]
+
+[[intrigue]]
+id           = 61
+display_name = "tleilaxu_puppet"
+source       = "immortality"
+kind         = ["plot", "endgame"]
+
+[[intrigue]]
+id           = 62
+display_name = "vicious_talents"
+source       = "immortality"
+kind         = ["combat"]
+copies       = 2
+
+[[intrigue]]
+id           = 63
+display_name = "buy_access"
+source       = "uprising"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 64
+display_name = "call_to_arms"
+source       = "uprising"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 65
+display_name = "change_allegiances"
+source       = "uprising"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 66
+display_name = "contingency_plan"
+source       = "uprising"
+kind         = ["plot", "combat"]
+copies       = 3
+
+[[intrigue]]
+id           = 67
+display_name = "councilor_s_ambition"
+source       = "uprising"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 68
+display_name = "crysknife"
+source       = "uprising"
+kind         = ["plot", "endgame"]
+
+[[intrigue]]
+id           = 69
+display_name = "cunning"
+source       = "uprising"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 70
+display_name = "depart_for_arrakis"
+source       = "uprising"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 71
+display_name = "desert_mouse"
+source       = "uprising"
+kind         = ["plot", "endgame"]
+
+[[intrigue]]
+id           = 72
+display_name = "detonation"
+source       = "uprising"
+kind         = ["plot"]
+copies       = 2
+
+[[intrigue]]
+id           = 73
+display_name = "devour"
+source       = "uprising"
+kind         = ["combat"]
+
+[[intrigue]]
+id           = 74
+display_name = "distraction"
+source       = "uprising"
+kind         = ["plot"]
+copies       = 2
+
+[[intrigue]]
+id           = 75
+display_name = "find_weakness"
+source       = "uprising"
+kind         = ["combat"]
+
+[[intrigue]]
+id           = 76
+display_name = "go_to_ground"
+source       = "uprising"
+kind         = ["combat"]
+
+[[intrigue]]
+id           = 77
+display_name = "imperium_politics"
+source       = "uprising"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 78
+display_name = "impress"
+source       = "uprising"
+kind         = ["combat"]
+
+[[intrigue]]
+id           = 79
+display_name = "inspire_awe"
+source       = "uprising"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 80
+display_name = "intelligence_report"
+source       = "uprising"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 81
+display_name = "manipulate"
+source       = "uprising"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 82
+display_name = "market_opportunity"
+source       = "uprising"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 83
+display_name = "mercenaries"
+source       = "uprising"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 84
+display_name = "opportunism"
+source       = "uprising"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 85
+display_name = "ornithopter"
+source       = "uprising"
+kind         = ["plot", "endgame"]
+
+[[intrigue]]
+id           = 86
+display_name = "questionable_methods"
+source       = "uprising"
+kind         = ["combat"]
+
+[[intrigue]]
+id           = 87
+display_name = "secure_spice_trade"
+source       = "uprising"
+kind         = ["endgame"]
+
+[[intrigue]]
+id           = 88
+display_name = "shaddam_s_favor"
+source       = "uprising"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 89
+display_name = "shadow_alliance"
+source       = "uprising"
+kind         = ["endgame"]
+
+[[intrigue]]
+id           = 90
+display_name = "sietch_ritual"
+source       = "uprising"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 91
+display_name = "special_mission"
+source       = "uprising"
+kind         = ["plot"]
+copies       = 2
+
+[[intrigue]]
+id           = 92
+display_name = "spice_is_power"
+source       = "uprising"
+kind         = ["combat"]
+
+[[intrigue]]
+id           = 93
+display_name = "spring_the_trap"
+source       = "uprising"
+kind         = ["combat"]
+
+[[intrigue]]
+id           = 94
+display_name = "strategic_stockpiling"
+source       = "uprising"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 95
+display_name = "tactical_option"
+source       = "uprising"
+kind         = ["combat"]
+
+[[intrigue]]
+id           = 96
+display_name = "unexpected_allies"
+source       = "uprising"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 97
+display_name = "weirding_combat"
+source       = "uprising"
+kind         = ["combat"]
+
+[[intrigue]]
+id           = 98
+display_name = "backed_by_choam"
+source       = "uprising.choam"
+kind         = ["plot", "combat"]
+
+[[intrigue]]
+id           = 99
+display_name = "choam_profits"
+source       = "uprising.choam"
+kind         = ["endgame"]
+
+[[intrigue]]
+id           = 100
+display_name = "leverage"
+source       = "uprising.choam"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 101
+display_name = "reach_agreement"
+source       = "uprising.choam"
+kind         = ["combat"]
+
+[[intrigue]]
+id           = 102
+display_name = "adaptive_tactics"
+source       = "bloodlines"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 103
+display_name = "desert_support"
+source       = "bloodlines"
+kind         = ["combat"]
+
+[[intrigue]]
+id           = 104
+display_name = "emperor_s_invitation"
+source       = "bloodlines"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 105
+display_name = "false_orders"
+source       = "bloodlines"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 106
+display_name = "grasp_arrakis"
+source       = "bloodlines"
+kind         = ["combat", "endgame"]
+
+[[intrigue]]
+id           = 107
+display_name = "honor_guard"
+source       = "bloodlines"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 108
+display_name = "insider_information"
+source       = "bloodlines"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 109
+display_name = "return_the_favor"
+source       = "bloodlines"
+kind         = ["combat"]
+
+[[intrigue]]
+id           = 110
+display_name = "ripples_in_the_sand"
+source       = "bloodlines"
+kind         = ["combat"]
+
+[[intrigue]]
+id           = 111
+display_name = "sacred_pools"
+source       = "bloodlines"
+kind         = ["plot", "endgame"]
+
+[[intrigue]]
+id           = 112
+display_name = "seize_production"
+source       = "bloodlines"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 113
+display_name = "sleeper_unit"
+source       = "bloodlines"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 114
+display_name = "tenuous_bond"
+source       = "bloodlines"
+kind         = ["plot", "combat"]
+
+[[intrigue]]
+id           = 115
+display_name = "the_strong_survive"
+source       = "bloodlines"
+kind         = ["combat"]
+
+[[intrigue]]
+id           = 116
+display_name = "withdrawal_agreement"
+source       = "bloodlines"
+kind         = ["combat"]
+
+[[intrigue]]
+id           = 117
+display_name = "coercive_negotiation"
+source       = "bloodlines.choam"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 118
+display_name = "battlefield_research"
+source       = "bloodlines.tech"
+kind         = ["combat", "endgame"]
+
+[[intrigue]]
+id           = 119
+display_name = "rapid_engineering"
+source       = "bloodlines.tech"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 120
+display_name = "betrayal"
+source       = "conspiracy"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 121
+display_name = "dangerous_conspirator"
+source       = "conspiracy"
+kind         = ["plot", "combat"]
+copies       = 2
+
+[[intrigue]]
+id           = 122
+display_name = "envoy_team"
+source       = "conspiracy"
+kind         = ["plot"]
+copies       = 2
+
+[[intrigue]]
+id           = 123
+display_name = "galvanize_support"
+source       = "conspiracy"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 124
+display_name = "grand_conspirator"
+source       = "conspiracy"
+kind         = ["plot"]
+copies       = 2
+
+[[intrigue]]
+id           = 125
+display_name = "machinate"
+source       = "conspiracy"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 126
+display_name = "raiding_party"
+source       = "conspiracy"
+kind         = ["plot", "combat"]
+copies       = 2
+
+[[intrigue]]
+id           = 127
+display_name = "save_your_strength"
+source       = "conspiracy"
+kind         = ["combat"]
+
+[[intrigue]]
+id           = 128
+display_name = "spoils_of_war"
+source       = "conspiracy"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 129
+display_name = "spycraft"
+source       = "conspiracy"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 130
+display_name = "undermine"
+source       = "conspiracy"
+kind         = ["plot"]
+
+[[intrigue]]
+id           = 131
+display_name = "warlord"
+source       = "conspiracy"
+kind         = ["combat", "endgame"]

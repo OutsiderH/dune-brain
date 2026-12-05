@@ -1,11 +1,65 @@
-reserve = [
-    { id = 1, display_name = "arrakis_liaison", source = "imperium", copies = 8 },
-    { id = 2, display_name = "foldspace", source = "imperium", copies = 6 },
-    { id = 3, display_name = "the_spice_must_flow", source = "imperium", copies = 10 },
-    { id = 4, display_name = "reclaimed_forces", source = "immortality" },
-    { id = 5, display_name = "prepare_the_way", source = "uprising", copies = 8 },
-    { id = 6, display_name = "the_spice_must_flow", source = "uprising", copies = 10 },
-    { id = 7, display_name = "conspirator", source = "conspiracy", copies = 8 },
-    { id = 8, display_name = "the_spice_must_flow", source = "conspiracy.overthrow", copies = 8 },
-]
+[[reserve]]
+id           = 1
+display_name = "arrakis_liaison"
+source       = "imperium"
+cost         = 2
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "city"]
+copies       = 8
 
+[[reserve]]
+id           = 2
+display_name = "foldspace"
+source       = "imperium"
+agent_icons  = ["emperor", "spacing_guild", "bene_gesserit", "fremen", "landsraad", "city", "spice_trade"]
+copies       = 6
+
+[[reserve]]
+id           = 3
+display_name = "the_spice_must_flow"
+source       = "imperium"
+cost         = 9
+cost_type    = "persuasion"
+copies       = 10
+
+[[reserve]]
+id           = 4
+display_name = "reclaimed_forces"
+source       = "immortality"
+cost         = 3
+cost_type    = "specimens"
+
+[[reserve]]
+id           = 5
+display_name = "prepare_the_way"
+source       = "uprising"
+cost         = 2
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "city"]
+copies       = 8
+
+[[reserve]]
+id           = 6
+display_name = "the_spice_must_flow"
+source       = "uprising"
+cost         = 9
+cost_type    = "persuasion"
+copies       = 10
+
+[[reserve]]
+id           = 7
+display_name = "conspirator"
+source       = "conspiracy"
+cost         = 3
+cost_type    = "persuasion"
+agent_icons  = ["spice_trade"]
+copies       = 8
+
+[[reserve]]
+id           = 8
+display_name = "the_spice_must_flow"
+source       = "conspiracy.overthrow"
+cost         = 9
+cost_type    = "persuasion"
+agent_icons  = ["landsraad", "city", "spice_trade"]
+copies       = 8

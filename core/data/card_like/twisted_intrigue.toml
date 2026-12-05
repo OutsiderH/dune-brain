@@ -1,14 +1,71 @@
-twisted_intrigue = [
-    { id = 1, display_name = "ambitious", source = "bloodlines" },
-    { id = 2, display_name = "calculating", source = "bloodlines" },
-    { id = 3, display_name = "controlled", source = "bloodlines" },
-    { id = 4, display_name = "devious", source = "bloodlines" },
-    { id = 5, display_name = "discerning", source = "bloodlines" },
-    { id = 6, display_name = "insidious", source = "bloodlines" },
-    { id = 7, display_name = "resourceful", source = "bloodlines" },
-    { id = 8, display_name = "sadistic", source = "bloodlines" },
-    { id = 9, display_name = "shrewd", source = "bloodlines" },
-    { id = 10, display_name = "sinister", source = "bloodlines" },
-    { id = 11, display_name = "unnatural", source = "bloodlines" },
-    { id = 12, display_name = "withdrawn", source = "bloodlines" },
-]
+[[twisted_intrigue]]
+id           = 1
+display_name = "ambitious"
+source       = "bloodlines"
+kind         = ["plot"]
+
+[[twisted_intrigue]]
+id           = 2
+display_name = "calculating"
+source       = "bloodlines"
+kind         = ["plot"]
+
+[[twisted_intrigue]]
+id           = 3
+display_name = "controlled"
+source       = "bloodlines"
+kind         = ["plot", "combat"]
+
+[[twisted_intrigue]]
+id           = 4
+display_name = "devious"
+source       = "bloodlines"
+kind         = ["plot"]
+
+[[twisted_intrigue]]
+id           = 5
+display_name = "discerning"
+source       = "bloodlines"
+kind         = ["plot"]
+
+[[twisted_intrigue]]
+id           = 6
+display_name = "insidious"
+source       = "bloodlines"
+kind         = ["plot"]
+
+[[twisted_intrigue]]
+id           = 7
+display_name = "resourceful"
+source       = "bloodlines"
+kind         = ["plot"]
+
+[[twisted_intrigue]]
+id           = 8
+display_name = "sadistic"
+source       = "bloodlines"
+kind         = ["plot"]
+
+[[twisted_intrigue]]
+id           = 9
+display_name = "shrewd"
+source       = "bloodlines"
+kind         = ["combat"]
+
+[[twisted_intrigue]]
+id           = 10
+display_name = "sinister"
+source       = "bloodlines"
+kind         = ["combat"]
+
+[[twisted_intrigue]]
+id           = 11
+display_name = "unnatural"
+source       = "bloodlines"
+kind         = ["plot"]
+
+[[twisted_intrigue]]
+id           = 12
+display_name = "withdrawn"
+source       = "bloodlines"
+kind         = ["plot"]
