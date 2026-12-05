@@ -1,2 +1,3 @@
-pub mod analysis;
+#![feature(const_trait_impl, const_iter)]
+
 pub mod game;

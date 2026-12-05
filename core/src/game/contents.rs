@@ -2,7 +2,7 @@ use crate::game::contents::card_like::Source;
 
 pub mod card_like;
 
-pub struct SetupInfo {
+pub struct Setup {
     base_board: BaseBoard,
     expansion_components: Vec<ExpansionComponent>,
     commander_skill_sources: Vec<Source>,
