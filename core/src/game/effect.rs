@@ -1,4 +1,4 @@
-use crate::analysis::position::Position;
+use crate::game::engine::Condition;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Effect {
@@ -16,19 +16,12 @@ pub enum SimpleEffect {
     SpendSolari { amount: u8 },
 }
 
-#[allow(unpredictable_function_pointer_comparisons, reason = "When condition currently is WIP")]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ComplexEffect {
     DrawImperium,
     TrashImperium,
     ResolveAll(Vec<Effect>),
     ChooseOne(Vec<Effect>),
-    May {
-        cost: Option<Box<Effect>>,
-        to: Box<Effect>,
-    },
-    When {
-        condition: fn(&Position) -> bool,
-        effect: Box<Effect>,
-    },
+    May { cost: Option<Box<Effect>>, to: Box<Effect> },
+    When { condition: Condition, effect: Box<Effect> },
 }

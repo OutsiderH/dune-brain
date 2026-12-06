@@ -1,8 +1,8 @@
 use crate::{
     err::PlayerNotFound,
     game::{
+        PlayerSeat,
         contents::card_like::{Imperium, Intrigue},
-        info::PlayerSeat,
     },
 };
 

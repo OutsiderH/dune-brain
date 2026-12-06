@@ -30,4 +30,17 @@ pub enum AcquireCost {
     Specimens(u8),
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ImperiumMetadata {
+    pub source: Source,
+    pub agent_icons: &'static [AgentIcon],
+    pub acquire_cost: Option<AcquireCost>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct IntrigueMetadata {
+    pub source: Source,
+    pub kind: &'static [IntrigueKind],
+}
+
 include!(concat!(env!("OUT_DIR"), "/card_like.rs"));

@@ -7,7 +7,7 @@ use std::{env, fs, path::PathBuf};
 
 use serde::Deserialize;
 
-use super::card_like::{AgentIcon, SOURCE_RELEASE_ORDER};
+use super::card_like::{AgentIcon, SOURCE_RELEASE_ORDER, source_variant, write_enum};
 
 const DATA_PATH: &str = "data/location.toml";
 const TRANSLATION_PATH: &str = "data/translation/en_us.toml";
@@ -18,38 +18,43 @@ struct Locations {
 }
 
 #[derive(Deserialize)]
-struct Location {
+pub(super) struct Location {
     id: u16,
-    source: String,
+    pub(super) source: String,
     display_name: String,
     agent_icon: AgentIcon,
     required_influence: Option<InfluenceRequirement>,
+    entry_options: Vec<EntryOption>,
+}
+
+#[derive(Deserialize)]
+struct EntryOption {
     #[serde(default)]
-    entry_costs: Vec<CostEffect>,
+    costs: Vec<CostEffect>,
     #[serde(default)]
-    entry_cost_overrides: Vec<EntryCostOverride>,
+    costs_override: Vec<EntryCostsOverride>,
+    #[serde(default, rename = "rewards")]
+    _rewards: [(); 0],
 }
 
 #[derive(Deserialize)]
 struct InfluenceRequirement {
-    faction: InfluenceFaction,
+    faction: Faction,
     amount: NonZeroU8,
 }
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "snake_case")]
-enum InfluenceFaction {
+enum Faction {
     Emperor,
     SpacingGuild,
     BeneGesserit,
     Fremen,
-    GreatHouses,
-    FringeWorlds,
 }
 
 #[derive(Deserialize)]
-struct EntryCostOverride {
-    condition: EntryCostCondition,
+struct EntryCostsOverride {
+    condition: Condition,
     costs: Vec<CostEffect>,
 }
 
@@ -63,7 +68,7 @@ enum CostEffect {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "snake_case")]
-enum EntryCostCondition {
+enum Condition {
     AnyPlayerHasSwordmaster,
     ConspiratorHasSwordmaster,
 }
@@ -73,22 +78,22 @@ struct Translations {
     location: BTreeMap<String, String>,
 }
 
-pub(super) fn generate_locations() {
-    let locations = load::<Locations>(DATA_PATH).location;
+pub(super) fn load_locations() -> Vec<Location> {
+    load::<Locations>(DATA_PATH).location
+}
+
+pub(super) fn generate_locations(locations: &[Location]) {
     let translations = load::<Translations>(TRANSLATION_PATH).location;
+    let mut entries = Vec::with_capacity(locations.len());
     let mut previous_key = None;
-    let mut output =
-        format!("// Generated from {DATA_PATH} by build.rs.\n\npub static LOCATIONS: &[LocationMetadata] = &[\n");
-    for (index, location) in locations.into_iter().enumerate() {
-        let Location {
-            id,
-            source,
-            display_name,
-            agent_icon,
-            required_influence,
-            entry_costs,
-            entry_cost_overrides,
-        } = location;
+    let mut metadata = String::from(
+        "impl Location {\n    pub const fn metadata(self) -> &'static LocationMetadata {\n        match self {\n",
+    );
+    for (index, location) in locations.iter().enumerate() {
+        let id = location.id;
+        let source = &location.source;
+        let display_name = &location.display_name;
+        let agent_icon = &location.agent_icon;
         assert_eq!(
             usize::from(id),
             index + 1,
@@ -103,35 +108,50 @@ pub(super) fn generate_locations() {
             previous_key.as_ref().is_none_or(|previous| previous < &key),
             "{DATA_PATH}: locations must be ordered by source release order and display_name (ID {id})"
         );
-        let (_, display_name) = &key;
         assert!(
             translations.contains_key(display_name),
             "{DATA_PATH}: missing translation for {id}: {display_name}"
         );
-        writeln!(output, "    LocationMetadata {{").unwrap();
-        writeln!(output, "        id: {id},").unwrap();
-        writeln!(output, "        source: {source:?},").unwrap();
-        writeln!(output, "        display_name: {display_name:?},").unwrap();
-        writeln!(output, "        agent_icon: AgentIcon::{agent_icon:?},").unwrap();
-        let influence = required_influence.map_or_else(String::new, |InfluenceRequirement { faction, amount }| {
-            format!("InfluenceRequirement {{ faction: InfluenceFaction::{faction:?}, amount: {amount} }}")
-        });
-        writeln!(output, "        required_influence: {},", option(&influence)).unwrap();
-        let default_costs = cost_list(&entry_costs);
-        writeln!(output, "        default_entry_costs: {default_costs},").unwrap();
-        writeln!(output, "        entry_cost_overrides: &[").unwrap();
-        for EntryCostOverride { condition, costs } in entry_cost_overrides {
-            let costs = cost_list(&costs);
+        entries.push((id, format!("Id{id}")));
+        writeln!(metadata, "            Self::Id{id} => const {{ &LocationMetadata {{").unwrap();
+        writeln!(metadata, "                source: Source::{},", source_variant(source)).unwrap();
+        writeln!(metadata, "                display_name: {display_name:?},").unwrap();
+        writeln!(metadata, "                agent_icon: AgentIcon::{agent_icon:?},").unwrap();
+        let influence = location.required_influence.as_ref().map_or_else(
+            || "None".into(),
+            |InfluenceRequirement { faction, amount }| {
+                format!("Some(InfluenceRequirement {{ faction: Faction::{faction:?}, amount: {amount} }})")
+            },
+        );
+        writeln!(metadata, "                required_influence: {influence},").unwrap();
+        writeln!(metadata, "                entry_options: &[").unwrap();
+        for option in &location.entry_options {
+            let costs = cost_list(&option.costs);
+            writeln!(metadata, "                    EntryOption {{").unwrap();
+            writeln!(metadata, "                        costs: {costs},").unwrap();
+            writeln!(metadata, "                        costs_override: &[").unwrap();
+            for EntryCostsOverride { condition, costs } in &option.costs_override {
+                let costs = cost_list(costs);
+                writeln!(
+                    metadata,
+                    "                            EntryCostsOverride {{ condition: Condition::{condition:?}, costs: {costs} }},"
+                )
+                .unwrap();
+            }
             writeln!(
-                output,
-                "            EntryCostOverride {{ condition: EntryCostCondition::{condition:?}, costs: {costs} }},"
+                metadata,
+                "                        ],\n                        rewards: &[],\n                    }},"
             )
             .unwrap();
         }
-        writeln!(output, "        ],\n    }},").unwrap();
+        writeln!(metadata, "                ],\n            }} }},").unwrap();
         previous_key = Some(key);
     }
-    writeln!(output, "];").unwrap();
+    writeln!(metadata, "        }}\n    }}\n}}").unwrap();
+
+    let mut output = String::new();
+    write_enum(&mut output, "Location", &entries).unwrap_or_else(|error| panic!("{DATA_PATH}: {error}"));
+    output.push_str(&metadata);
 
     let path = PathBuf::from(env::var_os("OUT_DIR").expect("Cargo sets OUT_DIR")).join("location.rs");
     fs::write(&path, output).unwrap_or_else(|error| panic!("{}: {error}", path.display()));
@@ -155,12 +175,4 @@ fn load<T: serde::de::DeserializeOwned>(path: &str) -> T {
     println!("cargo:rerun-if-changed={path}");
     let input = fs::read_to_string(path).unwrap_or_else(|error| panic!("{path}: {error}"));
     toml::from_str(&input).unwrap_or_else(|error| panic!("{path}: {error}"))
-}
-
-fn option(expression: &str) -> String {
-    if expression.is_empty() {
-        "None".into()
-    } else {
-        format!("Some({expression})")
-    }
 }

@@ -1,6 +1,6 @@
 use std::{error::Error, fmt};
 
-use crate::game::info::PlayerSeat;
+use crate::game::PlayerSeat;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PlayerNotFound {

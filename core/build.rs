@@ -4,6 +4,7 @@ mod card_like;
 mod location;
 
 fn main() {
-    card_like::generate_card_like();
-    location::generate_locations();
+    let locations = location::load_locations();
+    location::generate_locations(&locations);
+    card_like::generate_card_like(locations.into_iter().map(|location| location.source));
 }

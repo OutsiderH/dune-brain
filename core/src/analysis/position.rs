@@ -1,6 +1,7 @@
 use crate::game::{
+    PlayerSeat,
     effect::ComplexEffect,
-    info::{PlayerSeat, PublicInfo},
+    info::PublicInfo,
 };
 
 use super::World;

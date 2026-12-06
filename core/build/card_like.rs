@@ -133,8 +133,8 @@ enum IntrigueKind {
     Endgame,
 }
 
-pub(super) fn generate_card_like() {
-    let generated = generate().unwrap_or_else(|error| panic!("{error}"));
+pub(super) fn generate_card_like(location_sources: impl IntoIterator<Item = String>) {
+    let generated = generate(location_sources.into_iter().collect()).unwrap_or_else(|error| panic!("{error}"));
     let output = PathBuf::from(env::var_os("OUT_DIR").expect("Cargo sets OUT_DIR")).join("card_like.rs");
     fs::write(&output, generated).unwrap_or_else(|error| panic!("{}: {error}", output.display()));
 }
@@ -156,7 +156,7 @@ fn load_deck(category: &str) -> Result<Vec<Card>, String> {
     Ok(cards)
 }
 
-fn generate() -> Result<String, String> {
+fn generate(mut sources: BTreeSet<String>) -> Result<String, String> {
     let mut decks_by_enum = BTreeMap::new();
     for spec in DECKS {
         decks_by_enum
@@ -166,10 +166,8 @@ fn generate() -> Result<String, String> {
     }
 
     let mut card_enums = BTreeMap::new();
-    let mut sources = BTreeSet::new();
-    let mut intrigue_kinds = BTreeMap::new();
-    let mut imperium_agent_icons = BTreeMap::new();
-    let mut imperium_costs = BTreeMap::new();
+    let mut intrigue_metadata = BTreeMap::new();
+    let mut imperium_metadata = BTreeMap::new();
     for (name, decks) in decks_by_enum {
         let max_id = decks
             .iter()
@@ -192,7 +190,7 @@ fn generate() -> Result<String, String> {
                 cost_type,
             } in cards
             {
-                sources.insert(source);
+                sources.insert(source.clone());
                 let discriminant = index
                     .checked_mul(stride)
                     .and_then(|offset| offset.checked_add(usize::from(id)))
@@ -205,28 +203,27 @@ fn generate() -> Result<String, String> {
                         )
                     })?;
                 let variant = format!("{}{id}", spec.variant_prefix);
-                if name == "Intrigue" {
-                    if kind.is_empty() {
-                        return Err(format!("{DATA_DIR}/{}.toml: ID {id} has no kind", spec.category));
-                    }
-                    intrigue_kinds.insert(discriminant, (variant.clone(), kind));
-                }
-                if name == "Imperium" && !agent_icons.is_empty() {
-                    imperium_agent_icons.insert(discriminant, (variant.clone(), agent_icons));
-                }
-                if name == "Imperium" {
-                    match (cost, cost_type) {
-                        (Some(amount), Some(cost_type)) => {
-                            imperium_costs.insert(discriminant, (variant.clone(), cost_type, amount));
+                match name {
+                    "Intrigue" => {
+                        if kind.is_empty() {
+                            return Err(format!("{DATA_DIR}/{}.toml: ID {id} has no kind", spec.category));
                         }
-                        (None, None) => {}
-                        _ => {
-                            return Err(format!(
-                                "{DATA_DIR}/{}.toml: ID {id} must specify cost and cost_type together",
-                                spec.category
-                            ));
-                        }
+                        intrigue_metadata.insert(discriminant, (variant.clone(), source, kind));
                     }
+                    "Imperium" => {
+                        let acquire_cost = match (cost, cost_type) {
+                            (Some(amount), Some(cost_type)) => Some((cost_type, amount)),
+                            (None, None) => None,
+                            _ => {
+                                return Err(format!(
+                                    "{DATA_DIR}/{}.toml: ID {id} must specify cost and cost_type together",
+                                    spec.category
+                                ));
+                            }
+                        };
+                        imperium_metadata.insert(discriminant, (variant.clone(), source, agent_icons, acquire_cost));
+                    }
+                    _ => {}
                 }
                 entries.push((discriminant, variant));
             }
@@ -246,42 +243,42 @@ fn generate() -> Result<String, String> {
     }
     card_enums.insert("Source", (1..).zip(ordered_sources).collect());
 
-    let mut output = format!("// Generated from {DATA_DIR}/*.toml by build.rs.\n\n");
+    let mut output = String::new();
     for (name, mut entries) in card_enums {
         entries.sort_unstable_by_key(|(id, _)| *id);
         write_enum(&mut output, name, &entries)?;
     }
     writeln!(output, "impl Imperium {{").unwrap();
-    writeln!(output, "    pub const fn agent_icons(self) -> &'static [AgentIcon] {{").unwrap();
+    writeln!(output, "    pub const fn metadata(self) -> &'static ImperiumMetadata {{").unwrap();
     writeln!(output, "        match self {{").unwrap();
-    for (variant, icons) in imperium_agent_icons.into_values() {
+    for (variant, source, icons, cost) in imperium_metadata.into_values() {
+        let source = source_variant(&source);
         let icons = icons.iter().map(|icon| format!("AgentIcon::{icon:?}")).collect::<Vec<_>>();
-        writeln!(output, "            Self::{variant} => &[{}],", icons.join(", ")).unwrap();
+        let cost = cost.map_or_else(
+            || "None".into(),
+            |(cost_type, amount)| format!("Some(AcquireCost::{cost_type:?}({amount}))"),
+        );
+        writeln!(output, "            Self::{variant} => &ImperiumMetadata {{").unwrap();
+        writeln!(output, "                source: Source::{source},").unwrap();
+        writeln!(output, "                agent_icons: &[{}],", icons.join(", ")).unwrap();
+        writeln!(output, "                acquire_cost: {cost},\n            }},").unwrap();
     }
-    writeln!(output, "            _ => &[],").unwrap();
-    writeln!(output, "        }}\n    }}\n").unwrap();
-    writeln!(output, "    pub const fn acquire_cost(self) -> Option<AcquireCost> {{").unwrap();
-    writeln!(output, "        match self {{").unwrap();
-    for (variant, cost_type, amount) in imperium_costs.into_values() {
-        writeln!(
-            output,
-            "            Self::{variant} => Some(AcquireCost::{cost_type:?}({amount})),"
-        )
-        .unwrap();
-    }
-    writeln!(output, "            _ => None,\n        }}\n    }}\n}}").unwrap();
+    writeln!(output, "        }}\n    }}\n}}").unwrap();
     writeln!(output, "\nimpl Intrigue {{").unwrap();
-    writeln!(output, "    pub const fn kind(self) -> &'static [IntrigueKind] {{").unwrap();
+    writeln!(output, "    pub const fn metadata(self) -> &'static IntrigueMetadata {{").unwrap();
     writeln!(output, "        match self {{").unwrap();
-    for (variant, kinds) in intrigue_kinds.into_values() {
+    for (variant, source, kinds) in intrigue_metadata.into_values() {
+        let source = source_variant(&source);
         let kinds = kinds.iter().map(|kind| format!("IntrigueKind::{kind:?}")).collect::<Vec<_>>();
-        writeln!(output, "            Self::{variant} => &[{}],", kinds.join(", ")).unwrap();
+        writeln!(output, "            Self::{variant} => &IntrigueMetadata {{").unwrap();
+        writeln!(output, "                source: Source::{source},").unwrap();
+        writeln!(output, "                kind: &[{}],\n            }},", kinds.join(", ")).unwrap();
     }
     writeln!(output, "        }}\n    }}\n}}").unwrap();
     Ok(output)
 }
 
-fn write_enum(output: &mut String, name: &str, entries: &[(u16, String)]) -> Result<(), String> {
+pub(super) fn write_enum(output: &mut String, name: &str, entries: &[(u16, String)]) -> Result<(), String> {
     writeln!(output, "#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]").unwrap();
     writeln!(output, "pub enum {name} {{").unwrap();
     let mut variants = BTreeSet::new();
@@ -304,7 +301,7 @@ fn write_enum(output: &mut String, name: &str, entries: &[(u16, String)]) -> Res
     Ok(())
 }
 
-fn source_variant(path: &str) -> String {
+pub(super) fn source_variant(path: &str) -> String {
     let mut variant = String::new();
     for word in path.split([
         '.', '_',

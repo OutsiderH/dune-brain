@@ -1,6 +1,9 @@
 use std::fmt;
 
-use crate::game::contents::card_like::{Conflict, Imperium, Intrigue, Leader};
+use crate::game::{
+    Phase, PlayerSeat,
+    contents::card_like::{Conflict, Imperium, Intrigue, Leader},
+};
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct PublicInfo {
@@ -90,25 +93,6 @@ pub struct ConspiracyImperialEdictInfo;
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct ConspiracyOverthrowInfo;
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-#[repr(u8)]
-pub enum Phase {
-    RoundStart = 1,
-    PlayerTurns,
-    Combat,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-#[repr(u8)]
-pub enum PlayerSeat {
-    Player1 = 1,
-    Player2,
-    Player3,
-    Player4,
-    SixPlayers1,
-    SixPlayers2,
-}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Faction {

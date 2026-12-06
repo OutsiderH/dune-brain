@@ -7,6 +7,33 @@ pub mod effect;
 pub mod engine;
 pub mod info;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[repr(u8)]
+pub enum Phase {
+    RoundStart = 1,
+    PlayerTurns,
+    Combat,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[repr(u8)]
+pub enum PlayerSeat {
+    Player1 = 1,
+    Player2,
+    Player3,
+    Player4,
+    SixPlayers1,
+    SixPlayers2,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Faction {
+    Emperor,
+    SpacingGuild,
+    BeneGesserit,
+    Fremen,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StandingOrder {
     Ahead,
