@@ -13,8 +13,8 @@ pub struct InfluenceRequirement {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct EntryOption {
-    pub costs: Option<&'static [Effect<'static>]>,
-    pub rewards: &'static [Effect<'static>],
+    pub costs: Option<&'static [Effect]>,
+    pub rewards: &'static [Effect],
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

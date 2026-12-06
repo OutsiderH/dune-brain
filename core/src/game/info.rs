@@ -25,22 +25,6 @@ pub struct PublicInfo {
     pub conspiracy_overthrow: Option<ConspiracyOverthrowInfo>,
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct HiddenInfo {
-    pub players: [Option<PlayerHiddenInfo>; 4],
-    pub commanders: Option<[PlayerHiddenInfo; 2]>,
-    pub imperium_deck: Vec<Imperium>,
-    pub intrigue_deck: Vec<Intrigue>,
-}
-
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct PlayerHiddenInfo {
-    pub imperium_deck: Vec<Imperium>,
-    pub imperium_hand: Vec<Imperium>,
-    pub imperium_sink: Vec<Imperium>,
-    pub intrigue_hand: Vec<Intrigue>,
-}
-
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct BaseInfo {
     pub round: u8,
@@ -136,6 +120,36 @@ pub struct ConspiracyImperialEdictInfo;
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct ConspiracyOverthrowInfo;
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct HiddenInfo {
+    players: [Option<PlayerHiddenInfo>; 4],
+    commanders: Option<[PlayerHiddenInfo; 2]>,
+    pub imperium_deck: Vec<Imperium>,
+    pub intrigue_deck: Vec<Intrigue>,
+}
+
+impl HiddenInfo {
+    pub fn player(&self, seat: PlayerSeat) -> Result<&PlayerHiddenInfo, PlayerNotFound> {
+        let player = match seat {
+            PlayerSeat::Player1 => self.players[0].as_ref(),
+            PlayerSeat::Player2 => self.players[1].as_ref(),
+            PlayerSeat::Player3 => self.players[2].as_ref(),
+            PlayerSeat::Player4 => self.players[3].as_ref(),
+            PlayerSeat::SixPlayers1 => self.commanders.as_ref().map(|commanders| &commanders[0]),
+            PlayerSeat::SixPlayers2 => self.commanders.as_ref().map(|commanders| &commanders[1]),
+        };
+        player.ok_or(PlayerNotFound { seat })
+    }
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct PlayerHiddenInfo {
+    pub imperium_deck: Vec<Imperium>,
+    pub imperium_hand: Vec<Imperium>,
+    pub imperium_sink: Vec<Imperium>,
+    pub intrigue_hand: Vec<Intrigue>,
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct FactionInfo {

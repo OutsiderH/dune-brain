@@ -5,17 +5,17 @@ use crate::game::{
 };
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Position<'a> {
+pub struct Position {
     pub public: PublicInfo,
     pub hidden: HiddenInfo,
-    pub turn: TurnInfo<'a>,
+    pub turn: TurnInfo,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct TurnInfo<'a> {
+pub struct TurnInfo {
     pub player: PlayerSeat,
     pub kind: TurnKind,
-    pub pending: Vec<ComplexEffect<'a>>,
+    pub pending: Vec<&'static ComplexEffect>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

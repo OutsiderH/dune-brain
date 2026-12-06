@@ -1,13 +1,13 @@
-use crate::{analysis::position::Position, game::engine::Condition};
+use crate::game::{engine::Condition, position::Position};
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub enum Effect<'a> {
+pub enum Effect {
     Simple(SimpleEffect),
-    Complex(ComplexEffect<'a>),
+    Complex(ComplexEffect),
 }
 
-impl Effect<'_> {
-    pub fn can_resolve(&self, position: &Position<'_>) -> bool {
+impl Effect {
+    pub fn can_resolve(&self, position: &Position) -> bool {
         let _ = position;
         todo!()
     }
@@ -24,22 +24,22 @@ pub enum SimpleEffect {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub enum ComplexEffect<'a> {
+pub enum ComplexEffect {
     DrawImperium,
     TrashImperium,
-    ResolveAll(&'a [Effect<'a>]),
-    ChooseOne(&'a [Effect<'a>]),
+    ResolveAll(&'static [Effect]),
+    ChooseOne(&'static [Effect]),
     May {
-        cost: Option<Box<Effect<'a>>>,
-        to: Box<Effect<'a>>,
+        cost: Option<Box<Effect>>,
+        to: Box<Effect>,
     },
     When {
         condition: Condition,
-        effect: &'a [Effect<'a>],
+        effect: &'static [Effect],
     },
     Override {
-        before: &'a [Effect<'a>],
+        before: &'static [Effect],
         condition: Condition,
-        after: &'a [Effect<'a>],
+        after: &'static [Effect],
     },
 }

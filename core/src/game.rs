@@ -6,6 +6,7 @@ pub mod contents;
 pub mod effect;
 pub mod engine;
 pub mod info;
+pub mod position;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[repr(u8)]
