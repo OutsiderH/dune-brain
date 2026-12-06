@@ -264,7 +264,7 @@ id            = 37
 source        = "uprising"
 display_name  = "gather_support"
 agent_icon    = "landsraad"
-entry_options = [{ costs = [] }, { costs = [{ type = "spend_solari", amount = 2 }] }]
+entry_options = [{}, { costs = [{ type = "spend_solari", amount = 2 }] }]
 
 [[location]]
 id            = 38
@@ -344,7 +344,7 @@ id            = 48
 source        = "uprising"
 display_name  = "spice_refinery"
 agent_icon    = "city"
-entry_options = [{ costs = [] }, { costs = [{ type = "spend_spice", amount = 1 }] }]
+entry_options = [{}, { costs = [{ type = "spend_spice", amount = 1 }] }]
 
 [[location]]
 id = 49
@@ -352,7 +352,7 @@ source = "uprising"
 display_name = "swordmaster"
 agent_icon = "landsraad"
 entry_options = [
-    { costs = [{ type = "spend_solari", amount = 8 }], costs_override = [{ condition = "any_player_has_swordmaster", costs = [{ type = "spend_solari", amount = 6 }] }] },
+    { costs = [{ type = "override", before = [{ type = "spend_solari", amount = 8 }], condition = "any_player_has_swordmaster", after = [{ type = "spend_solari", amount = 6 }] }] },
 ]
 
 [[location]]
@@ -454,7 +454,7 @@ source = "uprising.six_players"
 display_name = "swordmaster"
 agent_icon = "landsraad"
 entry_options = [
-    { costs = [{ type = "spend_solari", amount = 8 }], costs_override = [{ condition = "any_player_has_swordmaster", costs = [{ type = "spend_solari", amount = 6 }] }] },
+    { costs = [{ type = "override", before = [{ type = "spend_solari", amount = 8 }], condition = "any_player_has_swordmaster", after = [{ type = "spend_solari", amount = 6 }] }] },
 ]
 
 [[location]]
@@ -477,7 +477,7 @@ source = "conspiracy"
 display_name = "swordmaster"
 agent_icon = "landsraad"
 entry_options = [
-    { costs = [{ type = "spend_solari", amount = 8 }], costs_override = [{ condition = "any_player_has_swordmaster", costs = [{ type = "spend_solari", amount = 6 }] }] },
+    { costs = [{ type = "override", before = [{ type = "spend_solari", amount = 8 }], condition = "any_player_has_swordmaster", after = [{ type = "spend_solari", amount = 6 }] }] },
 ]
 
 [[location]]
@@ -486,5 +486,5 @@ source = "conspiracy.overthrow"
 display_name = "swordmaster"
 agent_icon = "landsraad"
 entry_options = [
-    { costs = [{ type = "spend_solari", amount = 8 }], costs_override = [{ condition = "conspirator_has_swordmaster", costs = [{ type = "spend_solari", amount = 6 }] }] },
+    { costs = [{ type = "override", before = [{ type = "spend_solari", amount = 8 }], condition = "conspirator_has_swordmaster", after = [{ type = "spend_solari", amount = 6 }] }] },
 ]

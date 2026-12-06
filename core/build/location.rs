@@ -28,13 +28,11 @@ pub(super) struct Location {
 }
 
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct EntryOption {
+    costs: Option<Vec<LocationEffect>>,
     #[serde(default)]
-    costs: Vec<CostEffect>,
-    #[serde(default)]
-    costs_override: Vec<EntryCostsOverride>,
-    #[serde(default, rename = "rewards")]
-    _rewards: [(); 0],
+    rewards: Vec<LocationEffect>,
 }
 
 #[derive(Deserialize)]
@@ -53,17 +51,19 @@ enum Faction {
 }
 
 #[derive(Deserialize)]
-struct EntryCostsOverride {
-    condition: Condition,
-    costs: Vec<CostEffect>,
-}
-
-#[derive(Deserialize)]
-#[serde(tag = "type", rename_all = "snake_case")]
-enum CostEffect {
+#[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
+enum LocationEffect {
+    GainSpice { amount: NonZeroU8 },
+    GainWater { amount: NonZeroU8 },
+    GainSolari { amount: NonZeroU8 },
     SpendSpice { amount: NonZeroU8 },
     SpendWater { amount: NonZeroU8 },
     SpendSolari { amount: NonZeroU8 },
+    Override {
+        before: Vec<LocationEffect>,
+        condition: Condition,
+        after: Vec<LocationEffect>,
+    },
 }
 
 #[derive(Debug, Deserialize)]
@@ -126,23 +126,13 @@ pub(super) fn generate_locations(locations: &[Location]) {
         writeln!(metadata, "                required_influence: {influence},").unwrap();
         writeln!(metadata, "                entry_options: &[").unwrap();
         for option in &location.entry_options {
-            let costs = cost_list(&option.costs);
+            let costs = option.costs.as_deref().map_or_else(|| "None".into(), |costs| {
+                format!("Some({})", effect_list(costs))
+            });
+            let rewards = effect_list(&option.rewards);
             writeln!(metadata, "                    EntryOption {{").unwrap();
             writeln!(metadata, "                        costs: {costs},").unwrap();
-            writeln!(metadata, "                        costs_override: &[").unwrap();
-            for EntryCostsOverride { condition, costs } in &option.costs_override {
-                let costs = cost_list(costs);
-                writeln!(
-                    metadata,
-                    "                            EntryCostsOverride {{ condition: Condition::{condition:?}, costs: {costs} }},"
-                )
-                .unwrap();
-            }
-            writeln!(
-                metadata,
-                "                        ],\n                        rewards: &[],\n                    }},"
-            )
-            .unwrap();
+            writeln!(metadata, "                        rewards: {rewards},\n                    }},").unwrap();
         }
         writeln!(metadata, "                ],\n            }} }},").unwrap();
         previous_key = Some(key);
@@ -157,13 +147,26 @@ pub(super) fn generate_locations(locations: &[Location]) {
     fs::write(&path, output).unwrap_or_else(|error| panic!("{}: {error}", path.display()));
 }
 
-fn cost_list(costs: &[CostEffect]) -> String {
+fn effect_list(effects: &[LocationEffect]) -> String {
     let mut output = String::from("&[");
-    for effect in costs {
+    for effect in effects {
         let (variant, amount) = match effect {
-            CostEffect::SpendSpice { amount } => ("SpendSpice", amount),
-            CostEffect::SpendWater { amount } => ("SpendWater", amount),
-            CostEffect::SpendSolari { amount } => ("SpendSolari", amount),
+            LocationEffect::GainSpice { amount } => ("GainSpice", amount),
+            LocationEffect::GainWater { amount } => ("GainWater", amount),
+            LocationEffect::GainSolari { amount } => ("GainSolari", amount),
+            LocationEffect::SpendSpice { amount } => ("SpendSpice", amount),
+            LocationEffect::SpendWater { amount } => ("SpendWater", amount),
+            LocationEffect::SpendSolari { amount } => ("SpendSolari", amount),
+            LocationEffect::Override { before, condition, after } => {
+                let before = effect_list(before);
+                let after = effect_list(after);
+                write!(
+                    output,
+                    "Effect::Complex(ComplexEffect::Override {{ before: {before}, condition: Condition::{condition:?}, after: {after} }}), "
+                )
+                .unwrap();
+                continue;
+            }
         };
         write!(output, "Effect::Simple(SimpleEffect::{variant} {{ amount: {amount} }}), ").unwrap();
     }

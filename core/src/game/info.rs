@@ -11,7 +11,7 @@ use crate::game::{
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct PublicInfo {
-    pub core: CoreInfo,
+    pub base: BaseInfo,
     pub base_board: BaseBoardInfo,
     pub tech_board: Option<TechBoardInfo>,
     pub immortality_main: Option<ImmortalityMainInfo>,
@@ -26,7 +26,7 @@ pub struct PublicInfo {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct CoreInfo {
+pub struct BaseInfo {
     pub round: u8,
     pub phase: Option<Phase>,
     pub first_player_token: PlayerSeat,
@@ -40,7 +40,7 @@ pub struct CoreInfo {
     locations: Vec<LocationInfo>,
 }
 
-impl CoreInfo {
+impl BaseInfo {
     pub fn faction(&self, faction: Faction) -> &FactionInfo {
         &self.factions[faction as usize - Faction::Emperor as usize]
     }

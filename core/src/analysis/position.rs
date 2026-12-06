@@ -7,17 +7,17 @@ use crate::game::{
 use super::World;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Position {
+pub struct Position<'a> {
     pub info: PublicInfo,
     pub world: World,
-    pub turn: TurnInfo,
+    pub turn: TurnInfo<'a>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct TurnInfo {
+pub struct TurnInfo<'a> {
     pub player: PlayerSeat,
     pub kind: TurnKind,
-    pub pending: Vec<ComplexEffect>,
+    pub pending: Vec<ComplexEffect<'a>>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
