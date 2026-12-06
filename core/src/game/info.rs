@@ -1,8 +1,12 @@
 use std::fmt;
 
+use crate::err::PlayerNotFound;
 use crate::game::{
-    Phase, PlayerSeat,
-    contents::card_like::{Conflict, Imperium, Intrigue, Leader},
+    Faction, Phase, PlayerSeat,
+    contents::{
+        card_like::{Conflict, Imperium, Intrigue, Leader},
+        location::LocationMetadata,
+    },
 };
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -32,8 +36,18 @@ pub struct CoreInfo {
     pub unrevealed_imperium: Vec<Imperium>,
     pub unrevealed_intrigue: Vec<Intrigue>,
 
-    pub factions: [Faction; 4],
-    pub locations: Vec<Location>,
+    factions: [FactionInfo; 4],
+    locations: Vec<LocationInfo>,
+}
+
+impl CoreInfo {
+    pub fn faction(&self, faction: Faction) -> &FactionInfo {
+        &self.factions[faction as usize - Faction::Emperor as usize]
+    }
+
+    pub fn locations(&self) -> impl Iterator<Item = &LocationInfo> {
+        self.locations.iter()
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -44,12 +58,22 @@ pub enum BaseBoardInfo {
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct DuneImperiumInfo {
-    pub players: [Option<DuneImperiumPlayer>; 4],
+    players: [Option<DuneImperiumPlayer>; 4],
     pub mentat_ownership: Option<PlayerSeat>,
 
     pub remaining_foldspace: u8,
     pub remaining_arrakis_liaison: u8,
     pub remaining_the_spice_must_flow: u8,
+}
+
+impl DuneImperiumInfo {
+    pub fn player(&self, seat: PlayerSeat) -> Result<&DuneImperiumPlayer, PlayerNotFound> {
+        self.players.get(seat_index(seat)).and_then(Option::as_ref).ok_or(PlayerNotFound { seat })
+    }
+
+    pub fn players(&self) -> impl Iterator<Item = &DuneImperiumPlayer> {
+        self.players.iter().flatten()
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -95,13 +119,20 @@ pub struct ConspiracyImperialEdictInfo;
 pub struct ConspiracyOverthrowInfo;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct Faction {
-    pub influence_track: [u8; 4],
+pub struct FactionInfo {
+    influence_track: [u8; 4],
     pub alliance_token: Option<PlayerSeat>,
 }
 
+impl FactionInfo {
+    pub fn influence(&self, seat: PlayerSeat) -> Result<u8, PlayerNotFound> {
+        self.influence_track.get(seat_index(seat)).copied().ok_or(PlayerNotFound { seat })
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct Location {
+pub struct LocationInfo {
+    pub metadata: &'static LocationMetadata,
     pub tokens: LocationTokens,
     pub extra_spice: u8,
     pub controller: Option<PlayerSeat>,
@@ -161,8 +192,7 @@ impl LocationTokens {
             LocationToken::Agent(seat) => (seat, 0),
             LocationToken::TheVoice(seat) => (seat, Self::SEATS.len()),
         };
-        let seat_index = seat as usize - PlayerSeat::Player1 as usize;
-        1 << (offset + seat_index)
+        1 << (offset + seat_index(seat))
     }
 }
 
@@ -203,6 +233,7 @@ pub struct DuneImperiumPlayer {
     pub extra_vp: u8,
     pub high_council: bool,
     pub sword_master: bool,
+    pub available_agents: u8,
 
     pub spice: u8,
     pub water: u8,
@@ -221,4 +252,8 @@ pub struct DuneImperiumPlayer {
     pub persuasion: u8,
     pub persuasion_spent: u8,
     pub extra_strength: u8,
+}
+
+const fn seat_index(seat: PlayerSeat) -> usize {
+    seat as usize - PlayerSeat::Player1 as usize
 }

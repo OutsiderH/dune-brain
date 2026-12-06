@@ -1,12 +1,18 @@
-use crate::game::engine::Condition;
+use crate::{analysis::position::Position, game::engine::Condition};
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum Effect {
     Simple(SimpleEffect),
     Complex(ComplexEffect),
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+impl Effect {
+    pub fn can_resolve(&self, position: &Position) -> bool {
+        todo!()
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum SimpleEffect {
     GainSpice { amount: u8 },
     GainWater { amount: u8 },
@@ -16,7 +22,7 @@ pub enum SimpleEffect {
     SpendSolari { amount: u8 },
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum ComplexEffect {
     DrawImperium,
     TrashImperium,

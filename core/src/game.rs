@@ -26,17 +26,17 @@ pub enum PlayerSeat {
     SixPlayers2,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Faction {
-    Emperor,
+    Emperor = 1,
     SpacingGuild,
     BeneGesserit,
     Fremen,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum StandingOrder {
-    Ahead,
+    Ahead = 1,
     Behind,
 }
 

@@ -1,3 +1,4 @@
+use crate::analysis::position::Position;
 use crate::game::{
     Faction,
     contents::card_like::{AgentIcon, Source},
@@ -5,26 +6,37 @@ use crate::game::{
     engine::Condition,
 };
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct InfluenceRequirement {
     pub faction: Faction,
     pub amount: u8,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct EntryCostsOverride {
-    pub condition: Condition,
-    pub costs: &'static [Effect],
+    condition: Condition,
+    costs: &'static [Effect],
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct EntryOption {
-    pub costs: &'static [Effect],
-    pub costs_override: &'static [EntryCostsOverride],
+    costs: &'static [Effect],
+    costs_override: &'static [EntryCostsOverride],
     pub rewards: &'static [Effect],
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+impl EntryOption {
+    pub fn entry_costs(&self, position: &Position) -> &'static [Effect] {
+        for cost_override in self.costs_override {
+            if cost_override.condition.matches(position) {
+                return cost_override.costs;
+            }
+        }
+        self.costs
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct LocationMetadata {
     pub source: Source,
     pub display_name: &'static str,

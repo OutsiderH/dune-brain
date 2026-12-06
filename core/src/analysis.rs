@@ -72,6 +72,7 @@ pub struct ImperiumBelief {
     groups: Vec<BeliefGroup<Imperium>>,
 }
 
+// TODO: fix(0): groups can and need to share in multiple players
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct IntrigueBelief {
     known_deck_top: Vec<Intrigue>,

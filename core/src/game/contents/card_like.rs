@@ -24,6 +24,21 @@ pub enum AgentIcon {
     SpiceTradeInfiltration,
 }
 
+impl AgentIcon {
+    pub const fn infiltration_icon(self) -> Self {
+        match self {
+            Self::Emperor => Self::EmperorInfiltration,
+            Self::SpacingGuild => Self::SpacingGuildInfiltration,
+            Self::BeneGesserit => Self::BeneGesseritInfiltration,
+            Self::Fremen => Self::FremenInfiltration,
+            Self::Landsraad => Self::LandsraadInfiltration,
+            Self::City => Self::CityInfiltration,
+            Self::SpiceTrade => Self::SpiceTradeInfiltration,
+            infiltration => infiltration,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum AcquireCost {
     Persuasion(u8),
