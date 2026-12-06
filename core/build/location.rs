@@ -112,6 +112,10 @@ pub(super) fn generate_locations(locations: &[Location]) {
             translations.contains_key(display_name),
             "{DATA_PATH}: missing translation for {id}: {display_name}"
         );
+        assert!(
+            !location.entry_options.is_empty(),
+            "{DATA_PATH}: entry_options must contain at least one option for {display_name} (ID {id})"
+        );
         entries.push((id, format!("Id{id}")));
         writeln!(metadata, "            Self::Id{id} => const {{ &LocationMetadata {{").unwrap();
         writeln!(metadata, "                source: Source::{},", source_variant(source)).unwrap();

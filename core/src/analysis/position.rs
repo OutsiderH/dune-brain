@@ -1,15 +1,13 @@
 use crate::game::{
     PlayerSeat,
     effect::ComplexEffect,
-    info::PublicInfo,
+    info::{HiddenInfo, PublicInfo},
 };
-
-use super::World;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Position<'a> {
-    pub info: PublicInfo,
-    pub world: World,
+    pub public: PublicInfo,
+    pub hidden: HiddenInfo,
     pub turn: TurnInfo<'a>,
 }
 

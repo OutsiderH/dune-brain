@@ -5,14 +5,14 @@ id            = 1
 source        = "imperium"
 display_name  = "arrakeen"
 agent_icon    = "city"
-entry_options = []
+entry_options = [{}]
 
 [[location]]
 id            = 2
 source        = "imperium"
 display_name  = "carthag"
 agent_icon    = "city"
-entry_options = []
+entry_options = [{}]
 
 [[location]]
 id            = 3
@@ -26,7 +26,7 @@ id            = 4
 source        = "imperium"
 display_name  = "foldspace"
 agent_icon    = "spacing_guild"
-entry_options = []
+entry_options = [{}]
 
 [[location]]
 id            = 5
@@ -40,7 +40,7 @@ id            = 6
 source        = "imperium"
 display_name  = "hall_of_oratory"
 agent_icon    = "landsraad"
-entry_options = []
+entry_options = [{}]
 
 [[location]]
 id            = 7
@@ -68,7 +68,7 @@ id            = 10
 source        = "imperium"
 display_name  = "imperial_basin"
 agent_icon    = "spice_trade"
-entry_options = []
+entry_options = [{}]
 
 [[location]]
 id            = 11
@@ -96,14 +96,14 @@ id            = 14
 source        = "imperium"
 display_name  = "secrets"
 agent_icon    = "bene_gesserit"
-entry_options = []
+entry_options = [{}]
 
 [[location]]
 id            = 15
 source        = "imperium"
 display_name  = "secure_contract"
 agent_icon    = "spice_trade"
-entry_options = []
+entry_options = [{}]
 
 [[location]]
 id            = 16
@@ -130,14 +130,14 @@ source             = "imperium"
 display_name       = "sietch_tabr"
 agent_icon         = "city"
 required_influence = { faction = "fremen", amount = 2 }
-entry_options      = []
+entry_options      = [{}]
 
 [[location]]
 id            = 19
 source        = "imperium"
 display_name  = "stillsuits"
 agent_icon    = "fremen"
-entry_options = []
+entry_options = [{}]
 
 [[location]]
 id            = 20
@@ -158,7 +158,7 @@ id            = 22
 source        = "imperium"
 display_name  = "wealth"
 agent_icon    = "emperor"
-entry_options = []
+entry_options = [{}]
 
 [[location]]
 id            = 23
@@ -173,21 +173,21 @@ source             = "rise_of_ix"
 display_name       = "interstellar_shipping"
 agent_icon         = "spice_trade"
 required_influence = { faction = "spacing_guild", amount = 2 }
-entry_options      = []
+entry_options      = [{}]
 
 [[location]]
 id            = 25
 source        = "rise_of_ix"
 display_name  = "smuggling"
 agent_icon    = "spice_trade"
-entry_options = []
+entry_options = [{}]
 
 [[location]]
 id            = 26
 source        = "rise_of_ix"
 display_name  = "tech_negotiation"
 agent_icon    = "landsraad"
-entry_options = []
+entry_options = [{}]
 
 [[location]]
 id            = 27
@@ -201,21 +201,21 @@ id            = 28
 source        = "uprising"
 display_name  = "accept_contract"
 agent_icon    = "spice_trade"
-entry_options = []
+entry_options = [{}]
 
 [[location]]
 id            = 29
 source        = "uprising"
 display_name  = "arrakeen"
 agent_icon    = "city"
-entry_options = []
+entry_options = [{}]
 
 [[location]]
 id            = 30
 source        = "uprising"
 display_name  = "assembly_hall"
 agent_icon    = "landsraad"
-entry_options = []
+entry_options = [{}]
 
 [[location]]
 id            = 31
@@ -229,7 +229,7 @@ id            = 32
 source        = "uprising"
 display_name  = "deliver_supplies"
 agent_icon    = "spacing_guild"
-entry_options = []
+entry_options = [{}]
 
 [[location]]
 id            = 33
@@ -243,7 +243,7 @@ id            = 34
 source        = "uprising"
 display_name  = "dutiful_service"
 agent_icon    = "emperor"
-entry_options = []
+entry_options = [{}]
 
 [[location]]
 id            = 35
@@ -257,7 +257,7 @@ id            = 36
 source        = "uprising"
 display_name  = "fremkit"
 agent_icon    = "fremen"
-entry_options = []
+entry_options = [{}]
 
 [[location]]
 id            = 37
@@ -292,7 +292,7 @@ id            = 41
 source        = "uprising"
 display_name  = "imperial_basin"
 agent_icon    = "spice_trade"
-entry_options = []
+entry_options = [{}]
 
 [[location]]
 id                 = 42
@@ -321,7 +321,7 @@ id            = 45
 source        = "uprising"
 display_name  = "secrets"
 agent_icon    = "bene_gesserit"
-entry_options = []
+entry_options = [{}]
 
 [[location]]
 id                 = 46
@@ -337,7 +337,7 @@ source             = "uprising"
 display_name       = "sietch_tabr"
 agent_icon         = "city"
 required_influence = { faction = "fremen", amount = 2 }
-entry_options      = []
+entry_options      = [{}]
 
 [[location]]
 id            = 48
@@ -367,7 +367,7 @@ id            = 51
 source        = "uprising.six_players"
 display_name  = "carthag"
 agent_icon    = "city"
-entry_options = []
+entry_options = [{}]
 
 [[location]]
 id            = 52
@@ -388,21 +388,21 @@ id            = 54
 source        = "uprising.six_players"
 display_name  = "desert_mastery"
 agent_icon    = "fremen"
-entry_options = []
+entry_options = [{}]
 
 [[location]]
 id            = 55
 source        = "uprising.six_players"
 display_name  = "economic_support"
 agent_icon    = "emperor"
-entry_options = []
+entry_options = [{}]
 
 [[location]]
 id            = 56
 source        = "uprising.six_players"
 display_name  = "expedition"
 agent_icon    = "fremen"
-entry_options = []
+entry_options = [{}]
 
 [[location]]
 id            = 57
@@ -446,7 +446,7 @@ source             = "uprising.six_players"
 display_name       = "sietch_tabr"
 agent_icon         = "city"
 required_influence = { faction = "fremen", amount = 2 }
-entry_options      = []
+entry_options      = [{}]
 
 [[location]]
 id = 63
@@ -462,14 +462,14 @@ id            = 64
 source        = "uprising.six_players"
 display_name  = "vast_wealth"
 agent_icon    = "emperor"
-entry_options = []
+entry_options = [{}]
 
 [[location]]
 id            = 65
 source        = "bloodlines"
 display_name  = "tuek_s_sietch"
 agent_icon    = "spice_trade"
-entry_options = []
+entry_options = [{}]
 
 [[location]]
 id = 66

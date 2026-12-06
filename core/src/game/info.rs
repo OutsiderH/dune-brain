@@ -25,6 +25,22 @@ pub struct PublicInfo {
     pub conspiracy_overthrow: Option<ConspiracyOverthrowInfo>,
 }
 
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct HiddenInfo {
+    pub players: [Option<PlayerHiddenInfo>; 4],
+    pub commanders: Option<[PlayerHiddenInfo; 2]>,
+    pub imperium_deck: Vec<Imperium>,
+    pub intrigue_deck: Vec<Intrigue>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct PlayerHiddenInfo {
+    pub imperium_deck: Vec<Imperium>,
+    pub imperium_hand: Vec<Imperium>,
+    pub imperium_sink: Vec<Imperium>,
+    pub intrigue_hand: Vec<Intrigue>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct BaseInfo {
     pub round: u8,
@@ -68,7 +84,10 @@ pub struct DuneImperiumInfo {
 
 impl DuneImperiumInfo {
     pub fn player(&self, seat: PlayerSeat) -> Result<&DuneImperiumPlayer, PlayerNotFound> {
-        self.players.get(seat_index(seat)).and_then(Option::as_ref).ok_or(PlayerNotFound { seat })
+        self.players
+            .get(seat_index(seat))
+            .and_then(Option::as_ref)
+            .ok_or(PlayerNotFound { seat })
     }
 
     pub fn players(&self) -> impl Iterator<Item = &DuneImperiumPlayer> {
@@ -126,7 +145,10 @@ pub struct FactionInfo {
 
 impl FactionInfo {
     pub fn influence(&self, seat: PlayerSeat) -> Result<u8, PlayerNotFound> {
-        self.influence_track.get(seat_index(seat)).copied().ok_or(PlayerNotFound { seat })
+        self.influence_track
+            .get(seat_index(seat))
+            .copied()
+            .ok_or(PlayerNotFound { seat })
     }
 }
 
@@ -182,9 +204,7 @@ impl LocationTokens {
 
     #[inline]
     pub const fn iter(&self) -> LocationTokenIter {
-        LocationTokenIter {
-            remaining: self.bits,
-        }
+        LocationTokenIter { remaining: self.bits }
     }
 
     const fn mask(token: LocationToken) -> u16 {

@@ -17,7 +17,7 @@ pub enum Condition {
 impl Condition {
     pub fn matches(self, position: &Position<'_>) -> bool {
         match self {
-            Self::AnyPlayerHasSwordmaster => match &position.info.base_board {
+            Self::AnyPlayerHasSwordmaster => match &position.public.base_board {
                 BaseBoardInfo::DuneImperium(board) => board.players().any(|player| player.sword_master),
                 BaseBoardInfo::DuneImperiumUprising(_) => todo!("Track Swordmaster ownership in Uprising"),
             },
@@ -34,6 +34,7 @@ pub enum Move<'a> {
         from_location_index: Option<usize>,
         location_index: usize,
         entry_option: usize,
+        gather_intelligence_from: Option<usize>,
     },
     Reveal,
     Resolve {
