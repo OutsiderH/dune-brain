@@ -9,21 +9,6 @@ use crate::{
     },
 };
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum Condition {
-    AnyPlayerHasSwordmaster,
-    ConspiratorHasSwordmaster,
-}
-
-impl Condition {
-    pub fn evaluate(self, public: &PublicInfo, _world: &World) -> bool {
-        match self {
-            Self::AnyPlayerHasSwordmaster => public.core.players().any(|player| player.sword_master),
-            Self::ConspiratorHasSwordmaster => todo!("Track the conspirator and their Swordmaster ownership"),
-        }
-    }
-}
-
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Action {
     PlayIntrigue(Intrigue),
@@ -79,6 +64,7 @@ pub fn legal_moves(info: &PublicInfo, world: &World) -> Result<Vec<Action>, Play
                         let mut move_board_agent = false;
                         let mut ignore_agent_icons = false;
                         let mut ignore_enemy_agents = false;
+                        let mut ignore_influence_requirement = false;
                         let mut added_icons = Vec::new();
                         for rule in imperium.metadata().pre_placement {
                             if !rule.condition.is_none_or(|condition| condition.evaluate(info, world)) {
@@ -87,9 +73,9 @@ pub fn legal_moves(info: &PublicInfo, world: &World) -> Result<Vec<Action>, Play
                             match rule.modifier {
                                 PrePlacementRule::IgnoreAgentIcons => ignore_agent_icons = true,
                                 PrePlacementRule::IgnoreEnemyAgents => ignore_enemy_agents = true,
+                                PrePlacementRule::IgnoreInfluenceRequirement => ignore_influence_requirement = true,
                                 PrePlacementRule::AddAgentIcons(icons) => added_icons.extend_from_slice(icons),
                                 PrePlacementRule::MoveBoardAgent => move_board_agent = true,
-                                _ => {}
                             }
                         }
                         let sources: &[Option<usize>] = if move_board_agent {
@@ -109,6 +95,12 @@ pub fn legal_moves(info: &PublicInfo, world: &World) -> Result<Vec<Action>, Play
                         };
                         for (location_index, location) in info.core.locations().enumerate() {
                             if location.tokens.contains_the_voice() {
+                                continue;
+                            }
+                            if !ignore_influence_requirement
+                                && let Some(requirement) = location.metadata.required_influence
+                                && info.core.faction(requirement.faction).influence(turn.player)? < requirement.amount
+                            {
                                 continue;
                             }
                             let same_location = Some(location_index);

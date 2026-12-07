@@ -1,8 +1,8 @@
 use crate::game::{
     AgentIcon, Faction,
+    condition::Condition,
     contents::Source,
     effect::{ComplexEffect, Effect, SimpleEffect},
-    engine::Condition,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

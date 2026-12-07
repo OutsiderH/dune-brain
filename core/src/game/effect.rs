@@ -1,6 +1,6 @@
 use crate::{
     analysis::world::World,
-    game::{PersonalZone, contents::card_like::Imperium, engine::Condition, info::PublicInfo},
+    game::{PersonalZone, condition::Condition, contents::card_like::Imperium, info::PublicInfo},
 };
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
