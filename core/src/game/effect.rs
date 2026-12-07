@@ -1,4 +1,7 @@
-use crate::game::{engine::Condition, position::Position};
+use crate::{
+    analysis::world::World,
+    game::{engine::Condition, info::PublicInfo},
+};
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum Effect {
@@ -7,8 +10,7 @@ pub enum Effect {
 }
 
 impl Effect {
-    pub fn can_resolve(&self, position: &Position) -> bool {
-        let _ = position;
+    pub fn can_resolve(&self, _public: &PublicInfo, _world: &World) -> bool {
         todo!()
     }
 }

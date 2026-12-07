@@ -231,17 +231,11 @@ fn generate(mut sources: BTreeSet<String>) -> Result<String, String> {
         card_enums.insert(name, entries);
     }
 
-    let ordered_sources: Vec<_> = SOURCE_RELEASE_ORDER
-        .iter()
-        .copied()
-        .filter(|path| sources.remove(*path))
-        .map(source_variant)
-        .collect();
+    sources.retain(|source| !SOURCE_RELEASE_ORDER.contains(&source.as_str()));
     if !sources.is_empty() {
         let unordered = sources.into_iter().collect::<Vec<_>>().join(", ");
         return Err(format!("Source release order is missing: {unordered}"));
     }
-    card_enums.insert("Source", (1..).zip(ordered_sources).collect());
 
     let mut output = String::new();
     for (name, mut entries) in card_enums {

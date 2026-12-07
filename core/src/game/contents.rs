@@ -1,10 +1,8 @@
-use crate::game::contents::card_like::Source;
-
 pub mod card_like;
 pub mod location;
 
 pub struct Setup {
-    base_board: BaseBoard,
+    base_game: BaseGame,
     expansion_components: Vec<ExpansionComponent>,
     commander_skill_sources: Vec<Source>,
     conflict_sources: Vec<Source>,
@@ -25,14 +23,14 @@ pub struct Setup {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[repr(u8)]
-pub enum BaseBoard {
-    DuneImperium = 1,
+pub enum BaseGame {
+    DuneImperium,
     DuneImperiumUprising,
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[repr(u8)]
 pub enum ExpansionComponent {
-    RiseOfIxMain = 1,
+    RiseOfIxMain,
     ImmortalityMain,
     ImmortalityFamilyAtomic,
     UprisingChoamModule,
@@ -41,6 +39,32 @@ pub enum ExpansionComponent {
     BloodlinesIxianEmbassy,
     ConspiracyMain,
     ConspiracyStoneburner,
+    ConspiracyImperialEdict,
+    ConspiracyOverthrow,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Source {
+    Imperium,
+    PromoImperium,
+    RiseOfIx,
+    PromoRiseOfIx,
+    Immortality,
+    PromoImmortality,
+    Uprising,
+    UprisingChoam,
+    UprisingChoamRiseOfIx,
+    UprisingImmortality,
+    UprisingSixPlayers,
+    UprisingSixPlayersMuadDib,
+    UprisingSixPlayersShaddam,
+    PromoUprising,
+    Bloodlines,
+    BloodlinesChoam,
+    BloodlinesTech,
+    BloodlinesTechChoam,
+    PromoBloodlines,
+    Conspiracy,
     ConspiracyImperialEdict,
     ConspiracyOverthrow,
 }

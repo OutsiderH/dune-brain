@@ -1,3 +1,5 @@
+use super::Source;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum IntrigueKind {
     Plot,

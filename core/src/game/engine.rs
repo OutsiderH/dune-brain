@@ -1,13 +1,10 @@
 use crate::{
+    analysis::world::World,
     err::PlayerNotFound,
     game::{
-        contents::card_like::{
-            AcquireCost, Imperium, Intrigue,
-            IntrigueKind::{self, CombatWin},
-        },
+        contents::card_like::{AcquireCost, Imperium, Intrigue, IntrigueKind},
         effect::ComplexEffect,
-        info::{BaseBoardInfo, LocationToken},
-        position::{CombatRewardRank, Position, TurnKind},
+        info::{BaseGameInfo, CombatRewardRank, LocationToken, PublicInfo, TurnKind},
     },
 };
 
@@ -18,12 +15,9 @@ pub enum Condition {
 }
 
 impl Condition {
-    pub fn matches(self, position: &Position) -> bool {
+    pub fn matches(self, public: &PublicInfo) -> bool {
         match self {
-            Self::AnyPlayerHasSwordmaster => match &position.public.base_board {
-                BaseBoardInfo::DuneImperium(board) => board.players().any(|player| player.sword_master),
-                BaseBoardInfo::DuneImperiumUprising(_) => todo!("Track Swordmaster ownership in Uprising"),
-            },
+            Self::AnyPlayerHasSwordmaster => public.core.players().any(|player| player.sword_master),
             Self::ConspiratorHasSwordmaster => todo!("Track the conspirator and their Swordmaster ownership"),
         }
     }
@@ -48,33 +42,36 @@ pub enum Action {
     Pass,
 }
 
-pub fn legal_moves(position: &Position) -> Result<Vec<Action>, PlayerNotFound> {
+pub fn legal_moves(public: &PublicInfo, world: &World) -> Result<Vec<Action>, PlayerNotFound> {
     let mut result = Vec::new();
+    let turn = &public.turn;
 
-    let intrigue_kind = match position.turn.kind {
-        TurnKind::PlayerTurnBegin | TurnKind::AgentTurn | TurnKind::RevealTurn => IntrigueKind::Plot,
-        TurnKind::PlayCombatIntrigue => IntrigueKind::Combat,
+    let intrigue_kind = match turn.kind {
+        TurnKind::PlayerTurnBegin | TurnKind::AgentTurn | TurnKind::RevealTurn => Some(IntrigueKind::Plot),
+        TurnKind::PlayCombatIntrigue => Some(IntrigueKind::Combat),
         TurnKind::CombatReward {
             rank: CombatRewardRank::First,
-        } => CombatWin,
-        TurnKind::CombatReward { .. } => return Ok(result),
+        } => Some(IntrigueKind::CombatWin),
+        TurnKind::CombatReward { .. } => None,
     };
 
-    for &intrigue in &position.hidden.player(position.turn.player)?.intrigue_hand {
-        if !intrigue.metadata().kind.contains(&intrigue_kind) {
-            continue;
+    if let Some(intrigue_kind) = intrigue_kind {
+        for &intrigue in &world.player(turn.player)?.intrigue_hand {
+            if !intrigue.metadata().kind.contains(&intrigue_kind) {
+                continue;
+            }
+            let action = Action::PlayIntrigue(intrigue);
+            if result.contains(&action) {
+                continue;
+            }
+            result.push(action);
         }
-        let action = Action::PlayIntrigue(intrigue);
-        if result.contains(&action) {
-            continue;
-        }
-        result.push(action);
     }
 
-    match position.turn.kind {
-        TurnKind::PlayerTurnBegin => match &position.public.base_board {
-            BaseBoardInfo::DuneImperium(board) => {
-                for location in position.public.base.locations() {
+    match turn.kind {
+        TurnKind::PlayerTurnBegin => match &public.base_game {
+            BaseGameInfo::DuneImperium(base_game) => {
+                for location in public.core.locations() {
                     if location
                         .tokens
                         .iter()
@@ -82,27 +79,21 @@ pub fn legal_moves(position: &Position) -> Result<Vec<Action>, PlayerNotFound> {
                     {
                         continue;
                     }
-                    for &card in &position.hidden.player(position.turn.player)?.imperium_hand {
+                    for &imperium in &world.player(turn.player)?.imperium_hand {
                         todo!();
                     }
                 }
             }
-            BaseBoardInfo::DuneImperiumUprising(board) => todo!(),
+            BaseGameInfo::DuneImperiumUprising(_) => todo!(),
         },
-        TurnKind::RevealTurn => {
-            for &card in &position.public.base.imperium_row {
+        TurnKind::RevealTurn if !public.core.imperium_row.is_empty() => {
+            let player = public.core.player(turn.player)?;
+            let remaining_persuasion = player.persuasion.saturating_sub(player.persuasion_spent);
+            for &card in &public.core.imperium_row {
                 let Some(AcquireCost::Persuasion(cost)) = card.metadata().acquire_cost else {
                     unreachable!("Imperium Row cards must have a persuasion cost");
                 };
-                if cost
-                    > match &position.public.base_board {
-                        BaseBoardInfo::DuneImperium(board) => {
-                            let player = board.player(position.turn.player)?;
-                            player.persuasion.saturating_sub(player.persuasion_spent)
-                        }
-                        BaseBoardInfo::DuneImperiumUprising(_) => todo!(),
-                    }
-                {
+                if cost > remaining_persuasion {
                     continue;
                 }
                 let action = Action::AcquireImperium(card);
@@ -114,11 +105,11 @@ pub fn legal_moves(position: &Position) -> Result<Vec<Action>, PlayerNotFound> {
         _ => (),
     }
 
-    for effect in &position.turn.pending {
+    for effect in &turn.pending {
         result.push(Action::Resolve { effect });
     }
 
-    if position.turn.pending.len() == 0 {
+    if turn.pending.is_empty() {
         result.push(Action::Pass);
     }
 

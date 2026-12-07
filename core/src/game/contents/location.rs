@@ -1,6 +1,6 @@
 use crate::game::{
     Faction,
-    contents::card_like::{AgentIcon, Source},
+    contents::{Source, card_like::AgentIcon},
     effect::{ComplexEffect, Effect, SimpleEffect},
     engine::Condition,
 };

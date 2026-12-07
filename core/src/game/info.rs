@@ -7,12 +7,14 @@ use crate::game::{
         card_like::{Conflict, Imperium, Intrigue, Leader},
         location::LocationMetadata,
     },
+    effect::ComplexEffect,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct PublicInfo {
-    pub base: BaseInfo,
-    pub base_board: BaseBoardInfo,
+    pub core: CoreInfo,
+    pub base_game: BaseGameInfo,
+    pub turn: TurnInfo,
     pub tech_board: Option<TechBoardInfo>,
     pub immortality_main: Option<ImmortalityMainInfo>,
     pub immortality_family_atomic: Option<ImmortalityFamilyAtomicInfo>,
@@ -26,7 +28,7 @@ pub struct PublicInfo {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct BaseInfo {
+pub struct CoreInfo {
     pub round: u8,
     pub phase: Option<Phase>,
     pub first_player_token: PlayerSeat,
@@ -36,13 +38,26 @@ pub struct BaseInfo {
     pub unrevealed_imperium: Vec<Imperium>,
     pub unrevealed_intrigue: Vec<Intrigue>,
 
+    players: Vec<Player>,
     factions: [FactionInfo; 4],
     locations: Vec<LocationInfo>,
 }
 
-impl BaseInfo {
+impl CoreInfo {
+    pub fn player(&self, seat: PlayerSeat) -> Result<&Player, PlayerNotFound> {
+        self.players.get(seat as usize).ok_or(PlayerNotFound { seat })
+    }
+
+    pub fn players(&self) -> impl Iterator<Item = &Player> {
+        self.players.iter()
+    }
+
     pub fn faction(&self, faction: Faction) -> &FactionInfo {
         &self.factions[faction as usize - Faction::Emperor as usize]
+    }
+
+    pub fn location(&self, metadata: &LocationMetadata) -> Option<&LocationInfo> {
+        self.locations().find(|location| location.metadata == metadata)
     }
 
     pub fn locations(&self) -> impl Iterator<Item = &LocationInfo> {
@@ -51,14 +66,13 @@ impl BaseInfo {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub enum BaseBoardInfo {
+pub enum BaseGameInfo {
     DuneImperium(DuneImperiumInfo),
     DuneImperiumUprising(DuneImperiumUprisingInfo),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct DuneImperiumInfo {
-    players: [Option<DuneImperiumPlayer>; 4],
     pub mentat_ownership: Option<PlayerSeat>,
 
     pub remaining_foldspace: u8,
@@ -66,21 +80,15 @@ pub struct DuneImperiumInfo {
     pub remaining_the_spice_must_flow: u8,
 }
 
-impl DuneImperiumInfo {
-    pub fn player(&self, seat: PlayerSeat) -> Result<&DuneImperiumPlayer, PlayerNotFound> {
-        self.players
-            .get(seat_index(seat))
-            .and_then(Option::as_ref)
-            .ok_or(PlayerNotFound { seat })
-    }
-
-    pub fn players(&self) -> impl Iterator<Item = &DuneImperiumPlayer> {
-        self.players.iter().flatten()
-    }
-}
-
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct DuneImperiumUprisingInfo;
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct TurnInfo {
+    pub player: PlayerSeat,
+    pub kind: TurnKind,
+    pub pending: Vec<&'static ComplexEffect>,
+}
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum TechBoardInfo {
@@ -121,34 +129,48 @@ pub struct ConspiracyImperialEdictInfo;
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct ConspiracyOverthrowInfo;
 
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct HiddenInfo {
-    players: [Option<PlayerHiddenInfo>; 4],
-    commanders: Option<[PlayerHiddenInfo; 2]>,
-    pub imperium_deck: Vec<Imperium>,
-    pub intrigue_deck: Vec<Intrigue>,
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum TurnKind {
+    PlayerTurnBegin,
+    AgentTurn,
+    RevealTurn,
+    PlayCombatIntrigue,
+    CombatReward { rank: CombatRewardRank },
 }
 
-impl HiddenInfo {
-    pub fn player(&self, seat: PlayerSeat) -> Result<&PlayerHiddenInfo, PlayerNotFound> {
-        let player = match seat {
-            PlayerSeat::Player1 => self.players[0].as_ref(),
-            PlayerSeat::Player2 => self.players[1].as_ref(),
-            PlayerSeat::Player3 => self.players[2].as_ref(),
-            PlayerSeat::Player4 => self.players[3].as_ref(),
-            PlayerSeat::SixPlayers1 => self.commanders.as_ref().map(|commanders| &commanders[0]),
-            PlayerSeat::SixPlayers2 => self.commanders.as_ref().map(|commanders| &commanders[1]),
-        };
-        player.ok_or(PlayerNotFound { seat })
-    }
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum CombatRewardRank {
+    First,
+    Second,
+    Third,
+    None,
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct PlayerHiddenInfo {
-    pub imperium_deck: Vec<Imperium>,
-    pub imperium_hand: Vec<Imperium>,
-    pub imperium_sink: Vec<Imperium>,
-    pub intrigue_hand: Vec<Intrigue>,
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct Player {
+    pub leader: Leader,
+    pub extra_vp: u8,
+    pub high_council: bool,
+    pub sword_master: bool,
+    pub available_agents: u8,
+
+    pub spice: u8,
+    pub water: u8,
+    pub solari: u8,
+
+    pub troops_in_supply: u8,
+    pub troops_in_garrison: u8,
+    pub troops_in_conflict: u8,
+
+    pub deck_count: u8,
+    pub hand_count: u8,
+    pub in_play: Vec<Imperium>,
+    pub discard: Vec<Imperium>,
+    pub personal_imperium_row: Vec<Imperium>,
+
+    pub persuasion: u8,
+    pub persuasion_spent: u8,
+    pub extra_strength: u8,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -160,7 +182,7 @@ pub struct FactionInfo {
 impl FactionInfo {
     pub fn influence(&self, seat: PlayerSeat) -> Result<u8, PlayerNotFound> {
         self.influence_track
-            .get(seat_index(seat))
+            .get(seat as usize)
             .copied()
             .ok_or(PlayerNotFound { seat })
     }
@@ -226,7 +248,7 @@ impl LocationTokens {
             LocationToken::Agent(seat) => (seat, 0),
             LocationToken::TheVoice(seat) => (seat, Self::SEATS.len()),
         };
-        1 << (offset + seat_index(seat))
+        1 << (offset + seat as usize)
     }
 }
 
@@ -259,35 +281,4 @@ const impl Iterator for LocationTokenIter {
             Some(LocationToken::TheVoice(seats[bit - seats.len()]))
         }
     }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct DuneImperiumPlayer {
-    pub leader: Leader,
-    pub extra_vp: u8,
-    pub high_council: bool,
-    pub sword_master: bool,
-    pub available_agents: u8,
-
-    pub spice: u8,
-    pub water: u8,
-    pub solari: u8,
-
-    pub troops_in_supply: u8,
-    pub troops_in_garrison: u8,
-    pub troops_in_conflict: u8,
-
-    pub deck_count: u8,
-    pub hand_count: u8,
-    pub in_play: Vec<Imperium>,
-    pub discard: Vec<Imperium>,
-    pub personal_imperium_row: Vec<Imperium>,
-
-    pub persuasion: u8,
-    pub persuasion_spent: u8,
-    pub extra_strength: u8,
-}
-
-const fn seat_index(seat: PlayerSeat) -> usize {
-    seat as usize - PlayerSeat::Player1 as usize
 }
