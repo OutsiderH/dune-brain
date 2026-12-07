@@ -102,107 +102,107 @@ agent_icons  = ["landsraad", "city", "spice_trade"]
 [[starter]]
 id           = 17
 display_name = "command_respect"
-source       = "uprising.six_players.muad_dib"
+source       = "uprising.six_players"
 agent_icons  = ["city"]
 
 [[starter]]
 id           = 18
 display_name = "convincing_argument"
-source       = "uprising.six_players.muad_dib"
+source       = "uprising.six_players"
 
 [[starter]]
 id           = 19
 display_name = "demand_attention"
-source       = "uprising.six_players.muad_dib"
+source       = "uprising.six_players"
 agent_icons  = ["emperor", "spacing_guild", "bene_gesserit", "fremen"]
 
 [[starter]]
 id           = 20
 display_name = "desert_call"
-source       = "uprising.six_players.muad_dib"
+source       = "uprising.six_players"
 agent_icons  = ["spice_trade"]
 
 [[starter]]
 id           = 21
 display_name = "limited_landsraad_access"
-source       = "uprising.six_players.muad_dib"
+source       = "uprising.six_players"
 agent_icons  = ["landsraad"]
 copies       = 2
 
 [[starter]]
 id           = 22
 display_name = "seek_allies"
-source       = "uprising.six_players.muad_dib"
+source       = "uprising.six_players"
 agent_icons  = ["emperor", "spacing_guild", "bene_gesserit", "fremen"]
 
 [[starter]]
 id           = 23
 display_name = "signet_ring"
-source       = "uprising.six_players.muad_dib"
+source       = "uprising.six_players"
 agent_icons  = ["landsraad", "city", "spice_trade"]
 
 [[starter]]
 id           = 24
 display_name = "threaten_spice_production"
-source       = "uprising.six_players.muad_dib"
+source       = "uprising.six_players"
 agent_icons  = ["spice_trade"]
 
 [[starter]]
 id           = 25
 display_name = "usul"
-source       = "uprising.six_players.muad_dib"
+source       = "uprising.six_players"
 agent_icons  = ["city"]
 
 [[starter]]
 id           = 26
 display_name = "convincing_argument"
-source       = "uprising.six_players.shaddam"
+source       = "uprising.six_players"
 
 [[starter]]
 id           = 27
 display_name = "corrino_might"
-source       = "uprising.six_players.shaddam"
+source       = "uprising.six_players"
 agent_icons  = ["landsraad"]
 
 [[starter]]
 id           = 28
 display_name = "critical_shipments"
-source       = "uprising.six_players.shaddam"
+source       = "uprising.six_players"
 agent_icons  = ["city", "spice_trade"]
 
 [[starter]]
 id           = 29
 display_name = "demand_results"
-source       = "uprising.six_players.shaddam"
+source       = "uprising.six_players"
 agent_icons  = ["landsraad_infiltration"]
 
 [[starter]]
 id           = 30
 display_name = "devastating_assault"
-source       = "uprising.six_players.shaddam"
+source       = "uprising.six_players"
 agent_icons  = ["city", "spice_trade"]
 
 [[starter]]
 id           = 31
 display_name = "imperial_ornithopter"
-source       = "uprising.six_players.shaddam"
+source       = "uprising.six_players"
 agent_icons  = ["landsraad", "city", "spice_trade"]
 copies       = 2
 
 [[starter]]
 id           = 32
 display_name = "imperial_tent"
-source       = "uprising.six_players.shaddam"
+source       = "uprising.six_players"
 agent_icons  = ["emperor", "spacing_guild", "bene_gesserit", "fremen"]
 
 [[starter]]
 id           = 33
 display_name = "seek_allies"
-source       = "uprising.six_players.shaddam"
+source       = "uprising.six_players"
 agent_icons  = ["emperor", "spacing_guild", "bene_gesserit", "fremen"]
 
 [[starter]]
 id           = 34
 display_name = "signet_ring"
-source       = "uprising.six_players.shaddam"
+source       = "uprising.six_players"
 agent_icons  = ["landsraad", "city", "spice_trade"]

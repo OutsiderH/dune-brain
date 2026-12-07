@@ -7,7 +7,7 @@ use crate::game::{
         card_like::{Conflict, Imperium, Intrigue, Leader},
         location::LocationMetadata,
     },
-    effect::ComplexEffect,
+    engine::effect::ComplexEffect,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]

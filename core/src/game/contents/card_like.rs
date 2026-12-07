@@ -1,5 +1,5 @@
 use super::Source;
-use crate::game::{AgentIcon, condition::Condition};
+use crate::game::{AgentIcon, engine::condition::Condition};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum IntrigueKind {

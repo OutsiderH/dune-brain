@@ -21,8 +21,6 @@ pub(super) const SOURCE_RELEASE_ORDER: &[&str] = &[
     "uprising.choam.rise_of_ix",
     "uprising.immortality",
     "uprising.six_players",
-    "uprising.six_players.muad_dib",
-    "uprising.six_players.shaddam",
     "promo.uprising",
     "bloodlines",
     "bloodlines.choam",

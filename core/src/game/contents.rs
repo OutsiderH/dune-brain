@@ -56,8 +56,6 @@ pub enum Source {
     UprisingChoamRiseOfIx,
     UprisingImmortality,
     UprisingSixPlayers,
-    UprisingSixPlayersMuadDib,
-    UprisingSixPlayersShaddam,
     PromoUprising,
     Bloodlines,
     BloodlinesChoam,

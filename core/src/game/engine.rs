@@ -4,10 +4,14 @@ use crate::{
     game::{
         PersonalZone,
         contents::card_like::{AcquireCost, Imperium, Intrigue, IntrigueKind, PrePlacementRule},
-        effect::{ComplexEffect, ResolveSelection},
         info::{BaseGameInfo, CombatRewardRank, LocationToken, PublicInfo, TurnKind},
     },
 };
+
+pub mod condition;
+pub mod effect;
+
+use self::effect::{ComplexEffect, ResolveSelection};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Action {
@@ -28,7 +32,7 @@ pub enum Action {
     Pass,
 }
 
-pub fn legal_moves(info: &PublicInfo, world: &World) -> Result<Vec<Action>, PlayerNotFound> {
+pub fn legal_actions(info: &PublicInfo, world: &World) -> Result<Vec<Action>, PlayerNotFound> {
     let mut result = Vec::new();
     let turn = &info.turn;
 
@@ -213,4 +217,8 @@ pub fn legal_moves(info: &PublicInfo, world: &World) -> Result<Vec<Action>, Play
     }
 
     Ok(result)
+}
+
+pub fn make_action(_info: &PublicInfo, _world: &World) -> (PublicInfo, World) {
+    todo!()
 }

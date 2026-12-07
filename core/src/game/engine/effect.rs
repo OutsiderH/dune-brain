@@ -1,7 +1,9 @@
 use crate::{
     analysis::world::World,
-    game::{PersonalZone, condition::Condition, contents::card_like::Imperium, info::PublicInfo},
+    game::{PersonalZone, contents::card_like::Imperium, info::PublicInfo},
 };
+
+use super::condition::Condition;
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum Effect {
