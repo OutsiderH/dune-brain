@@ -68,7 +68,7 @@ enum LocationEffect {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "snake_case")]
-enum Condition {
+pub(super) enum Condition {
     AnyPlayerHasSwordmaster,
     ConspiratorHasSwordmaster,
 }

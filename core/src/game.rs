@@ -35,6 +35,60 @@ pub enum Faction {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum AgentIcon {
+    Emperor,
+    SpacingGuild,
+    BeneGesserit,
+    Fremen,
+    Landsraad,
+    City,
+    SpiceTrade,
+    EmperorInfiltration,
+    SpacingGuildInfiltration,
+    BeneGesseritInfiltration,
+    FremenInfiltration,
+    LandsraadInfiltration,
+    CityInfiltration,
+    SpiceTradeInfiltration,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum PersonalZone {
+    Deck,
+    Hand,
+    InPlay,
+    Discard,
+}
+
+impl AgentIcon {
+    pub const fn infiltration_icon(self) -> Self {
+        match self {
+            Self::Emperor => Self::EmperorInfiltration,
+            Self::SpacingGuild => Self::SpacingGuildInfiltration,
+            Self::BeneGesserit => Self::BeneGesseritInfiltration,
+            Self::Fremen => Self::FremenInfiltration,
+            Self::Landsraad => Self::LandsraadInfiltration,
+            Self::City => Self::CityInfiltration,
+            Self::SpiceTrade => Self::SpiceTradeInfiltration,
+            infiltration => infiltration,
+        }
+    }
+
+    pub const fn base_icon(self) -> Self {
+        match self {
+            Self::EmperorInfiltration => Self::Emperor,
+            Self::SpacingGuildInfiltration => Self::SpacingGuild,
+            Self::BeneGesseritInfiltration => Self::BeneGesserit,
+            Self::FremenInfiltration => Self::Fremen,
+            Self::LandsraadInfiltration => Self::Landsraad,
+            Self::CityInfiltration => Self::City,
+            Self::SpiceTradeInfiltration => Self::SpiceTrade,
+            base => base,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum StandingOrder {
     Ahead,
     Behind,

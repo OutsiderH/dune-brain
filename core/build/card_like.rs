@@ -94,8 +94,27 @@ struct Card {
     kind: Vec<IntrigueKind>,
     #[serde(default)]
     agent_icons: Vec<AgentIcon>,
+    #[serde(default)]
+    pre_placement: Vec<PrePlacement>,
     cost: Option<NonZeroU8>,
     cost_type: Option<CostType>,
+}
+
+#[derive(Deserialize)]
+struct PrePlacement {
+    condition: Option<super::location::Condition>,
+    #[serde(flatten)]
+    modifier: PrePlacementRule,
+}
+
+#[derive(Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+enum PrePlacementRule {
+    MoveBoardAgent,
+    AddAgentIcons { icons: Vec<AgentIcon> },
+    IgnoreAgentIcons,
+    IgnoreEnemyAgents,
+    IgnoreInfluenceRequirement,
 }
 
 #[derive(Debug, Deserialize)]
@@ -186,6 +205,7 @@ fn generate(mut sources: BTreeSet<String>) -> Result<String, String> {
                 source,
                 kind,
                 agent_icons,
+                pre_placement,
                 cost,
                 cost_type,
             } in cards
@@ -221,7 +241,10 @@ fn generate(mut sources: BTreeSet<String>) -> Result<String, String> {
                                 ));
                             }
                         };
-                        imperium_metadata.insert(discriminant, (variant.clone(), source, agent_icons, acquire_cost));
+                        imperium_metadata.insert(
+                            discriminant,
+                            (variant.clone(), source, agent_icons, pre_placement, acquire_cost),
+                        );
                     }
                     _ => {}
                 }
@@ -245,7 +268,7 @@ fn generate(mut sources: BTreeSet<String>) -> Result<String, String> {
     writeln!(output, "impl Imperium {{").unwrap();
     writeln!(output, "    pub const fn metadata(self) -> &'static ImperiumMetadata {{").unwrap();
     writeln!(output, "        match self {{").unwrap();
-    for (variant, source, icons, cost) in imperium_metadata.into_values() {
+    for (variant, source, icons, pre_placement, cost) in imperium_metadata.into_values() {
         let source = source_variant(&source);
         let icons = icons.iter().map(|icon| format!("AgentIcon::{icon:?}")).collect::<Vec<_>>();
         let cost = cost.map_or_else(
@@ -255,6 +278,28 @@ fn generate(mut sources: BTreeSet<String>) -> Result<String, String> {
         writeln!(output, "            Self::{variant} => &ImperiumMetadata {{").unwrap();
         writeln!(output, "                source: Source::{source},").unwrap();
         writeln!(output, "                agent_icons: &[{}],", icons.join(", ")).unwrap();
+        write!(output, "                pre_placement: &[").unwrap();
+        for rule in pre_placement {
+            let condition = rule
+                .condition
+                .map_or_else(|| "None".into(), |condition| format!("Some(Condition::{condition:?})"));
+            let modifier = match rule.modifier {
+                PrePlacementRule::MoveBoardAgent => "MoveBoardAgent".into(),
+                PrePlacementRule::AddAgentIcons { icons } => {
+                    let icons = icons.iter().map(|icon| format!("AgentIcon::{icon:?}")).collect::<Vec<_>>();
+                    format!("AddAgentIcons(&[{}])", icons.join(", "))
+                }
+                PrePlacementRule::IgnoreAgentIcons => "IgnoreAgentIcons".into(),
+                PrePlacementRule::IgnoreEnemyAgents => "IgnoreEnemyAgents".into(),
+                PrePlacementRule::IgnoreInfluenceRequirement => "IgnoreInfluenceRequirement".into(),
+            };
+            write!(
+                output,
+                "PrePlacement {{ condition: {condition}, modifier: PrePlacementRule::{modifier} }}, "
+            )
+            .unwrap();
+        }
+        writeln!(output, "],").unwrap();
         writeln!(output, "                acquire_cost: {cost},\n            }},").unwrap();
     }
     writeln!(output, "        }}\n    }}\n}}").unwrap();

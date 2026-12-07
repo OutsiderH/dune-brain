@@ -217,6 +217,8 @@ impl LocationTokens {
         PlayerSeat::SixPlayers1,
         PlayerSeat::SixPlayers2,
     ];
+    const AGENT_MASK: u16 = (1 << Self::SEATS.len()) - 1;
+    const THE_VOICE_MASK: u16 = Self::AGENT_MASK << Self::SEATS.len();
 
     pub const fn new() -> Self {
         Self { bits: 0 }
@@ -224,6 +226,14 @@ impl LocationTokens {
 
     pub const fn contains(&self, token: LocationToken) -> bool {
         self.bits & Self::mask(token) != 0
+    }
+
+    pub(crate) const fn contains_enemy_agent(&self, seat: PlayerSeat) -> bool {
+        self.bits & Self::AGENT_MASK & !Self::mask(LocationToken::Agent(seat)) != 0
+    }
+
+    pub(crate) const fn contains_the_voice(&self) -> bool {
+        self.bits & Self::THE_VOICE_MASK != 0
     }
 
     pub const fn insert(&mut self, token: LocationToken) -> bool {

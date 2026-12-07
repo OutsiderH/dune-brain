@@ -1,4 +1,5 @@
 use super::Source;
+use crate::game::{AgentIcon, engine::Condition};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum IntrigueKind {
@@ -6,39 +7,6 @@ pub enum IntrigueKind {
     Combat,
     CombatWin,
     Endgame,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum AgentIcon {
-    Emperor,
-    SpacingGuild,
-    BeneGesserit,
-    Fremen,
-    Landsraad,
-    City,
-    SpiceTrade,
-    EmperorInfiltration,
-    SpacingGuildInfiltration,
-    BeneGesseritInfiltration,
-    FremenInfiltration,
-    LandsraadInfiltration,
-    CityInfiltration,
-    SpiceTradeInfiltration,
-}
-
-impl AgentIcon {
-    pub const fn infiltration_icon(self) -> Self {
-        match self {
-            Self::Emperor => Self::EmperorInfiltration,
-            Self::SpacingGuild => Self::SpacingGuildInfiltration,
-            Self::BeneGesserit => Self::BeneGesseritInfiltration,
-            Self::Fremen => Self::FremenInfiltration,
-            Self::Landsraad => Self::LandsraadInfiltration,
-            Self::City => Self::CityInfiltration,
-            Self::SpiceTrade => Self::SpiceTradeInfiltration,
-            infiltration => infiltration,
-        }
-    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -51,6 +19,7 @@ pub enum AcquireCost {
 pub struct ImperiumMetadata {
     pub source: Source,
     pub agent_icons: &'static [AgentIcon],
+    pub pre_placement: &'static [PrePlacement],
     pub acquire_cost: Option<AcquireCost>,
 }
 
@@ -58,6 +27,21 @@ pub struct ImperiumMetadata {
 pub struct IntrigueMetadata {
     pub source: Source,
     pub kind: &'static [IntrigueKind],
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct PrePlacement {
+    pub condition: Option<Condition>,
+    pub modifier: PrePlacementRule,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum PrePlacementRule {
+    AddAgentIcons(&'static [AgentIcon]),
+    IgnoreAgentIcons,
+    IgnoreEnemyAgents,
+    IgnoreInfluenceRequirement,
+    MoveBoardAgent,
 }
 
 include!(concat!(env!("OUT_DIR"), "/card_like.rs"));

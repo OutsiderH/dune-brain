@@ -167,11 +167,12 @@ agent_icons  = ["emperor"]
 copies       = 2
 
 [[imperium]]
-id           = 21
-display_name = "kwisatz_haderach"
-source       = "imperium"
-cost         = 8
-cost_type    = "persuasion"
+id            = 21
+display_name  = "kwisatz_haderach"
+source        = "imperium"
+cost          = 8
+cost_type     = "persuasion"
+pre_placement = [{ type = "ignore_agent_icons" }, { type = "ignore_enemy_agents" }, { type = "move_board_agent" }]
 
 [[imperium]]
 id           = 22
