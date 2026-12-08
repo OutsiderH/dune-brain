@@ -26,7 +26,7 @@ pub enum Action {
     Reveal,
     AcquireImperium(Imperium),
     Resolve {
-        effect: &'static ComplexEffect,
+        pending_index: usize,
         selection: Option<ResolveSelection>,
     },
     Pass,
@@ -71,7 +71,10 @@ pub fn legal_actions(info: &PublicInfo, world: &World) -> Result<impl Iterator<I
                         let mut ignore_influence_requirement = false;
                         let mut added_icons = Vec::new();
                         for rule in imperium.metadata().pre_placement {
-                            if !rule.condition.is_none_or(|condition| condition.evaluate(info, world)) {
+                            if !rule
+                                .condition
+                                .is_none_or(|condition| condition.evaluate_for(turn.player, info, None))
+                            {
                                 continue;
                             }
                             match rule.modifier {
@@ -131,7 +134,7 @@ pub fn legal_actions(info: &PublicInfo, world: &World) -> Result<impl Iterator<I
                             for (option_index, option) in location.metadata.entry_options.iter().enumerate() {
                                 if option
                                     .costs
-                                    .is_none_or(|costs| costs.iter().all(|cost| cost.can_resolve(info, world)))
+                                    .is_none_or(|costs| costs.iter().all(|cost| cost.can_resolve_for(turn.player, info, world, None)))
                                 {
                                     result.extend(sources.iter().map(|&from_location| Action::SendAgent {
                                         imperium,
@@ -154,10 +157,7 @@ pub fn legal_actions(info: &PublicInfo, world: &World) -> Result<impl Iterator<I
             let remaining_persuasion = player.persuasion.saturating_sub(player.persuasion_spent);
             for &imperium in &info.core.imperium_row {
                 let Some(AcquireCost::Persuasion(cost)) = imperium.metadata().acquire_cost else {
-                    debug_assert!(true);
-                    unsafe {
-                        std::hint::unreachable_unchecked();
-                    }
+                    debug_unreachable!("Imperium Row cards must have a persuasion cost");
                 };
                 if cost > remaining_persuasion {
                     continue;
@@ -177,10 +177,7 @@ pub fn legal_actions(info: &PublicInfo, world: &World) -> Result<impl Iterator<I
                             continue;
                         }
                         let Some(AcquireCost::Persuasion(cost)) = imperium.metadata().acquire_cost else {
-                            debug_assert!(true);
-                            unsafe {
-                                std::hint::unreachable_unchecked();
-                            }
+                            debug_unreachable!("Purchasable reserve cards must have a persuasion cost");
                         };
                         if cost <= remaining_persuasion {
                             result.push(Action::AcquireImperium(imperium));
@@ -196,13 +193,13 @@ pub fn legal_actions(info: &PublicInfo, world: &World) -> Result<impl Iterator<I
         _ => (),
     }
 
-    for &effect in &turn.pending {
-        match effect {
+    for (pending_index, pending) in turn.pending.iter().enumerate() {
+        match pending.effect {
             ComplexEffect::ChooseOne(options) => {
                 for (option_index, option) in options.iter().enumerate() {
-                    if option.can_resolve(info, world) {
+                    if option.can_resolve_for(turn.player, info, world, pending.source) {
                         result.push(Action::Resolve {
-                            effect,
+                            pending_index,
                             selection: Some(ResolveSelection::ChooseOne { option_index }),
                         });
                     }
@@ -219,25 +216,28 @@ pub fn legal_actions(info: &PublicInfo, world: &World) -> Result<impl Iterator<I
                     for (index, &imperium) in cards.iter().enumerate() {
                         if !cards[..index].contains(&imperium) {
                             result.push(Action::Resolve {
-                                effect,
+                                pending_index,
                                 selection: Some(ResolveSelection::TrashImperium { from, imperium }),
                             });
                         }
                     }
                 }
             }
-            _ if effect.can_resolve(info, world) => {
-                result.push(Action::Resolve { effect, selection: None });
+            effect if effect.can_resolve_for(turn.player, info, world, pending.source) => {
+                result.push(Action::Resolve {
+                    pending_index,
+                    selection: None,
+                });
             }
             _ => {}
         }
     }
 
-    if turn
-        .pending
-        .iter()
-        .all(|effect| matches!(effect, ComplexEffect::May { .. } | ComplexEffect::TrashImperium) || !effect.can_resolve(info, world))
-    {
+    if turn.pending.iter().all(|pending| {
+        let effect = pending.effect;
+        matches!(effect, ComplexEffect::May { .. } | ComplexEffect::TrashImperium)
+            || !effect.can_resolve_for(turn.player, info, world, pending.source)
+    }) {
         result.push(Action::Pass);
     }
 
@@ -246,17 +246,11 @@ pub fn legal_actions(info: &PublicInfo, world: &World) -> Result<impl Iterator<I
 
 pub fn make_action(_info: &mut PublicInfo, _world: &mut World, action: Action) {
     match action {
-        Action::PlayIntrigue(intrigue) => {}
-        Action::SendAgent {
-            imperium,
-            from_location,
-            to_location,
-            entry_option,
-            gather_intelligence_from,
-        } => {}
+        Action::PlayIntrigue(_) => {}
+        Action::SendAgent { .. } => {}
         Action::Reveal => {}
-        Action::AcquireImperium(imperium) => {}
-        Action::Resolve { effect, selection } => {}
+        Action::AcquireImperium(_) => {}
+        Action::Resolve { .. } => {}
         Action::Pass => {}
     }
 }

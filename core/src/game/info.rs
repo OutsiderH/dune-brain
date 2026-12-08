@@ -7,7 +7,7 @@ use crate::game::{
         card_like::{Conflict, Imperium, Intrigue, Leader},
         location::LocationMetadata,
     },
-    engine::effect::ComplexEffect,
+    engine::effect::PendingEffect,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -87,7 +87,7 @@ pub struct DuneImperiumUprisingInfo;
 pub struct TurnInfo {
     pub player: PlayerSeat,
     pub kind: TurnKind,
-    pub pending: Vec<&'static ComplexEffect>,
+    pub pending: Vec<PendingEffect>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]

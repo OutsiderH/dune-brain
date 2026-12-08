@@ -94,7 +94,7 @@ factions        = ["fremen"]
 agent_icons     = ["spice_trade", "fremen"]
 acquire_effects = []
 agent_effects   = [{ type = "gain_solari", amount = 1 }]
-reveal_effects  = [{ type = "gain_strength", amount = 1 }, { type = "when", condition = { type = "another_faction_card", faction = "fremen" }, effect = [{ type = "adjust_influence", amount = 1, faction = "fremen" }] }]
+reveal_effects  = [{ type = "gain_strength", amount = 1 }, { type = "when", condition = { type = "another_faction_in_play", faction = "fremen" }, effect = [{ type = "adjust_influence", amount = 1, faction = "fremen" }] }]
 
 [[imperium]]
 id              = 9
@@ -131,7 +131,7 @@ agent_icons     = ["city", "spice_trade"]
 copies          = 2
 acquire_effects = []
 agent_effects   = [{ type = "trash_imperium" }]
-reveal_effects  = [{ type = "gain_persuasion", amount = 1 }, { type = "when", condition = { type = "another_faction_card", faction = "fremen" }, effect = [{ type = "gain_strength", amount = 3 }] }]
+reveal_effects  = [{ type = "gain_persuasion", amount = 1 }, { type = "when", condition = { type = "another_faction_in_play", faction = "fremen" }, effect = [{ type = "gain_strength", amount = 3 }] }]
 
 [[imperium]]
 id              = 12
@@ -168,7 +168,7 @@ factions        = ["bene_gesserit"]
 agent_icons     = ["landsraad", "city"]
 copies          = 2
 acquire_effects = []
-agent_effects   = [{ type = "trash_imperium" }, { type = "when", condition = { type = "another_faction_card", faction = "bene_gesserit" }, effect = [{ type = "gain_spice", amount = 2 }] }]
+agent_effects   = [{ type = "trash_imperium" }, { type = "when", condition = { type = "another_faction_in_play", faction = "bene_gesserit" }, effect = [{ type = "gain_spice", amount = 2 }] }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 2 }]
 
 [[imperium]]
@@ -218,7 +218,7 @@ factions        = []
 agent_icons     = ["city", "spice_trade"]
 copies          = 2
 acquire_effects = []
-agent_effects   = [{ type = "all_opponents_lose_garrison_troops", amount = 1 }]
+agent_effects   = [{ type = "for_each_opponent", effect = [{ type = "lose_troops", amount = 1, zone = "garrison" }] }]
 reveal_effects  = [{ type = "gain_strength", amount = 3 }, { type = "may", to = [{ type = "deploy_troops", maximum = 1 }] }]
 
 [[imperium]]
@@ -292,7 +292,7 @@ factions        = ["bene_gesserit"]
 agent_icons     = ["city"]
 copies          = 2
 acquire_effects = []
-agent_effects   = [{ type = "when", condition = { type = "another_faction_card", faction = "bene_gesserit" }, effect = [{ type = "adjust_any_influence", amount = 1 }] }]
+agent_effects   = [{ type = "when", condition = { type = "another_faction_in_play", faction = "bene_gesserit" }, effect = [{ type = "adjust_any_influence", amount = 1 }] }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 1 }]
 
 [[imperium]]
@@ -316,7 +316,7 @@ cost_type       = "persuasion"
 factions        = ["bene_gesserit"]
 agent_icons     = ["city", "spice_trade"]
 acquire_effects = []
-agent_effects   = [{ type = "choose_one", options = [[{ type = "draw_imperium" }], [{ type = "recall_bene_gesserit_from_discard" }]] }]
+agent_effects   = [{ type = "choose_one", options = [[{ type = "draw_imperium" }], [{ type = "faction_imperium_to_hand", zone = "discard", faction = "bene_gesserit" }]] }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 2 }]
 
 [[imperium]]
@@ -353,7 +353,7 @@ cost_type       = "persuasion"
 factions        = ["emperor", "bene_gesserit"]
 agent_icons     = ["emperor", "bene_gesserit"]
 acquire_effects = []
-agent_effects   = [{ type = "when", condition = { type = "another_faction_card", faction = "bene_gesserit" }, effect = [{ type = "all_opponents_discard_cards", amount = 2 }] }]
+agent_effects   = [{ type = "when", condition = { type = "another_faction_in_play", faction = "bene_gesserit" }, effect = [{ type = "for_each_opponent", effect = [{ type = "discard_imperium", amount = 2 }] }] }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 2 }, { type = "gain_spice", amount = 2 }]
 
 [[imperium]]
@@ -417,7 +417,7 @@ factions        = ["bene_gesserit", "fremen"]
 agent_icons     = ["bene_gesserit", "fremen"]
 acquire_effects = []
 agent_effects   = [{ type = "trash_imperium" }]
-reveal_effects  = [{ type = "when", condition = { type = "another_faction_card", faction = "fremen" }, effect = [{ type = "gain_persuasion", amount = 3 }, { type = "gain_spice", amount = 1 }] }]
+reveal_effects  = [{ type = "when", condition = { type = "another_faction_in_play", faction = "fremen" }, effect = [{ type = "gain_persuasion", amount = 3 }, { type = "gain_spice", amount = 1 }] }]
 
 [[imperium]]
 id              = 35
@@ -456,7 +456,7 @@ agent_icons     = ["spice_trade", "fremen"]
 copies          = 2
 acquire_effects = []
 agent_effects   = []
-reveal_effects  = [{ type = "gain_persuasion", amount = 1 }, { type = "gain_strength", amount = 1 }, { type = "when", condition = { type = "another_faction_card", faction = "fremen" }, effect = [{ type = "gain_spice", amount = 1 }] }]
+reveal_effects  = [{ type = "gain_persuasion", amount = 1 }, { type = "gain_strength", amount = 1 }, { type = "when", condition = { type = "another_faction_in_play", faction = "fremen" }, effect = [{ type = "gain_spice", amount = 1 }] }]
 
 [[imperium]]
 id              = 38
@@ -492,7 +492,10 @@ cost_type       = "persuasion"
 factions        = ["bene_gesserit"]
 agent_icons     = ["landsraad", "city", "bene_gesserit"]
 acquire_effects = []
-agent_effects   = [{ type = "all_opponents_discard_or_lose_conflict_troop" }]
+agent_effects   = [{ type = "for_each_opponent", effect = [{ type = "choose_one", options = [
+    [{ type = "discard_imperium", amount = 1 }],
+    [{ type = "lose_troops", amount = 1, zone = "conflict" }],
+] }] }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 2 }]
 
 [[imperium]]
@@ -541,7 +544,7 @@ cost_type       = "persuasion"
 factions        = ["bene_gesserit"]
 agent_icons     = ["spice_trade"]
 acquire_effects = []
-agent_effects   = [{ type = "when", condition = { type = "another_faction_card", faction = "bene_gesserit" }, effect = [{ type = "draw_imperium" }, { type = "draw_imperium" }] }]
+agent_effects   = [{ type = "when", condition = { type = "another_faction_in_play", faction = "bene_gesserit" }, effect = [{ type = "draw_imperium" }, { type = "draw_imperium" }] }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 1 }, { type = "gain_strength", amount = 2 }]
 
 [[imperium]]

@@ -56,6 +56,13 @@ pub enum PersonalZone {
     Discard,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum CombatUnitZone {
+    Conflict,
+    Garrison,
+    Supply,
+}
+
 impl AgentIcon {
     pub const fn infiltration_icon(self) -> Self {
         match self {

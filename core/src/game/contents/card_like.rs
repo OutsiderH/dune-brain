@@ -1,6 +1,6 @@
 use super::Source;
 use crate::game::{
-    AgentIcon, Faction,
+    AgentIcon, CombatUnitZone, Faction, PersonalZone,
     engine::{
         condition::Condition,
         effect::{ComplexEffect, Effect, SimpleEffect},

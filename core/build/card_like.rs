@@ -111,24 +111,20 @@ struct Card {
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 enum CardEffect {
     AdjustAnyInfluence {
-        amount: i8,
+        amount: NonZeroI8,
     },
     AdjustInfluence {
         amount: NonZeroI8,
         faction: Faction,
-    },
-    AllOpponentsDiscardCards {
-        amount: NonZeroU8,
-    },
-    AllOpponentsDiscardOrLoseConflictTroop,
-    AllOpponentsLoseGarrisonTroops {
-        amount: NonZeroU8,
     },
     ChooseOne {
         options: Vec<Vec<CardEffect>>,
     },
     DeployTroops {
         maximum: Option<NonZeroU8>,
+    },
+    DiscardImperium {
+        amount: NonZeroU8,
     },
     DiscountSpiceMustFlow {
         amount: NonZeroU8,
@@ -137,6 +133,13 @@ enum CardEffect {
     DoubleLocationInfluence,
     DrawImperium,
     DrawIntrigue,
+    FactionImperiumToHand {
+        zone: PersonalZone,
+        faction: Faction,
+    },
+    ForEachOpponent {
+        effect: Vec<CardEffect>,
+    },
     GainPersuasion {
         amount: NonZeroU8,
     },
@@ -159,11 +162,14 @@ enum CardEffect {
     GainWater {
         amount: NonZeroU8,
     },
+    LoseTroops {
+        amount: NonZeroU8,
+        zone: CombatUnitZone,
+    },
     May {
         cost: Option<Box<CardEffect>>,
         to: Vec<CardEffect>,
     },
-    RecallBeneGesseritFromDiscard,
     RecruitAndDeployTroops {
         amount: NonZeroU8,
     },
@@ -195,11 +201,28 @@ enum CardEffect {
     },
 }
 
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum PersonalZone {
+    Deck,
+    Discard,
+    Hand,
+    InPlay,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum CombatUnitZone {
+    Conflict,
+    Garrison,
+    Supply,
+}
+
 #[derive(Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 enum CardCondition {
     Alliance { faction: Faction },
-    AnotherFactionCard { faction: Faction },
+    AnotherFactionInPlay { faction: Faction },
     InfluenceAtLeast { faction: Faction, amount: NonZeroU8 },
 }
 
@@ -216,7 +239,6 @@ fn effect_code(effect: &CardEffect) -> String {
         AdjustInfluence { amount, faction } => {
             format!("AdjustInfluence {{ amount: std::num::NonZeroI8::new({amount}).unwrap(), faction: Faction::{faction:?} }}")
         }
-        AllOpponentsLoseGarrisonTroops { amount } => with_amount("AllOpponentsLoseGarrisonTroops", amount),
         DiscountSpiceMustFlow { amount } => with_amount("DiscountSpiceMustFlow", amount),
         DoubleBaseSpiceProduction => "DoubleBaseSpiceProduction".into(),
         DoubleLocationInfluence => "DoubleLocationInfluence".into(),
@@ -229,15 +251,18 @@ fn effect_code(effect: &CardEffect) -> String {
         GainStrength { amount } => with_amount("GainStrength", amount),
         GainVictoryPoints { amount } => with_amount("GainVictoryPoints", amount),
         GainWater { amount } => with_amount("GainWater", amount),
+        LoseTroops { amount, zone } => {
+            format!("LoseTroops {{ amount: std::num::NonZeroU8::new({amount}).unwrap(), zone: CombatUnitZone::{zone:?} }}")
+        }
         RecruitTroops { amount } => with_amount("RecruitTroops", amount),
         SpendSolari { amount } => with_amount("SpendSolari", amount),
         SpendSpice { amount } => with_amount("SpendSpice", amount),
         SpendWater { amount } => with_amount("SpendWater", amount),
         _ => {
             let complex = match effect {
-                AdjustAnyInfluence { amount } => format!("AdjustAnyInfluence {{ amount: {amount} }}"),
-                AllOpponentsDiscardCards { amount } => format!("AllOpponentsDiscardCards {{ amount: {amount} }}"),
-                AllOpponentsDiscardOrLoseConflictTroop => "AllOpponentsDiscardOrLoseConflictTroop".into(),
+                AdjustAnyInfluence { amount } => {
+                    format!("AdjustAnyInfluence {{ amount: std::num::NonZeroI8::new({amount}).unwrap() }}")
+                }
                 ChooseOne { options } => {
                     let options = options
                         .iter()
@@ -255,19 +280,25 @@ fn effect_code(effect: &CardEffect) -> String {
                     } else {
                         "RetreatTroops"
                     };
-                    let maximum = maximum.map_or("None".into(), |amount| format!("Some({amount})"));
+                    let maximum = maximum.map_or("None".into(), |amount| {
+                        format!("Some(std::num::NonZeroU8::new({amount}).unwrap())")
+                    });
                     format!("{variant} {{ maximum: {maximum} }}")
                 }
+                DiscardImperium { amount } => with_amount("DiscardImperium", amount),
                 DrawImperium => "DrawImperium".into(),
                 DrawIntrigue => "DrawIntrigue".into(),
+                FactionImperiumToHand { zone, faction } => {
+                    format!("FactionImperiumToHand {{ zone: PersonalZone::{zone:?}, faction: Faction::{faction:?} }}")
+                }
+                ForEachOpponent { effect } => format!("ForEachOpponent {{ effect: {} }}", effect_list(effect)),
                 May { cost, to } => {
                     let cost = cost
                         .as_deref()
                         .map_or("None".into(), |cost| format!("Some(&{})", effect_code(cost)));
                     format!("May {{ cost: {cost}, to: {} }}", effect_list(to))
                 }
-                RecallBeneGesseritFromDiscard => "RecallBeneGesseritFromDiscard".into(),
-                RecruitAndDeployTroops { amount } => format!("RecruitAndDeployTroops {{ amount: {amount} }}"),
+                RecruitAndDeployTroops { amount } => with_amount("RecruitAndDeployTroops", amount),
                 ResolveAll { effects } => format!("ResolveAll({})", effect_list(effects)),
                 SignetRing => "SignetRing".into(),
                 TheVoice => "TheVoice".into(),
@@ -276,11 +307,13 @@ fn effect_code(effect: &CardEffect) -> String {
                 When { condition, effect } => {
                     let condition = match condition {
                         CardCondition::Alliance { faction } => format!("Alliance {{ faction: Faction::{faction:?} }}"),
-                        CardCondition::AnotherFactionCard { faction } => {
-                            format!("AnotherFactionCard {{ faction: Faction::{faction:?} }}")
+                        CardCondition::AnotherFactionInPlay { faction } => {
+                            format!("AnotherFactionInPlay {{ faction: Faction::{faction:?} }}")
                         }
                         CardCondition::InfluenceAtLeast { faction, amount } => {
-                            format!("InfluenceAtLeast {{ faction: Faction::{faction:?}, amount: {amount} }}")
+                            format!(
+                                "InfluenceAtLeast {{ faction: Faction::{faction:?}, amount: std::num::NonZeroU8::new({amount}).unwrap() }}"
+                            )
                         }
                     };
                     format!("When {{ condition: Condition::{condition}, effect: {} }}", effect_list(effect))

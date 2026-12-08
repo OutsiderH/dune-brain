@@ -2,10 +2,21 @@ use std::num::{NonZeroI8, NonZeroU8};
 
 use crate::{
     analysis::world::World,
-    game::{Faction, PersonalZone, contents::card_like::Imperium, info::PublicInfo},
+    game::{CombatUnitZone, Faction, PersonalZone, PlayerSeat, contents::card_like::Imperium, info::PublicInfo},
 };
 
 use super::condition::Condition;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum EffectSource {
+    Imperium { owner: PlayerSeat, card: Imperium, in_play: bool },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct PendingEffect {
+    pub effect: &'static ComplexEffect,
+    pub source: Option<EffectSource>,
+}
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum Effect {
@@ -14,10 +25,10 @@ pub enum Effect {
 }
 
 impl Effect {
-    pub fn can_resolve(&self, info: &PublicInfo, world: &World) -> bool {
+    pub fn can_resolve_for(&self, seat: PlayerSeat, info: &PublicInfo, world: &World, source: Option<EffectSource>) -> bool {
         match self {
-            Self::Complex(effect) => effect.can_resolve(info, world),
-            Self::Simple(effect) => effect.can_resolve(info),
+            Self::Complex(effect) => effect.can_resolve_for(seat, info, world, source),
+            Self::Simple(effect) => effect.can_resolve_for(seat, info),
         }
     }
 }
@@ -25,7 +36,6 @@ impl Effect {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum SimpleEffect {
     AdjustInfluence { amount: NonZeroI8, faction: Faction },
-    AllOpponentsLoseGarrisonTroops { amount: NonZeroU8 },
     DiscountSpiceMustFlow { amount: NonZeroU8 }, // ? PersistentEffect
     DoubleBaseSpiceProduction,
     DoubleLocationInfluence,
@@ -36,6 +46,7 @@ pub enum SimpleEffect {
     GainStrength { amount: NonZeroU8 },
     GainVictoryPoints { amount: NonZeroU8 },
     GainWater { amount: NonZeroU8 },
+    LoseTroops { amount: NonZeroU8, zone: CombatUnitZone },
     RecruitTroops { amount: NonZeroU8 },
     SpendSolari { amount: NonZeroU8 },
     SpendSpice { amount: NonZeroU8 },
@@ -43,54 +54,57 @@ pub enum SimpleEffect {
 }
 
 impl SimpleEffect {
-    fn can_resolve(&self, info: &PublicInfo) -> bool {
+    fn can_resolve_for(&self, seat: PlayerSeat, info: &PublicInfo) -> bool {
         match self {
-            Self::AdjustInfluence { amount, faction } => {
-                info.core.faction(*faction).influence(info.turn.player).is_ok_and(|influence| {
-                    const MAX_INFLUENCE: u8 = 6;
-                    if amount.get() < 0 {
-                        influence >= amount.get().unsigned_abs()
-                    } else {
-                        influence < MAX_INFLUENCE
-                    }
-                })
-            }
-            Self::AllOpponentsLoseGarrisonTroops { .. } => info
-                .core
-                .players()
-                .enumerate()
-                .any(|(seat, player)| seat != info.turn.player as usize && player.troops_in_garrison > 0),
+            Self::AdjustInfluence { amount, faction } => info.core.faction(*faction).influence(seat).is_ok_and(|influence| {
+                const MAX_INFLUENCE: u8 = 6;
+                if amount.get() < 0 {
+                    influence >= amount.get().unsigned_abs()
+                } else {
+                    influence < MAX_INFLUENCE
+                }
+            }),
             Self::DoubleBaseSpiceProduction => todo!("Track the current agent placement's base spice reward"),
             Self::DoubleLocationInfluence => todo!("Track the current agent placement's influence reward"),
             Self::GainPersuasionPerFactionInPlay { faction, .. } => info
                 .core
-                .player(info.turn.player)
+                .player(seat)
                 .is_ok_and(|player| player.in_play.iter().any(|card| card.metadata().factions.contains(faction))),
-            Self::RecruitTroops { .. } => info.core.player(info.turn.player).is_ok_and(|player| player.troops_in_supply > 0),
-            Self::SpendSolari { amount } => info.core.player(info.turn.player).is_ok_and(|player| player.solari >= amount.get()),
-            Self::SpendSpice { amount } => info.core.player(info.turn.player).is_ok_and(|player| player.spice >= amount.get()),
-            Self::SpendWater { amount } => info.core.player(info.turn.player).is_ok_and(|player| player.water >= amount.get()),
+            Self::LoseTroops { zone, .. } => info.core.player(seat).is_ok_and(|player| match zone {
+                CombatUnitZone::Conflict => player.troops_in_conflict > 0,
+                CombatUnitZone::Garrison => player.troops_in_garrison > 0,
+                CombatUnitZone::Supply => false,
+            }),
+            Self::RecruitTroops { .. } => info.core.player(seat).is_ok_and(|player| player.troops_in_supply > 0),
+            Self::SpendSolari { amount } => info.core.player(seat).is_ok_and(|player| player.solari >= amount.get()),
+            Self::SpendSpice { amount } => info.core.player(seat).is_ok_and(|player| player.spice >= amount.get()),
+            Self::SpendWater { amount } => info.core.player(seat).is_ok_and(|player| player.water >= amount.get()),
             _ => true,
         }
     }
 }
 
-// ! human review required
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum ComplexEffect {
     AdjustAnyInfluence {
-        amount: i8,
+        amount: NonZeroI8,
     },
-    AllOpponentsDiscardCards {
-        amount: u8,
-    },
-    AllOpponentsDiscardOrLoseConflictTroop,
     ChooseOne(&'static [Effect]),
     DeployTroops {
-        maximum: Option<u8>,
+        maximum: Option<NonZeroU8>,
+    },
+    DiscardImperium {
+        amount: NonZeroU8,
     },
     DrawImperium,
     DrawIntrigue,
+    FactionImperiumToHand {
+        zone: PersonalZone,
+        faction: Faction,
+    },
+    ForEachOpponent {
+        effect: &'static [Effect],
+    },
     May {
         cost: Option<&'static Effect>,
         to: &'static [Effect],
@@ -100,13 +114,12 @@ pub enum ComplexEffect {
         condition: Condition,
         after: &'static [Effect],
     },
-    RecallBeneGesseritFromDiscard,
     RecruitAndDeployTroops {
-        amount: u8,
+        amount: NonZeroU8,
     },
     ResolveAll(&'static [Effect]),
     RetreatTroops {
-        maximum: Option<u8>,
+        maximum: Option<NonZeroU8>,
     },
     SignetRing,
     TheVoice,
@@ -119,41 +132,68 @@ pub enum ComplexEffect {
 }
 
 impl ComplexEffect {
-    pub(crate) fn can_resolve(&self, info: &PublicInfo, world: &World) -> bool {
+    pub(super) fn can_resolve_for(&self, seat: PlayerSeat, info: &PublicInfo, world: &World, source: Option<EffectSource>) -> bool {
         match self {
-            Self::AdjustAnyInfluence { .. }
-            | Self::AllOpponentsDiscardCards { .. }
-            | Self::AllOpponentsDiscardOrLoseConflictTroop
-            | Self::DeployTroops { .. }
-            | Self::DrawIntrigue
-            | Self::RecallBeneGesseritFromDiscard
-            | Self::RecruitAndDeployTroops { .. }
-            | Self::RetreatTroops { .. }
-            | Self::SignetRing
-            | Self::TheVoice
-            | Self::TrashSelf => todo!(),
-            Self::ChooseOne(effects) => effects.iter().any(|effect| effect.can_resolve(info, world)),
+            Self::AdjustAnyInfluence { amount } => [
+                Faction::Emperor,
+                Faction::SpacingGuild,
+                Faction::BeneGesserit,
+                Faction::Fremen,
+            ]
+            .into_iter()
+            .any(|faction| SimpleEffect::AdjustInfluence { amount: *amount, faction }.can_resolve_for(seat, info)),
+            Self::ChooseOne(effects) => effects.iter().any(|effect| effect.can_resolve_for(seat, info, world, source)),
+            Self::DeployTroops { .. } => info.core.player(seat).is_ok_and(|player| player.troops_in_garrison > 0),
+            Self::DiscardImperium { .. } => info.core.player(seat).is_ok_and(|player| player.hand_count > 0),
             Self::DrawImperium => info
                 .core
-                .player(info.turn.player)
+                .player(seat)
                 .is_ok_and(|player| player.deck_count > 0 || !player.discard.is_empty()),
+            Self::DrawIntrigue => !world.core.intrigue_deck.is_empty(),
+            Self::FactionImperiumToHand { zone, faction } => {
+                let cards = match zone {
+                    PersonalZone::Deck => world.player(seat).map(|player| &player.imperium_deck),
+                    PersonalZone::Discard => info.core.player(seat).map(|player| &player.discard),
+                    PersonalZone::Hand => return false,
+                    PersonalZone::InPlay => info.core.player(seat).map(|player| &player.in_play),
+                };
+                cards.is_ok_and(|cards| cards.iter().any(|card| card.metadata().factions.contains(faction)))
+            }
             Self::May { cost, to } => {
-                cost.is_none_or(|cost| cost.can_resolve(info, world)) && to.iter().all(|effect| effect.can_resolve(info, world))
+                cost.is_none_or(|cost| cost.can_resolve_for(seat, info, world, source))
+                    && to.iter().all(|effect| effect.can_resolve_for(seat, info, world, source))
             }
             Self::Override { before, condition, after } => {
-                let effects = if condition.evaluate(info, world) { after } else { before };
-                effects.iter().all(|effect| effect.can_resolve(info, world))
+                let effects = if condition.evaluate_for(seat, info, source) {
+                    after
+                } else {
+                    before
+                };
+                effects.iter().all(|effect| effect.can_resolve_for(seat, info, world, source))
             }
-            Self::ResolveAll(effects) => effects.iter().all(|effect| effect.can_resolve(info, world)),
+            Self::RecruitAndDeployTroops { amount } => SimpleEffect::RecruitTroops { amount: *amount }.can_resolve_for(seat, info),
+            Self::ResolveAll(effects) => effects.iter().all(|effect| effect.can_resolve_for(seat, info, world, source)),
+            Self::RetreatTroops { .. } => info.core.player(seat).is_ok_and(|player| player.troops_in_conflict > 0),
+            Self::SignetRing => todo!("Define the leader's Signet Ring ability"),
             Self::TrashImperium => {
                 info.core
-                    .player(info.turn.player)
+                    .player(seat)
                     .is_ok_and(|player| !player.in_play.is_empty() || !player.discard.is_empty())
-                    || world.player(info.turn.player).is_ok_and(|player| !player.imperium_hand.is_empty())
+                    || world.player(seat).is_ok_and(|player| !player.imperium_hand.is_empty())
             }
+            Self::TrashSelf => match source {
+                Some(EffectSource::Imperium {
+                    owner,
+                    card,
+                    in_play: true,
+                }) if owner == seat => info.core.player(seat).is_ok_and(|player| player.in_play.contains(&card)),
+                _ => false,
+            },
             Self::When { condition, effect } => {
-                !condition.evaluate(info, world) || effect.iter().all(|effect| effect.can_resolve(info, world))
+                !condition.evaluate_for(seat, info, source)
+                    || effect.iter().all(|effect| effect.can_resolve_for(seat, info, world, source))
             }
+            _ => true,
         }
     }
 }
