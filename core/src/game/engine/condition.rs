@@ -10,6 +10,7 @@ pub enum Condition {
     AnotherFactionInPlay { faction: Faction },
     AnyPlayerHasSwordmaster,
     ConspiratorHasSwordmaster,
+    HasAnyAlliance,
     InfluenceAtLeast { faction: Faction, amount: NonZeroU8 },
 }
 
@@ -32,6 +33,14 @@ impl Condition {
             }
             Self::AnyPlayerHasSwordmaster => public.core.players().any(|player| player.sword_master),
             Self::ConspiratorHasSwordmaster => todo!("Track the conspirator and their Swordmaster ownership"),
+            Self::HasAnyAlliance => [
+                Faction::Emperor,
+                Faction::SpacingGuild,
+                Faction::BeneGesserit,
+                Faction::Fremen,
+            ]
+            .into_iter()
+            .any(|faction| public.core.faction(faction).alliance_token == Some(seat)),
             Self::InfluenceAtLeast { faction, amount } => public
                 .core
                 .faction(faction)

@@ -4,9 +4,9 @@ display_name    = "arrakis_recruiter"
 source          = "imperium"
 cost            = 2
 cost_type       = "persuasion"
+copies          = 2
 factions        = []
 agent_icons     = ["city"]
-copies          = 2
 acquire_effects = []
 agent_effects   = [{ type = "recruit_troops", amount = 1 }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 1 }, { type = "gain_strength", amount = 1 }]
@@ -29,9 +29,9 @@ display_name    = "bene_gesserit_initiate"
 source          = "imperium"
 cost            = 3
 cost_type       = "persuasion"
+copies          = 2
 factions        = ["bene_gesserit"]
 agent_icons     = ["landsraad", "city", "spice_trade"]
-copies          = 2
 acquire_effects = []
 agent_effects   = [{ type = "draw_imperium" }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 1 }]
@@ -42,9 +42,9 @@ display_name    = "bene_gesserit_sister"
 source          = "imperium"
 cost            = 3
 cost_type       = "persuasion"
+copies          = 3
 factions        = ["bene_gesserit"]
 agent_icons     = ["landsraad", "bene_gesserit"]
-copies          = 3
 acquire_effects = []
 agent_effects   = []
 reveal_effects  = [{ type = "choose_one", options = [[{ type = "gain_persuasion", amount = 2 }], [{ type = "gain_strength", amount = 2 }]] }]
@@ -126,9 +126,9 @@ display_name    = "fedaykin_death_commando"
 source          = "imperium"
 cost            = 3
 cost_type       = "persuasion"
+copies          = 2
 factions        = ["fremen"]
 agent_icons     = ["city", "spice_trade"]
-copies          = 2
 acquire_effects = []
 agent_effects   = [{ type = "trash_imperium" }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 1 }, { type = "when", condition = { type = "another_faction_in_play", faction = "fremen" }, effect = [{ type = "gain_strength", amount = 3 }] }]
@@ -151,9 +151,9 @@ display_name    = "fremen_camp"
 source          = "imperium"
 cost            = 4
 cost_type       = "persuasion"
+copies          = 2
 factions        = ["fremen"]
 agent_icons     = ["spice_trade"]
-copies          = 2
 acquire_effects = []
 agent_effects   = [{ type = "may", cost = { type = "spend_spice", amount = 2 }, to = [{ type = "recruit_troops", amount = 3 }] }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 2 }, { type = "gain_strength", amount = 1 }]
@@ -164,9 +164,9 @@ display_name    = "gene_manipulation"
 source          = "imperium"
 cost            = 3
 cost_type       = "persuasion"
+copies          = 2
 factions        = ["bene_gesserit"]
 agent_icons     = ["landsraad", "city"]
-copies          = 2
 acquire_effects = []
 agent_effects   = [{ type = "trash_imperium" }, { type = "when", condition = { type = "another_faction_in_play", faction = "bene_gesserit" }, effect = [{ type = "gain_spice", amount = 2 }] }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 2 }]
@@ -177,9 +177,9 @@ display_name    = "guild_administrator"
 source          = "imperium"
 cost            = 2
 cost_type       = "persuasion"
+copies          = 2
 factions        = ["spacing_guild"]
 agent_icons     = ["spice_trade", "spacing_guild"]
-copies          = 2
 acquire_effects = []
 agent_effects   = [{ type = "trash_imperium" }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 1 }]
@@ -214,9 +214,9 @@ display_name    = "gun_thopter"
 source          = "imperium"
 cost            = 4
 cost_type       = "persuasion"
+copies          = 2
 factions        = []
 agent_icons     = ["city", "spice_trade"]
-copies          = 2
 acquire_effects = []
 agent_effects   = [{ type = "for_each_opponent", effect = [{ type = "lose_troops", amount = 1, zone = "garrison" }] }]
 reveal_effects  = [{ type = "gain_strength", amount = 3 }, { type = "may", to = [{ type = "deploy_troops", maximum = 1 }] }]
@@ -239,9 +239,9 @@ display_name    = "imperial_spy"
 source          = "imperium"
 cost            = 2
 cost_type       = "persuasion"
+copies          = 2
 factions        = ["emperor"]
 agent_icons     = ["emperor"]
-copies          = 2
 acquire_effects = []
 agent_effects   = [{ type = "may", cost = { type = "trash_self" }, to = [{ type = "draw_intrigue" }] }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 1 }, { type = "gain_strength", amount = 1 }]
@@ -288,9 +288,9 @@ display_name    = "missionaria_protectiva"
 source          = "imperium"
 cost            = 1
 cost_type       = "persuasion"
+copies          = 2
 factions        = ["bene_gesserit"]
 agent_icons     = ["city"]
-copies          = 2
 acquire_effects = []
 agent_effects   = [{ type = "when", condition = { type = "another_faction_in_play", faction = "bene_gesserit" }, effect = [{ type = "adjust_any_influence", amount = 1 }] }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 1 }]
@@ -337,9 +337,9 @@ display_name    = "power_play"
 source          = "imperium"
 cost            = 5
 cost_type       = "persuasion"
+copies          = 3
 factions        = []
 agent_icons     = ["emperor", "spacing_guild", "bene_gesserit", "fremen"]
-copies          = 3
 acquire_effects = []
 agent_effects   = [{ type = "double_location_influence" }, { type = "trash_self" }]
 reveal_effects  = []
@@ -374,9 +374,9 @@ display_name    = "sardaukar_legion"
 source          = "imperium"
 cost            = 5
 cost_type       = "persuasion"
+copies          = 2
 factions        = ["emperor"]
 agent_icons     = ["landsraad", "emperor"]
-copies          = 2
 acquire_effects = []
 agent_effects   = [{ type = "recruit_troops", amount = 2 }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 1 }, { type = "may", to = [{ type = "deploy_troops", maximum = 3 }] }]
@@ -387,9 +387,9 @@ display_name    = "scout"
 source          = "imperium"
 cost            = 1
 cost_type       = "persuasion"
+copies          = 2
 factions        = []
 agent_icons     = ["city", "spice_trade"]
-copies          = 2
 acquire_effects = []
 agent_effects   = []
 reveal_effects  = [{ type = "gain_persuasion", amount = 1 }, { type = "gain_strength", amount = 1 }, { type = "may", to = [{ type = "retreat_troops", maximum = 2 }] }]
@@ -400,9 +400,9 @@ display_name    = "shifting_allegiances"
 source          = "imperium"
 cost            = 3
 cost_type       = "persuasion"
+copies          = 2
 factions        = []
 agent_icons     = ["landsraad", "spice_trade"]
-copies          = 2
 acquire_effects = []
 agent_effects   = [{ type = "may", cost = { type = "resolve_all", effects = [{ type = "spend_spice", amount = 2 }, { type = "adjust_any_influence", amount = -1 }] }, to = [{ type = "adjust_any_influence", amount = 2 }] }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 2 }]
@@ -425,9 +425,9 @@ display_name    = "smuggler_s_thopter"
 source          = "imperium"
 cost            = 4
 cost_type       = "persuasion"
+copies          = 2
 factions        = ["spacing_guild"]
 agent_icons     = ["spice_trade"]
-copies          = 2
 acquire_effects = []
 agent_effects   = [{ type = "when", condition = { type = "influence_at_least", faction = "spacing_guild", amount = 2 }, effect = [{ type = "draw_imperium" }, { type = "draw_imperium" }] }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 1 }, { type = "gain_spice", amount = 1 }]
@@ -438,9 +438,9 @@ display_name    = "space_travel"
 source          = "imperium"
 cost            = 3
 cost_type       = "persuasion"
+copies          = 2
 factions        = ["spacing_guild"]
 agent_icons     = ["spacing_guild"]
-copies          = 2
 acquire_effects = []
 agent_effects   = [{ type = "draw_imperium" }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 2 }]
@@ -451,9 +451,9 @@ display_name    = "spice_hunter"
 source          = "imperium"
 cost            = 2
 cost_type       = "persuasion"
+copies          = 2
 factions        = ["fremen"]
 agent_icons     = ["spice_trade", "fremen"]
-copies          = 2
 acquire_effects = []
 agent_effects   = []
 reveal_effects  = [{ type = "gain_persuasion", amount = 1 }, { type = "gain_strength", amount = 1 }, { type = "when", condition = { type = "another_faction_in_play", faction = "fremen" }, effect = [{ type = "gain_spice", amount = 1 }] }]
@@ -464,9 +464,9 @@ display_name    = "spice_smugglers"
 source          = "imperium"
 cost            = 2
 cost_type       = "persuasion"
+copies          = 2
 factions        = ["spacing_guild"]
 agent_icons     = ["city"]
-copies          = 2
 acquire_effects = []
 agent_effects   = [{ type = "may", cost = { type = "spend_spice", amount = 2 }, to = [{ type = "adjust_influence", amount = 1, faction = "spacing_guild" }, { type = "gain_solari", amount = 3 }] }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 1 }, { type = "gain_strength", amount = 1 }]
@@ -504,9 +504,9 @@ display_name    = "the_voice"
 source          = "imperium"
 cost            = 2
 cost_type       = "persuasion"
+copies          = 2
 factions        = ["bene_gesserit"]
 agent_icons     = ["city", "spice_trade"]
-copies          = 2
 acquire_effects = []
 agent_effects   = [{ type = "the_voice" }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 2 }]
@@ -553,9 +553,9 @@ display_name    = "worm_riders"
 source          = "promo.imperium"
 cost            = 6
 cost_type       = "persuasion"
+copies          = 2
 factions        = ["fremen"]
 agent_icons     = ["city", "spice_trade"]
-copies          = 2
 acquire_effects = []
 agent_effects   = [{ type = "gain_spice", amount = 2 }]
 reveal_effects  = [{ type = "when", condition = { type = "influence_at_least", faction = "fremen", amount = 2 }, effect = [{ type = "gain_strength", amount = 4 }] }, { type = "when", condition = { type = "alliance", faction = "fremen" }, effect = [{ type = "gain_strength", amount = 2 }] }]
@@ -622,8 +622,8 @@ display_name = "freighter_fleet"
 source       = "rise_of_ix"
 cost         = 2
 cost_type    = "persuasion"
-agent_icons  = ["spice_trade"]
 copies       = 2
+agent_icons  = ["spice_trade"]
 
 [[imperium]]
 id           = 54
@@ -670,8 +670,8 @@ display_name = "in_the_shadows"
 source       = "rise_of_ix"
 cost         = 2
 cost_type    = "persuasion"
-agent_icons  = ["landsraad", "city"]
 copies       = 2
+agent_icons  = ["landsraad", "city"]
 
 [[imperium]]
 id           = 60
@@ -687,8 +687,8 @@ display_name = "ixian_engineer"
 source       = "rise_of_ix"
 cost         = 5
 cost_type    = "persuasion"
-agent_icons  = ["spice_trade"]
 copies       = 2
+agent_icons  = ["spice_trade"]
 
 [[imperium]]
 id           = 62
@@ -720,8 +720,8 @@ display_name = "negotiated_withdrawal"
 source       = "rise_of_ix"
 cost         = 4
 cost_type    = "persuasion"
-agent_icons  = ["landsraad", "city", "spice_trade"]
 copies       = 2
+agent_icons  = ["landsraad", "city", "spice_trade"]
 
 [[imperium]]
 id           = 66
@@ -761,8 +761,8 @@ display_name = "treachery"
 source       = "rise_of_ix"
 cost         = 6
 cost_type    = "persuasion"
-agent_icons  = ["emperor", "spacing_guild", "bene_gesserit", "fremen"]
 copies       = 2
+agent_icons  = ["emperor", "spacing_guild", "bene_gesserit", "fremen"]
 
 [[imperium]]
 id           = 71
@@ -770,8 +770,8 @@ display_name = "truthsayer"
 source       = "rise_of_ix"
 cost         = 3
 cost_type    = "persuasion"
-agent_icons  = ["landsraad", "emperor", "bene_gesserit"]
 copies       = 2
+agent_icons  = ["landsraad", "emperor", "bene_gesserit"]
 
 [[imperium]]
 id           = 72
@@ -849,8 +849,8 @@ display_name = "dissecting_kit"
 source       = "immortality"
 cost         = 2
 cost_type    = "persuasion"
-agent_icons  = ["landsraad", "city"]
 copies       = 2
+agent_icons  = ["landsraad", "city"]
 
 [[imperium]]
 id           = 82
@@ -866,8 +866,8 @@ display_name = "high_priority_travel"
 source       = "immortality"
 cost         = 1
 cost_type    = "persuasion"
-agent_icons  = ["landsraad", "spice_trade"]
 copies       = 2
+agent_icons  = ["landsraad", "spice_trade"]
 
 [[imperium]]
 id           = 84
@@ -930,8 +930,8 @@ display_name = "planned_coupling"
 source       = "immortality"
 cost         = 3
 cost_type    = "persuasion"
-agent_icons  = ["bene_gesserit"]
 copies       = 2
+agent_icons  = ["bene_gesserit"]
 
 [[imperium]]
 id           = 92
@@ -970,8 +970,8 @@ display_name = "spiritual_fervor"
 source       = "immortality"
 cost         = 3
 cost_type    = "persuasion"
-agent_icons  = ["spice_trade"]
 copies       = 2
+agent_icons  = ["spice_trade"]
 
 [[imperium]]
 id           = 97
@@ -995,8 +995,8 @@ display_name = "tleilaxu_master"
 source       = "immortality"
 cost         = 5
 cost_type    = "persuasion"
-agent_icons  = ["landsraad", "spice_trade"]
 copies       = 2
+agent_icons  = ["landsraad", "spice_trade"]
 
 [[imperium]]
 id           = 100
@@ -1012,8 +1012,8 @@ display_name = "bene_gesserit_operative"
 source       = "uprising"
 cost         = 3
 cost_type    = "persuasion"
-agent_icons  = ["bene_gesserit"]
 copies       = 2
+agent_icons  = ["bene_gesserit"]
 
 [[imperium]]
 id           = 102
@@ -1029,8 +1029,8 @@ display_name = "calculus_of_power"
 source       = "uprising"
 cost         = 3
 cost_type    = "persuasion"
-agent_icons  = ["city"]
 copies       = 2
+agent_icons  = ["city"]
 
 [[imperium]]
 id           = 104
@@ -1085,8 +1085,8 @@ display_name = "desert_survival"
 source       = "uprising"
 cost         = 2
 cost_type    = "persuasion"
-agent_icons  = ["spice_trade"]
 copies       = 2
+agent_icons  = ["spice_trade"]
 
 [[imperium]]
 id           = 111
@@ -1094,8 +1094,8 @@ display_name = "double_agent"
 source       = "uprising"
 cost         = 3
 cost_type    = "persuasion"
-agent_icons  = ["landsraad", "city", "spice_trade"]
 copies       = 2
+agent_icons  = ["landsraad", "city", "spice_trade"]
 
 [[imperium]]
 id           = 112
@@ -1182,8 +1182,8 @@ display_name = "maker_keeper"
 source       = "uprising"
 cost         = 2
 cost_type    = "persuasion"
-agent_icons  = ["city"]
 copies       = 2
+agent_icons  = ["city"]
 
 [[imperium]]
 id           = 123
@@ -1191,8 +1191,8 @@ display_name = "maula_pistol"
 source       = "uprising"
 cost         = 3
 cost_type    = "persuasion"
-agent_icons  = ["city", "spice_trade"]
 copies       = 2
+agent_icons  = ["city", "spice_trade"]
 
 [[imperium]]
 id           = 124
@@ -1240,8 +1240,8 @@ display_name = "rebel_supplier"
 source       = "uprising"
 cost         = 3
 cost_type    = "persuasion"
-agent_icons  = ["city"]
 copies       = 2
+agent_icons  = ["city"]
 
 [[imperium]]
 id           = 130
@@ -1257,8 +1257,8 @@ display_name = "sardaukar_coordination"
 source       = "uprising"
 cost         = 4
 cost_type    = "persuasion"
-agent_icons  = ["landsraad", "emperor"]
 copies       = 2
+agent_icons  = ["landsraad", "emperor"]
 
 [[imperium]]
 id           = 132
@@ -1282,8 +1282,8 @@ display_name = "smuggler_s_harvester"
 source       = "uprising"
 cost         = 1
 cost_type    = "persuasion"
-agent_icons  = ["spice_trade"]
 copies       = 2
+agent_icons  = ["spice_trade"]
 
 [[imperium]]
 id           = 135
@@ -1315,8 +1315,8 @@ display_name = "spacing_guild_s_favor"
 source       = "uprising"
 cost         = 5
 cost_type    = "persuasion"
-agent_icons  = ["spice_trade", "spacing_guild"]
 copies       = 2
+agent_icons  = ["spice_trade", "spacing_guild"]
 
 [[imperium]]
 id           = 139
@@ -1369,8 +1369,8 @@ display_name = "tread_in_darkness"
 source       = "uprising"
 cost         = 4
 cost_type    = "persuasion"
-agent_icons  = ["landsraad", "city", "spice_trade"]
 copies       = 2
+agent_icons  = ["landsraad", "city", "spice_trade"]
 
 [[imperium]]
 id           = 146
@@ -1378,8 +1378,8 @@ display_name = "truthtrance"
 source       = "uprising"
 cost         = 4
 cost_type    = "persuasion"
-agent_icons  = ["emperor", "spacing_guild", "bene_gesserit", "fremen"]
 copies       = 2
+agent_icons  = ["emperor", "spacing_guild", "bene_gesserit", "fremen"]
 
 [[imperium]]
 id           = 147
@@ -1403,8 +1403,8 @@ display_name = "weirding_woman"
 source       = "uprising"
 cost         = 1
 cost_type    = "persuasion"
-agent_icons  = ["city", "spice_trade"]
 copies       = 2
+agent_icons  = ["city", "spice_trade"]
 
 [[imperium]]
 id           = 150
@@ -1483,8 +1483,8 @@ display_name = "bombast"
 source       = "bloodlines"
 cost         = 1
 cost_type    = "persuasion"
-agent_icons  = ["landsraad"]
 copies       = 2
+agent_icons  = ["landsraad"]
 
 [[imperium]]
 id           = 160
@@ -1563,8 +1563,8 @@ display_name = "intelligence_training"
 source       = "bloodlines"
 cost         = 3
 cost_type    = "persuasion"
-agent_icons  = ["landsraad", "city"]
 copies       = 2
+agent_icons  = ["landsraad", "city"]
 
 [[imperium]]
 id           = 170
@@ -1595,8 +1595,8 @@ display_name = "quash_rebellion"
 source       = "bloodlines"
 cost         = 5
 cost_type    = "persuasion"
-agent_icons  = ["landsraad", "emperor", "spacing_guild"]
 copies       = 2
+agent_icons  = ["landsraad", "emperor", "spacing_guild"]
 
 [[imperium]]
 id           = 174
@@ -1604,8 +1604,8 @@ display_name = "sandwalk"
 source       = "bloodlines"
 cost         = 1
 cost_type    = "persuasion"
-agent_icons  = ["spice_trade"]
 copies       = 2
+agent_icons  = ["spice_trade"]
 
 [[imperium]]
 id           = 175
@@ -1636,8 +1636,8 @@ display_name = "urgent_shigawire"
 source       = "bloodlines"
 cost         = 2
 cost_type    = "persuasion"
-agent_icons  = ["city", "bene_gesserit"]
 copies       = 2
+agent_icons  = ["city", "bene_gesserit"]
 
 [[imperium]]
 id           = 179
@@ -1693,8 +1693,8 @@ display_name = "ixian_ambassador"
 source       = "bloodlines.tech"
 cost         = 4
 cost_type    = "persuasion"
-agent_icons  = ["landsraad"]
 copies       = 2
+agent_icons  = ["landsraad"]
 
 [[imperium]]
 id           = 186
@@ -1742,8 +1742,8 @@ display_name = "combined_forces"
 source       = "conspiracy"
 cost         = 1
 cost_type    = "persuasion"
-agent_icons  = ["landsraad", "city", "spice_trade"]
 copies       = 2
+agent_icons  = ["landsraad", "city", "spice_trade"]
 
 [[imperium]]
 id           = 192
@@ -1767,8 +1767,8 @@ display_name = "dealmaking"
 source       = "conspiracy"
 cost         = 5
 cost_type    = "persuasion"
-agent_icons  = ["landsraad"]
 copies       = 2
+agent_icons  = ["landsraad"]
 
 [[imperium]]
 id           = 195
@@ -1799,8 +1799,8 @@ display_name = "enhanced_face_dancer"
 source       = "conspiracy"
 cost         = 6
 cost_type    = "persuasion"
-agent_icons  = ["emperor", "spacing_guild", "fremen"]
 copies       = 2
+agent_icons  = ["emperor", "spacing_guild", "fremen"]
 
 [[imperium]]
 id           = 199
@@ -1824,8 +1824,8 @@ display_name = "fedaykin_commander"
 source       = "conspiracy"
 cost         = 3
 cost_type    = "persuasion"
-agent_icons  = ["city", "spice_trade"]
 copies       = 2
+agent_icons  = ["city", "spice_trade"]
 
 [[imperium]]
 id           = 202
@@ -1865,8 +1865,8 @@ display_name = "in_the_name_of_muad_dib"
 source       = "conspiracy"
 cost         = 4
 cost_type    = "persuasion"
-agent_icons  = ["spice_trade"]
 copies       = 2
+agent_icons  = ["spice_trade"]
 
 [[imperium]]
 id           = 207
@@ -1943,8 +1943,8 @@ display_name = "spice_merchant"
 source       = "conspiracy"
 cost         = 2
 cost_type    = "persuasion"
-agent_icons  = ["spice_trade"]
 copies       = 2
+agent_icons  = ["spice_trade"]
 
 [[imperium]]
 id           = 217

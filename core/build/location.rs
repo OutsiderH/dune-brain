@@ -23,6 +23,8 @@ pub(super) struct Location {
     pub(super) source: String,
     display_name: String,
     agent_icon: AgentIcon,
+    #[serde(default)]
+    maker: bool,
     required_influence: Option<InfluenceRequirement>,
     entry_options: Vec<EntryOption>,
 }
@@ -121,6 +123,7 @@ pub(super) fn generate_locations(locations: &[Location]) {
         writeln!(metadata, "                source: Source::{},", source_variant(source)).unwrap();
         writeln!(metadata, "                display_name: {display_name:?},").unwrap();
         writeln!(metadata, "                agent_icon: AgentIcon::{agent_icon:?},").unwrap();
+        writeln!(metadata, "                maker: {},", location.maker).unwrap();
         let influence = location.required_influence.as_ref().map_or_else(
             || "None".into(),
             |InfluenceRequirement { faction, amount }| {

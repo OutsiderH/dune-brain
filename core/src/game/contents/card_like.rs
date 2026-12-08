@@ -39,6 +39,12 @@ pub struct IntrigueMetadata {
     pub kind: &'static [IntrigueKind],
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LeaderMetadata {
+    pub source: Source,
+    pub signet_ring: &'static [Effect],
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct PrePlacement {
     pub condition: Option<Condition>,

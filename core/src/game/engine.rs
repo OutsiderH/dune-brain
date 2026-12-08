@@ -37,7 +37,7 @@ pub fn legal_actions(info: &PublicInfo, world: &World) -> Result<impl Iterator<I
     let turn = &info.turn;
 
     let intrigue_kind = match turn.kind {
-        TurnKind::PlayerTurnBegin | TurnKind::AgentTurn | TurnKind::RevealTurn => Some(IntrigueKind::Plot),
+        TurnKind::PlayerTurnBegin | TurnKind::AgentTurn { .. } | TurnKind::RevealTurn => Some(IntrigueKind::Plot),
         TurnKind::PlayCombatIntrigue => Some(IntrigueKind::Combat),
         TurnKind::CombatReward {
             rank: CombatRewardRank::First,

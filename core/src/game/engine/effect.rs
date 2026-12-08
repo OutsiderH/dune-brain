@@ -64,8 +64,6 @@ impl SimpleEffect {
                     influence < MAX_INFLUENCE
                 }
             }),
-            Self::DoubleBaseSpiceProduction => todo!("Track the current agent placement's base spice reward"),
-            Self::DoubleLocationInfluence => todo!("Track the current agent placement's influence reward"),
             Self::GainPersuasionPerFactionInPlay { faction, .. } => info
                 .core
                 .player(seat)
@@ -89,6 +87,9 @@ pub enum ComplexEffect {
     AdjustAnyInfluence {
         amount: NonZeroI8,
     },
+    AdjustAnyInfluenceBehindOpponent {
+        amount: NonZeroU8,
+    },
     ChooseOne(&'static [Effect]),
     DeployTroops {
         maximum: Option<NonZeroU8>,
@@ -105,6 +106,7 @@ pub enum ComplexEffect {
     ForEachOpponent {
         effect: &'static [Effect],
     },
+    MakePersonalImperiumRow,
     May {
         cost: Option<&'static Effect>,
         to: &'static [Effect],
@@ -132,6 +134,8 @@ pub enum ComplexEffect {
 }
 
 impl ComplexEffect {
+    pub const PERSONAL_IMPERIUM_ROW_DISCOUNT: u8 = 1;
+
     pub(super) fn can_resolve_for(&self, seat: PlayerSeat, info: &PublicInfo, world: &World, source: Option<EffectSource>) -> bool {
         match self {
             Self::AdjustAnyInfluence { amount } => [
@@ -142,6 +146,27 @@ impl ComplexEffect {
             ]
             .into_iter()
             .any(|faction| SimpleEffect::AdjustInfluence { amount: *amount, faction }.can_resolve_for(seat, info)),
+            Self::AdjustAnyInfluenceBehindOpponent { .. } => [
+                Faction::Emperor,
+                Faction::SpacingGuild,
+                Faction::BeneGesserit,
+                Faction::Fremen,
+            ]
+            .into_iter()
+            .any(|faction| {
+                let faction = info.core.faction(faction);
+                faction.influence(seat).is_ok_and(|influence| {
+                    [
+                        PlayerSeat::Player1,
+                        PlayerSeat::Player2,
+                        PlayerSeat::Player3,
+                        PlayerSeat::Player4,
+                    ]
+                    .into_iter()
+                    .filter(|&opponent| opponent != seat && info.core.player(opponent).is_ok())
+                    .any(|opponent| faction.influence(opponent).is_ok_and(|other| other > influence))
+                })
+            }),
             Self::ChooseOne(effects) => effects.iter().any(|effect| effect.can_resolve_for(seat, info, world, source)),
             Self::DeployTroops { .. } => info.core.player(seat).is_ok_and(|player| player.troops_in_garrison > 0),
             Self::DiscardImperium { .. } => info.core.player(seat).is_ok_and(|player| player.hand_count > 0),
@@ -174,7 +199,10 @@ impl ComplexEffect {
             Self::RecruitAndDeployTroops { amount } => SimpleEffect::RecruitTroops { amount: *amount }.can_resolve_for(seat, info),
             Self::ResolveAll(effects) => effects.iter().all(|effect| effect.can_resolve_for(seat, info, world, source)),
             Self::RetreatTroops { .. } => info.core.player(seat).is_ok_and(|player| player.troops_in_conflict > 0),
-            Self::SignetRing => todo!("Define the leader's Signet Ring ability"),
+            Self::SignetRing => info.core.player(seat).is_ok_and(|player| {
+                let effects = player.leader.metadata().signet_ring;
+                !effects.is_empty() && effects.iter().all(|effect| effect.can_resolve_for(seat, info, world, source))
+            }),
             Self::TrashImperium => {
                 info.core
                     .player(seat)

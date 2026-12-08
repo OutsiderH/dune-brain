@@ -132,7 +132,7 @@ pub struct ConspiracyOverthrowInfo;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum TurnKind {
     PlayerTurnBegin,
-    AgentTurn,
+    AgentTurn { location: usize },
     RevealTurn,
     PlayCombatIntrigue,
     CombatReward { rank: CombatRewardRank },

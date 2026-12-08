@@ -2,41 +2,49 @@
 id           = 1
 display_name = "baron_vladimir_harkonnen"
 source       = "imperium"
+signet_ring  = [{ type = "may", cost = { type = "spend_solari", amount = 1 }, to = [{ type = "draw_intrigue" }] }]
 
 [[leader]]
 id           = 2
 display_name = "countess_ariana_thorvald"
 source       = "imperium"
+signet_ring  = [{ type = "gain_water", amount = 1 }]
 
 [[leader]]
 id           = 3
 display_name = "count_ilban_richese"
 source       = "imperium"
+signet_ring  = [{ type = "gain_solari", amount = 1 }]
 
 [[leader]]
 id           = 4
 display_name = "duke_leto_atreides"
 source       = "imperium"
+signet_ring  = [{ type = "may", cost = { type = "spend_spice", amount = 1 }, to = [{ type = "adjust_any_influence_behind_opponent", amount = 1 }] }]
 
 [[leader]]
 id           = 5
 display_name = "earl_memnon_thorvald"
 source       = "imperium"
+signet_ring  = [{ type = "gain_spice", amount = 1 }]
 
 [[leader]]
 id           = 6
 display_name = "glossu_the_beast_rabban"
 source       = "imperium"
+signet_ring  = [{ type = "override", before = [{ type = "recruit_troops", amount = 1 }], condition = { type = "has_any_alliance" }, after = [{ type = "recruit_troops", amount = 2 }] }]
 
 [[leader]]
 id           = 7
 display_name = "helena_richese"
 source       = "imperium"
+signet_ring  = [{ type = "make_personal_imperium_row" }]
 
 [[leader]]
 id           = 8
 display_name = "paul_atreides"
 source       = "imperium"
+signet_ring  = [{ type = "draw_imperium" }]
 
 [[leader]]
 id           = 9

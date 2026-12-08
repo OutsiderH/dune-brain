@@ -33,6 +33,7 @@ id            = 5
 source        = "imperium"
 display_name  = "hagga_basin"
 agent_icon    = "spice_trade"
+maker         = true
 entry_options = [{ costs = [{ type = "spend_water", amount = 1 }] }]
 
 [[location]]
@@ -68,6 +69,7 @@ id            = 10
 source        = "imperium"
 display_name  = "imperial_basin"
 agent_icon    = "spice_trade"
+maker         = true
 entry_options = [{}]
 
 [[location]]
@@ -151,6 +153,7 @@ id            = 21
 source        = "imperium"
 display_name  = "the_great_flat"
 agent_icon    = "spice_trade"
+maker         = true
 entry_options = [{ costs = [{ type = "spend_water", amount = 2 }] }]
 
 [[location]]
@@ -222,6 +225,7 @@ id            = 31
 source        = "uprising"
 display_name  = "deep_desert"
 agent_icon    = "spice_trade"
+maker         = true
 entry_options = [{ costs = [{ type = "spend_water", amount = 3 }] }]
 
 [[location]]
@@ -271,6 +275,7 @@ id            = 38
 source        = "uprising"
 display_name  = "hagga_basin"
 agent_icon    = "spice_trade"
+maker         = true
 entry_options = [{ costs = [{ type = "spend_water", amount = 1 }] }]
 
 [[location]]
@@ -292,6 +297,7 @@ id            = 41
 source        = "uprising"
 display_name  = "imperial_basin"
 agent_icon    = "spice_trade"
+maker         = true
 entry_options = [{}]
 
 [[location]]
@@ -381,6 +387,7 @@ id            = 53
 source        = "uprising.six_players"
 display_name  = "deep_desert"
 agent_icon    = "spice_trade"
+maker         = true
 entry_options = [{ costs = [{ type = "spend_water", amount = 2 }] }]
 
 [[location]]
@@ -409,6 +416,7 @@ id            = 57
 source        = "uprising.six_players"
 display_name  = "habbanya_erg"
 agent_icon    = "spice_trade"
+maker         = true
 entry_options = [{ costs = [{ type = "spend_water", amount = 1 }] }]
 
 [[location]]

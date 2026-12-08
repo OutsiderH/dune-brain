@@ -24,6 +24,7 @@ pub struct LocationMetadata {
     pub source: Source,
     pub display_name: &'static str,
     pub agent_icon: AgentIcon,
+    pub maker: bool,
     pub required_influence: Option<InfluenceRequirement>,
     pub entry_options: &'static [EntryOption],
 }

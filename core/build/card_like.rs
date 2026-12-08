@@ -105,6 +105,8 @@ struct Card {
     agent_effects: Vec<CardEffect>,
     #[serde(default)]
     reveal_effects: Vec<CardEffect>,
+    #[serde(default)]
+    signet_ring: Vec<CardEffect>,
 }
 
 #[derive(Deserialize)]
@@ -112,6 +114,9 @@ struct Card {
 enum CardEffect {
     AdjustAnyInfluence {
         amount: NonZeroI8,
+    },
+    AdjustAnyInfluenceBehindOpponent {
+        amount: NonZeroU8,
     },
     AdjustInfluence {
         amount: NonZeroI8,
@@ -166,9 +171,15 @@ enum CardEffect {
         amount: NonZeroU8,
         zone: CombatUnitZone,
     },
+    MakePersonalImperiumRow,
     May {
         cost: Option<Box<CardEffect>>,
         to: Vec<CardEffect>,
+    },
+    Override {
+        before: Vec<CardEffect>,
+        condition: CardCondition,
+        after: Vec<CardEffect>,
     },
     RecruitAndDeployTroops {
         amount: NonZeroU8,
@@ -223,7 +234,23 @@ enum CombatUnitZone {
 enum CardCondition {
     Alliance { faction: Faction },
     AnotherFactionInPlay { faction: Faction },
+    HasAnyAlliance,
     InfluenceAtLeast { faction: Faction, amount: NonZeroU8 },
+}
+
+fn condition_code(condition: &CardCondition) -> String {
+    match condition {
+        CardCondition::Alliance { faction } => format!("Condition::Alliance {{ faction: Faction::{faction:?} }}"),
+        CardCondition::AnotherFactionInPlay { faction } => {
+            format!("Condition::AnotherFactionInPlay {{ faction: Faction::{faction:?} }}")
+        }
+        CardCondition::HasAnyAlliance => "Condition::HasAnyAlliance".into(),
+        CardCondition::InfluenceAtLeast { faction, amount } => {
+            format!(
+                "Condition::InfluenceAtLeast {{ faction: Faction::{faction:?}, amount: std::num::NonZeroU8::new({amount}).unwrap() }}"
+            )
+        }
+    }
 }
 
 fn effect_list(effects: &[CardEffect]) -> String {
@@ -263,6 +290,7 @@ fn effect_code(effect: &CardEffect) -> String {
                 AdjustAnyInfluence { amount } => {
                     format!("AdjustAnyInfluence {{ amount: std::num::NonZeroI8::new({amount}).unwrap() }}")
                 }
+                AdjustAnyInfluenceBehindOpponent { amount } => with_amount("AdjustAnyInfluenceBehindOpponent", amount),
                 ChooseOne { options } => {
                     let options = options
                         .iter()
@@ -292,12 +320,19 @@ fn effect_code(effect: &CardEffect) -> String {
                     format!("FactionImperiumToHand {{ zone: PersonalZone::{zone:?}, faction: Faction::{faction:?} }}")
                 }
                 ForEachOpponent { effect } => format!("ForEachOpponent {{ effect: {} }}", effect_list(effect)),
+                MakePersonalImperiumRow => "MakePersonalImperiumRow".into(),
                 May { cost, to } => {
                     let cost = cost
                         .as_deref()
                         .map_or("None".into(), |cost| format!("Some(&{})", effect_code(cost)));
                     format!("May {{ cost: {cost}, to: {} }}", effect_list(to))
                 }
+                Override { before, condition, after } => format!(
+                    "Override {{ before: {}, condition: {}, after: {} }}",
+                    effect_list(before),
+                    condition_code(condition),
+                    effect_list(after),
+                ),
                 RecruitAndDeployTroops { amount } => with_amount("RecruitAndDeployTroops", amount),
                 ResolveAll { effects } => format!("ResolveAll({})", effect_list(effects)),
                 SignetRing => "SignetRing".into(),
@@ -305,18 +340,7 @@ fn effect_code(effect: &CardEffect) -> String {
                 TrashImperium => "TrashImperium".into(),
                 TrashSelf => "TrashSelf".into(),
                 When { condition, effect } => {
-                    let condition = match condition {
-                        CardCondition::Alliance { faction } => format!("Alliance {{ faction: Faction::{faction:?} }}"),
-                        CardCondition::AnotherFactionInPlay { faction } => {
-                            format!("AnotherFactionInPlay {{ faction: Faction::{faction:?} }}")
-                        }
-                        CardCondition::InfluenceAtLeast { faction, amount } => {
-                            format!(
-                                "InfluenceAtLeast {{ faction: Faction::{faction:?}, amount: std::num::NonZeroU8::new({amount}).unwrap() }}"
-                            )
-                        }
-                    };
-                    format!("When {{ condition: Condition::{condition}, effect: {} }}", effect_list(effect))
+                    format!("When {{ condition: {}, effect: {} }}", condition_code(condition), effect_list(effect))
                 }
                 _ => unreachable!(),
             };
@@ -413,6 +437,7 @@ fn generate(mut sources: BTreeSet<String>) -> Result<String, String> {
     let mut card_enums = BTreeMap::new();
     let mut intrigue_metadata = BTreeMap::new();
     let mut imperium_metadata = BTreeMap::new();
+    let mut leader_metadata = BTreeMap::new();
     for (name, decks) in decks_by_enum {
         let max_id = decks
             .iter()
@@ -438,6 +463,7 @@ fn generate(mut sources: BTreeSet<String>) -> Result<String, String> {
                 acquire_effects,
                 agent_effects,
                 reveal_effects,
+                signet_ring,
             } in cards
             {
                 sources.insert(source.clone());
@@ -485,6 +511,9 @@ fn generate(mut sources: BTreeSet<String>) -> Result<String, String> {
                                 reveal_effects,
                             ),
                         );
+                    }
+                    "Leader" => {
+                        leader_metadata.insert(discriminant, (variant.clone(), source, signet_ring));
                     }
                     _ => {}
                 }
@@ -568,6 +597,17 @@ fn generate(mut sources: BTreeSet<String>) -> Result<String, String> {
         writeln!(output, "            Self::{variant} => &IntrigueMetadata {{").unwrap();
         writeln!(output, "                source: Source::{source},").unwrap();
         writeln!(output, "                kind: &[{}],\n            }},", kinds.join(", ")).unwrap();
+    }
+    writeln!(output, "        }}\n    }}\n}}").unwrap();
+    writeln!(output, "\nimpl Leader {{").unwrap();
+    writeln!(output, "    pub const fn metadata(self) -> &'static LeaderMetadata {{").unwrap();
+    writeln!(output, "        match self {{").unwrap();
+    for (variant, source, signet_ring) in leader_metadata.into_values() {
+        let source = source_variant(&source);
+        writeln!(output, "            Self::{variant} => const {{ &LeaderMetadata {{").unwrap();
+        writeln!(output, "                source: Source::{source},").unwrap();
+        writeln!(output, "                signet_ring: {},", effect_list(&signet_ring)).unwrap();
+        writeln!(output, "            }} }},").unwrap();
     }
     writeln!(output, "        }}\n    }}\n}}").unwrap();
     Ok(output)
