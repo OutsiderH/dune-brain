@@ -43,7 +43,7 @@ struct InfluenceRequirement {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "snake_case")]
-enum Faction {
+pub(super) enum Faction {
     Emperor,
     SpacingGuild,
     BeneGesserit,
@@ -53,17 +53,17 @@ enum Faction {
 #[derive(Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 enum LocationEffect {
+    GainSolari { amount: NonZeroU8 },
     GainSpice { amount: NonZeroU8 },
     GainWater { amount: NonZeroU8 },
-    GainSolari { amount: NonZeroU8 },
-    SpendSpice { amount: NonZeroU8 },
-    SpendWater { amount: NonZeroU8 },
-    SpendSolari { amount: NonZeroU8 },
     Override {
         before: Vec<LocationEffect>,
         condition: Condition,
         after: Vec<LocationEffect>,
     },
+    SpendSolari { amount: NonZeroU8 },
+    SpendSpice { amount: NonZeroU8 },
+    SpendWater { amount: NonZeroU8 },
 }
 
 #[derive(Debug, Deserialize)]
@@ -155,12 +155,9 @@ fn effect_list(effects: &[LocationEffect]) -> String {
     let mut output = String::from("&[");
     for effect in effects {
         let (variant, amount) = match effect {
+            LocationEffect::GainSolari { amount } => ("GainSolari", amount),
             LocationEffect::GainSpice { amount } => ("GainSpice", amount),
             LocationEffect::GainWater { amount } => ("GainWater", amount),
-            LocationEffect::GainSolari { amount } => ("GainSolari", amount),
-            LocationEffect::SpendSpice { amount } => ("SpendSpice", amount),
-            LocationEffect::SpendWater { amount } => ("SpendWater", amount),
-            LocationEffect::SpendSolari { amount } => ("SpendSolari", amount),
             LocationEffect::Override { before, condition, after } => {
                 let before = effect_list(before);
                 let after = effect_list(after);
@@ -171,8 +168,11 @@ fn effect_list(effects: &[LocationEffect]) -> String {
                 .unwrap();
                 continue;
             }
+            LocationEffect::SpendSolari { amount } => ("SpendSolari", amount),
+            LocationEffect::SpendSpice { amount } => ("SpendSpice", amount),
+            LocationEffect::SpendWater { amount } => ("SpendWater", amount),
         };
-        write!(output, "Effect::Simple(SimpleEffect::{variant} {{ amount: {amount} }}), ").unwrap();
+        write!(output, "Effect::Simple(SimpleEffect::{variant} {{ amount: std::num::NonZeroU8::new({amount}).unwrap() }}), ").unwrap();
     }
     output.push(']');
     output

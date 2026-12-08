@@ -2,9 +2,10 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
-use std::num::NonZeroU8;
+use std::num::{NonZeroI8, NonZeroU8};
 use std::{env, fs, path::PathBuf};
 
+use super::location::Faction;
 use serde::Deserialize;
 
 const DATA_DIR: &str = "data/card_like";
@@ -91,11 +92,205 @@ struct Card {
     #[serde(default)]
     kind: Vec<IntrigueKind>,
     #[serde(default)]
+    factions: Vec<Faction>,
+    #[serde(default)]
     agent_icons: Vec<AgentIcon>,
     #[serde(default)]
     pre_placement: Vec<PrePlacement>,
     cost: Option<NonZeroU8>,
     cost_type: Option<CostType>,
+    #[serde(default)]
+    acquire_effects: Vec<CardEffect>,
+    #[serde(default)]
+    agent_effects: Vec<CardEffect>,
+    #[serde(default)]
+    reveal_effects: Vec<CardEffect>,
+}
+
+#[derive(Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
+enum CardEffect {
+    AdjustAnyInfluence {
+        amount: i8,
+    },
+    AdjustInfluence {
+        amount: NonZeroI8,
+        faction: Faction,
+    },
+    AllOpponentsDiscardCards {
+        amount: NonZeroU8,
+    },
+    AllOpponentsDiscardOrLoseConflictTroop,
+    AllOpponentsLoseGarrisonTroops {
+        amount: NonZeroU8,
+    },
+    ChooseOne {
+        options: Vec<Vec<CardEffect>>,
+    },
+    DeployTroops {
+        maximum: Option<NonZeroU8>,
+    },
+    DiscountSpiceMustFlow {
+        amount: NonZeroU8,
+    },
+    DoubleBaseSpiceProduction,
+    DoubleLocationInfluence,
+    DrawImperium,
+    DrawIntrigue,
+    GainPersuasion {
+        amount: NonZeroU8,
+    },
+    GainPersuasionPerFactionInPlay {
+        amount: NonZeroU8,
+        faction: Faction,
+    },
+    GainSolari {
+        amount: NonZeroU8,
+    },
+    GainSpice {
+        amount: NonZeroU8,
+    },
+    GainStrength {
+        amount: NonZeroU8,
+    },
+    GainVictoryPoints {
+        amount: NonZeroU8,
+    },
+    GainWater {
+        amount: NonZeroU8,
+    },
+    May {
+        cost: Option<Box<CardEffect>>,
+        to: Vec<CardEffect>,
+    },
+    RecallBeneGesseritFromDiscard,
+    RecruitAndDeployTroops {
+        amount: NonZeroU8,
+    },
+    RecruitTroops {
+        amount: NonZeroU8,
+    },
+    ResolveAll {
+        effects: Vec<CardEffect>,
+    },
+    RetreatTroops {
+        maximum: Option<NonZeroU8>,
+    },
+    SignetRing,
+    SpendSolari {
+        amount: NonZeroU8,
+    },
+    SpendSpice {
+        amount: NonZeroU8,
+    },
+    SpendWater {
+        amount: NonZeroU8,
+    },
+    TheVoice,
+    TrashImperium,
+    TrashSelf,
+    When {
+        condition: CardCondition,
+        effect: Vec<CardEffect>,
+    },
+}
+
+#[derive(Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
+enum CardCondition {
+    Alliance { faction: Faction },
+    AnotherFactionCard { faction: Faction },
+    InfluenceAtLeast { faction: Faction, amount: NonZeroU8 },
+}
+
+fn effect_list(effects: &[CardEffect]) -> String {
+    format!("&[{}]", effects.iter().map(effect_code).collect::<Vec<_>>().join(", "))
+}
+
+fn effect_code(effect: &CardEffect) -> String {
+    use CardEffect::*;
+    let with_amount = |variant: &str, amount: &NonZeroU8| {
+        format!("{variant} {{ amount: std::num::NonZeroU8::new({amount}).unwrap() }}")
+    };
+    let simple = match effect {
+        AdjustInfluence { amount, faction } => {
+            format!("AdjustInfluence {{ amount: std::num::NonZeroI8::new({amount}).unwrap(), faction: Faction::{faction:?} }}")
+        }
+        AllOpponentsLoseGarrisonTroops { amount } => with_amount("AllOpponentsLoseGarrisonTroops", amount),
+        DiscountSpiceMustFlow { amount } => with_amount("DiscountSpiceMustFlow", amount),
+        DoubleBaseSpiceProduction => "DoubleBaseSpiceProduction".into(),
+        DoubleLocationInfluence => "DoubleLocationInfluence".into(),
+        GainPersuasion { amount } => with_amount("GainPersuasion", amount),
+        GainPersuasionPerFactionInPlay { amount, faction } => {
+            format!("GainPersuasionPerFactionInPlay {{ amount: std::num::NonZeroU8::new({amount}).unwrap(), faction: Faction::{faction:?} }}")
+        }
+        GainSolari { amount } => with_amount("GainSolari", amount),
+        GainSpice { amount } => with_amount("GainSpice", amount),
+        GainStrength { amount } => with_amount("GainStrength", amount),
+        GainVictoryPoints { amount } => with_amount("GainVictoryPoints", amount),
+        GainWater { amount } => with_amount("GainWater", amount),
+        RecruitTroops { amount } => with_amount("RecruitTroops", amount),
+        SpendSolari { amount } => with_amount("SpendSolari", amount),
+        SpendSpice { amount } => with_amount("SpendSpice", amount),
+        SpendWater { amount } => with_amount("SpendWater", amount),
+        _ => {
+            let complex = match effect {
+                AdjustAnyInfluence { amount } => format!("AdjustAnyInfluence {{ amount: {amount} }}"),
+                AllOpponentsDiscardCards { amount } => format!("AllOpponentsDiscardCards {{ amount: {amount} }}"),
+                AllOpponentsDiscardOrLoseConflictTroop => "AllOpponentsDiscardOrLoseConflictTroop".into(),
+                ChooseOne { options } => {
+                    let options = options
+                        .iter()
+                        .map(|option| match option.as_slice() {
+                            [effect] => effect_code(effect),
+                            _ => format!("Effect::Complex(ComplexEffect::ResolveAll({}))", effect_list(option)),
+                        })
+                        .collect::<Vec<_>>()
+                        .join(", ");
+                    format!("ChooseOne(&[{options}])")
+                }
+                DeployTroops { maximum } | RetreatTroops { maximum } => {
+                    let variant = if matches!(effect, DeployTroops { .. }) {
+                        "DeployTroops"
+                    } else {
+                        "RetreatTroops"
+                    };
+                    let maximum = maximum.map_or("None".into(), |amount| format!("Some({amount})"));
+                    format!("{variant} {{ maximum: {maximum} }}")
+                }
+                DrawImperium => "DrawImperium".into(),
+                DrawIntrigue => "DrawIntrigue".into(),
+                May { cost, to } => {
+                    let cost = cost
+                        .as_deref()
+                        .map_or("None".into(), |cost| format!("Some(&{})", effect_code(cost)));
+                    format!("May {{ cost: {cost}, to: {} }}", effect_list(to))
+                }
+                RecallBeneGesseritFromDiscard => "RecallBeneGesseritFromDiscard".into(),
+                RecruitAndDeployTroops { amount } => format!("RecruitAndDeployTroops {{ amount: {amount} }}"),
+                ResolveAll { effects } => format!("ResolveAll({})", effect_list(effects)),
+                SignetRing => "SignetRing".into(),
+                TheVoice => "TheVoice".into(),
+                TrashImperium => "TrashImperium".into(),
+                TrashSelf => "TrashSelf".into(),
+                When { condition, effect } => {
+                    let condition = match condition {
+                        CardCondition::Alliance { faction } => format!("Alliance {{ faction: Faction::{faction:?} }}"),
+                        CardCondition::AnotherFactionCard { faction } => {
+                            format!("AnotherFactionCard {{ faction: Faction::{faction:?} }}")
+                        }
+                        CardCondition::InfluenceAtLeast { faction, amount } => {
+                            format!("InfluenceAtLeast {{ faction: Faction::{faction:?}, amount: {amount} }}")
+                        }
+                    };
+                    format!("When {{ condition: Condition::{condition}, effect: {} }}", effect_list(effect))
+                }
+                _ => unreachable!(),
+            };
+            return format!("Effect::Complex(ComplexEffect::{complex})");
+        }
+    };
+    format!("Effect::Simple(SimpleEffect::{simple})")
 }
 
 #[derive(Deserialize)]
@@ -108,11 +303,11 @@ struct PrePlacement {
 #[derive(Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 enum PrePlacementRule {
-    MoveBoardAgent,
     AddAgentIcons { icons: Vec<AgentIcon> },
     IgnoreAgentIcons,
     IgnoreEnemyAgents,
     IgnoreInfluenceRequirement,
+    MoveBoardAgent,
 }
 
 #[derive(Debug, Deserialize)]
@@ -206,6 +401,10 @@ fn generate(mut sources: BTreeSet<String>) -> Result<String, String> {
                 pre_placement,
                 cost,
                 cost_type,
+                factions,
+                acquire_effects,
+                agent_effects,
+                reveal_effects,
             } in cards
             {
                 sources.insert(source.clone());
@@ -241,7 +440,17 @@ fn generate(mut sources: BTreeSet<String>) -> Result<String, String> {
                         };
                         imperium_metadata.insert(
                             discriminant,
-                            (variant.clone(), source, agent_icons, pre_placement, acquire_cost),
+                            (
+                                variant.clone(),
+                                source,
+                                agent_icons,
+                                pre_placement,
+                                acquire_cost,
+                                factions,
+                                acquire_effects,
+                                agent_effects,
+                                reveal_effects,
+                            ),
                         );
                     }
                     _ => {}
@@ -266,15 +475,23 @@ fn generate(mut sources: BTreeSet<String>) -> Result<String, String> {
     writeln!(output, "impl Imperium {{").unwrap();
     writeln!(output, "    pub const fn metadata(self) -> &'static ImperiumMetadata {{").unwrap();
     writeln!(output, "        match self {{").unwrap();
-    for (variant, source, icons, pre_placement, cost) in imperium_metadata.into_values() {
+    for (variant, source, icons, pre_placement, cost, factions, acquire_effects, agent_effects, reveal_effects) in
+        imperium_metadata.into_values()
+    {
         let source = source_variant(&source);
         let icons = icons.iter().map(|icon| format!("AgentIcon::{icon:?}")).collect::<Vec<_>>();
         let cost = cost.map_or_else(
             || "None".into(),
             |(cost_type, amount)| format!("Some(AcquireCost::{cost_type:?}({amount}))"),
         );
-        writeln!(output, "            Self::{variant} => &ImperiumMetadata {{").unwrap();
+        writeln!(output, "            Self::{variant} => const {{ &ImperiumMetadata {{").unwrap();
         writeln!(output, "                source: Source::{source},").unwrap();
+        let factions = factions
+            .iter()
+            .map(|faction| format!("Faction::{faction:?}"))
+            .collect::<Vec<_>>()
+            .join(", ");
+        writeln!(output, "                factions: &[{factions}],").unwrap();
         writeln!(output, "                agent_icons: &[{}],", icons.join(", ")).unwrap();
         write!(output, "                pre_placement: &[").unwrap();
         for rule in pre_placement {
@@ -282,7 +499,6 @@ fn generate(mut sources: BTreeSet<String>) -> Result<String, String> {
                 .condition
                 .map_or_else(|| "None".into(), |condition| format!("Some(Condition::{condition:?})"));
             let modifier = match rule.modifier {
-                PrePlacementRule::MoveBoardAgent => "MoveBoardAgent".into(),
                 PrePlacementRule::AddAgentIcons { icons } => {
                     let icons = icons.iter().map(|icon| format!("AgentIcon::{icon:?}")).collect::<Vec<_>>();
                     format!("AddAgentIcons(&[{}])", icons.join(", "))
@@ -290,6 +506,7 @@ fn generate(mut sources: BTreeSet<String>) -> Result<String, String> {
                 PrePlacementRule::IgnoreAgentIcons => "IgnoreAgentIcons".into(),
                 PrePlacementRule::IgnoreEnemyAgents => "IgnoreEnemyAgents".into(),
                 PrePlacementRule::IgnoreInfluenceRequirement => "IgnoreInfluenceRequirement".into(),
+                PrePlacementRule::MoveBoardAgent => "MoveBoardAgent".into(),
             };
             write!(
                 output,
@@ -298,7 +515,15 @@ fn generate(mut sources: BTreeSet<String>) -> Result<String, String> {
             .unwrap();
         }
         writeln!(output, "],").unwrap();
-        writeln!(output, "                acquire_cost: {cost},\n            }},").unwrap();
+        writeln!(output, "                acquire_cost: {cost},").unwrap();
+        for (name, effects) in [
+            ("acquire_effects", acquire_effects),
+            ("agent_effects", agent_effects),
+            ("reveal_effects", reveal_effects),
+        ] {
+            writeln!(output, "                {name}: {},", effect_list(&effects)).unwrap();
+        }
+        writeln!(output, "            }} }},").unwrap();
     }
     writeln!(output, "        }}\n    }}\n}}").unwrap();
     writeln!(output, "\nimpl Intrigue {{").unwrap();

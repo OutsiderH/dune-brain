@@ -13,7 +13,7 @@ pub mod effect;
 
 use self::effect::{ComplexEffect, ResolveSelection};
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Action {
     PlayIntrigue(Intrigue),
     SendAgent {
@@ -24,15 +24,15 @@ pub enum Action {
         gather_intelligence_from: Option<usize>,
     },
     Reveal,
+    AcquireImperium(Imperium),
     Resolve {
         effect: &'static ComplexEffect,
         selection: Option<ResolveSelection>,
     },
-    AcquireImperium(Imperium),
     Pass,
 }
 
-pub fn legal_actions(info: &PublicInfo, world: &World) -> Result<Vec<Action>, PlayerNotFound> {
+pub fn legal_actions(info: &PublicInfo, world: &World) -> Result<impl Iterator<Item = Action>, PlayerNotFound> {
     let mut result = Vec::new();
     let turn = &info.turn;
 
@@ -75,10 +75,10 @@ pub fn legal_actions(info: &PublicInfo, world: &World) -> Result<Vec<Action>, Pl
                                 continue;
                             }
                             match rule.modifier {
+                                PrePlacementRule::AddAgentIcons(icons) => added_icons.extend_from_slice(icons),
                                 PrePlacementRule::IgnoreAgentIcons => ignore_agent_icons = true,
                                 PrePlacementRule::IgnoreEnemyAgents => ignore_enemy_agents = true,
                                 PrePlacementRule::IgnoreInfluenceRequirement => ignore_influence_requirement = true,
-                                PrePlacementRule::AddAgentIcons(icons) => added_icons.extend_from_slice(icons),
                                 PrePlacementRule::MoveBoardAgent => move_board_agent = true,
                             }
                         }
@@ -149,20 +149,45 @@ pub fn legal_actions(info: &PublicInfo, world: &World) -> Result<Vec<Action>, Pl
             }
             result.push(Action::Reveal);
         }
-        TurnKind::RevealTurn if !info.core.imperium_row.is_empty() => {
+        TurnKind::RevealTurn => {
             let player = info.core.player(turn.player)?;
             let remaining_persuasion = player.persuasion.saturating_sub(player.persuasion_spent);
-            for &card in &info.core.imperium_row {
-                let Some(AcquireCost::Persuasion(cost)) = card.metadata().acquire_cost else {
-                    unreachable!("Imperium Row cards must have a persuasion cost");
+            for &imperium in &info.core.imperium_row {
+                let Some(AcquireCost::Persuasion(cost)) = imperium.metadata().acquire_cost else {
+                    debug_assert!(true);
+                    unsafe {
+                        std::hint::unreachable_unchecked();
+                    }
                 };
                 if cost > remaining_persuasion {
                     continue;
                 }
-                let action = Action::AcquireImperium(card);
+                let action = Action::AcquireImperium(imperium);
                 if !result.contains(&action) {
                     result.push(action);
                 }
+            }
+            match &info.base_game {
+                BaseGameInfo::DuneImperium(base_game) => {
+                    for (imperium, remaining) in [
+                        (Imperium::IdReserve1, base_game.remaining_arrakis_liaison),
+                        (Imperium::IdReserve3, base_game.remaining_the_spice_must_flow),
+                    ] {
+                        if remaining == 0 {
+                            continue;
+                        }
+                        let Some(AcquireCost::Persuasion(cost)) = imperium.metadata().acquire_cost else {
+                            debug_assert!(true);
+                            unsafe {
+                                std::hint::unreachable_unchecked();
+                            }
+                        };
+                        if cost <= remaining_persuasion {
+                            result.push(Action::AcquireImperium(imperium));
+                        }
+                    }
+                }
+                BaseGameInfo::DuneImperiumUprising(_) => todo!(),
             }
             if let Some(_immortality) = &info.immortality_main {
                 todo!()
@@ -211,14 +236,27 @@ pub fn legal_actions(info: &PublicInfo, world: &World) -> Result<Vec<Action>, Pl
     if turn
         .pending
         .iter()
-        .all(|effect| matches!(effect, ComplexEffect::May { .. }) || !effect.can_resolve(info, world))
+        .all(|effect| matches!(effect, ComplexEffect::May { .. } | ComplexEffect::TrashImperium) || !effect.can_resolve(info, world))
     {
         result.push(Action::Pass);
     }
 
-    Ok(result)
+    Ok(result.into_iter())
 }
 
-pub fn make_action(_info: &PublicInfo, _world: &World) -> (PublicInfo, World) {
-    todo!()
+pub fn make_action(_info: &mut PublicInfo, _world: &mut World, action: Action) {
+    match action {
+        Action::PlayIntrigue(intrigue) => {}
+        Action::SendAgent {
+            imperium,
+            from_location,
+            to_location,
+            entry_option,
+            gather_intelligence_from,
+        } => {}
+        Action::Reveal => {}
+        Action::AcquireImperium(imperium) => {}
+        Action::Resolve { effect, selection } => {}
+        Action::Pass => {}
+    }
 }

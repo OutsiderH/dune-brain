@@ -1,26 +1,38 @@
 [[reserve]]
-id           = 1
+id             = 1
 display_name = "arrakis_liaison"
-source       = "imperium"
-cost         = 2
-cost_type    = "persuasion"
-agent_icons  = ["landsraad", "city"]
-copies       = 8
+source         = "imperium"
+cost           = 2
+cost_type      = "persuasion"
+factions       = ["fremen"]
+agent_icons    = ["landsraad", "city"]
+copies         = 8
+acquire_effects = []
+agent_effects  = []
+reveal_effects = [{ type = "gain_persuasion", amount = 2 }]
 
 [[reserve]]
-id           = 2
+id             = 2
 display_name = "foldspace"
-source       = "imperium"
-agent_icons  = ["emperor", "spacing_guild", "bene_gesserit", "fremen", "landsraad", "city", "spice_trade"]
-copies       = 6
+source         = "imperium"
+factions       = []
+agent_icons    = ["emperor", "spacing_guild", "bene_gesserit", "fremen", "landsraad", "city", "spice_trade"]
+copies         = 6
+acquire_effects = []
+agent_effects  = [{ type = "draw_imperium" }, { type = "trash_self" }]
+reveal_effects = []
 
 [[reserve]]
-id           = 3
+id             = 3
 display_name = "the_spice_must_flow"
-source       = "imperium"
-cost         = 9
-cost_type    = "persuasion"
-copies       = 10
+source         = "imperium"
+factions       = []
+cost           = 9
+cost_type      = "persuasion"
+copies         = 10
+acquire_effects = [{ type = "gain_victory_points", amount = 1 }]
+agent_effects  = []
+reveal_effects = [{ type = "gain_spice", amount = 1 }]
 
 [[reserve]]
 id           = 4

@@ -1,5 +1,11 @@
 use super::Source;
-use crate::game::{AgentIcon, engine::condition::Condition};
+use crate::game::{
+    AgentIcon, Faction,
+    engine::{
+        condition::Condition,
+        effect::{ComplexEffect, Effect, SimpleEffect},
+    },
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum IntrigueKind {
@@ -18,9 +24,13 @@ pub enum AcquireCost {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ImperiumMetadata {
     pub source: Source,
+    pub factions: &'static [Faction],
     pub agent_icons: &'static [AgentIcon],
     pub pre_placement: &'static [PrePlacement],
     pub acquire_cost: Option<AcquireCost>,
+    pub acquire_effects: &'static [Effect],
+    pub agent_effects: &'static [Effect],
+    pub reveal_effects: &'static [Effect],
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
