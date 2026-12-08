@@ -2,6 +2,7 @@ use std::num::{NonZeroI8, NonZeroU8};
 
 use crate::{
     analysis::world::World,
+    err::EffectResolveFailed,
     game::{CombatUnitZone, Faction, PersonalZone, PlayerSeat, contents::card_like::Imperium, info::PublicInfo},
 };
 
@@ -25,10 +26,22 @@ pub enum Effect {
 }
 
 impl Effect {
-    pub fn can_resolve_for(&self, seat: PlayerSeat, info: &PublicInfo, world: &World, source: Option<EffectSource>) -> bool {
+    pub(crate) fn can_resolve_for(&self, seat: PlayerSeat, info: &PublicInfo, world: &World, source: Option<EffectSource>) -> bool {
         match self {
             Self::Complex(effect) => effect.can_resolve_for(seat, info, world, source),
             Self::Simple(effect) => effect.can_resolve_for(seat, info),
+        }
+    }
+    pub(crate) fn resolve_for(
+        &self,
+        seat: PlayerSeat,
+        info: &mut PublicInfo,
+        world: &mut World,
+        source: Option<EffectSource>,
+    ) -> Result<&'static [Effect], EffectResolveFailed> {
+        match self {
+            Self::Complex(effect) => effect.resolve_for(seat, info, world, source),
+            Self::Simple(effect) => effect.resolve_for(seat, info),
         }
     }
 }
@@ -54,16 +67,9 @@ pub enum SimpleEffect {
 }
 
 impl SimpleEffect {
-    fn can_resolve_for(&self, seat: PlayerSeat, info: &PublicInfo) -> bool {
+    pub(crate) fn can_resolve_for(&self, seat: PlayerSeat, info: &PublicInfo) -> bool {
         match self {
-            Self::AdjustInfluence { amount, faction } => info.core.faction(*faction).influence(seat).is_ok_and(|influence| {
-                const MAX_INFLUENCE: u8 = 6;
-                if amount.get() < 0 {
-                    influence >= amount.get().unsigned_abs()
-                } else {
-                    influence < MAX_INFLUENCE
-                }
-            }),
+            Self::AdjustInfluence { amount, faction } => info.core.faction(*faction).can_adjust_influence(seat, *amount),
             Self::GainPersuasionPerFactionInPlay { faction, .. } => info
                 .core
                 .player(seat)
@@ -79,6 +85,12 @@ impl SimpleEffect {
             Self::SpendWater { amount } => info.core.player(seat).is_ok_and(|player| player.water >= amount.get()),
             _ => true,
         }
+    }
+
+    pub(crate) fn resolve_for(self, _seat: PlayerSeat, _info: &mut PublicInfo) -> Result<&'static [Effect], EffectResolveFailed> {
+        Err(EffectResolveFailed {
+            msg: "simple effect resolution is not implemented",
+        })
     }
 }
 
@@ -136,7 +148,7 @@ pub enum ComplexEffect {
 impl ComplexEffect {
     pub const PERSONAL_IMPERIUM_ROW_DISCOUNT: u8 = 1;
 
-    pub(super) fn can_resolve_for(&self, seat: PlayerSeat, info: &PublicInfo, world: &World, source: Option<EffectSource>) -> bool {
+    pub(crate) fn can_resolve_for(&self, seat: PlayerSeat, info: &PublicInfo, world: &World, source: Option<EffectSource>) -> bool {
         match self {
             Self::AdjustAnyInfluence { amount } => [
                 Faction::Emperor,
@@ -223,6 +235,17 @@ impl ComplexEffect {
             }
             _ => true,
         }
+    }
+    pub(crate) fn resolve_for(
+        &self,
+        _seat: PlayerSeat,
+        _info: &mut PublicInfo,
+        _world: &mut World,
+        _source: Option<EffectSource>,
+    ) -> Result<&'static [Effect], EffectResolveFailed> {
+        Err(EffectResolveFailed {
+            msg: "complex effect resolution is not implemented",
+        })
     }
 }
 

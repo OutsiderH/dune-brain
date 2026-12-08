@@ -22,6 +22,17 @@ pub enum PlayerSeat {
     SixPlayers2,
 }
 
+impl PlayerSeat {
+    pub(crate) const BY_INDEX: [Self; 6] = [
+        Self::Player1,
+        Self::Player2,
+        Self::Player3,
+        Self::Player4,
+        Self::SixPlayers1,
+        Self::SixPlayers2,
+    ];
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Faction {
     Emperor,

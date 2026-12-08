@@ -16,6 +16,19 @@ impl fmt::Display for PlayerNotFound {
 impl Error for PlayerNotFound {}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EffectResolveFailed {
+    pub msg: &'static str,
+}
+
+impl fmt::Display for EffectResolveFailed {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.msg)
+    }
+}
+
+impl Error for EffectResolveFailed {}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct StandingTie;
 
 impl fmt::Display for StandingTie {

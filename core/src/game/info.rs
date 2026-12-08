@@ -1,13 +1,13 @@
-use std::fmt;
+use std::{fmt, num::NonZeroI8};
 
-use crate::err::PlayerNotFound;
+use crate::err::{EffectResolveFailed, PlayerNotFound};
 use crate::game::{
     Faction, Phase, PlayerSeat,
     contents::{
         card_like::{Conflict, Imperium, Intrigue, Leader},
         location::LocationMetadata,
     },
-    engine::effect::PendingEffect,
+    engine::effect::{Effect, PendingEffect},
 };
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -25,6 +25,36 @@ pub struct PublicInfo {
     pub conspiracy_stoneburner: Option<ConspiracyStoneburnerInfo>,
     pub conspiracy_imperial_edict: Option<ConspiracyImperialEdictInfo>,
     pub conspiracy_overthrow: Option<ConspiracyOverthrowInfo>,
+}
+
+impl PublicInfo {
+    pub(crate) fn opponents_clockwise(&self, initiator: PlayerSeat) -> impl Iterator<Item = PlayerSeat> + '_ {
+        use PlayerSeat::*;
+
+        const STANDARD: &[PlayerSeat] = &[
+            Player1, Player2, Player3, Player4,
+        ];
+        const SIX_PLAYERS: &[PlayerSeat] = &[
+            SixPlayers1,
+            Player1,
+            Player2,
+            SixPlayers2,
+            Player3,
+            Player4,
+        ];
+
+        let (order, step) = if self.uprising_six_players.is_some() {
+            (SIX_PLAYERS, 2)
+        } else {
+            (STANDARD, 1)
+        };
+        order
+            .iter()
+            .position(|&seat| seat == initiator)
+            .into_iter()
+            .flat_map(move |start| order.iter().copied().cycle().skip(start + 1).take(order.len() - 1).step_by(step))
+            .filter(|&seat| self.core.player(seat).is_ok())
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -48,12 +78,20 @@ impl CoreInfo {
         self.players.get(seat as usize).ok_or(PlayerNotFound { seat })
     }
 
+    pub(crate) fn player_mut(&mut self, seat: PlayerSeat) -> Result<&mut Player, PlayerNotFound> {
+        self.players.get_mut(seat as usize).ok_or(PlayerNotFound { seat })
+    }
+
     pub fn players(&self) -> impl Iterator<Item = &Player> {
         self.players.iter()
     }
 
     pub fn faction(&self, faction: Faction) -> &FactionInfo {
         &self.factions[faction as usize - Faction::Emperor as usize]
+    }
+
+    pub(crate) fn faction_mut(&mut self, faction: Faction) -> &mut FactionInfo {
+        &mut self.factions[faction as usize - Faction::Emperor as usize]
     }
 
     pub fn location(&self, metadata: &LocationMetadata) -> Option<&LocationInfo> {
@@ -129,13 +167,14 @@ pub struct ConspiracyImperialEdictInfo;
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct ConspiracyOverthrowInfo;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum TurnKind {
     PlayerTurnBegin,
     AgentTurn { location: usize },
     RevealTurn,
     PlayCombatIntrigue,
     CombatReward { rank: CombatRewardRank },
+    OpponentEffects { parent: Box<TurnInfo>, trigger: PendingEffect },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -181,10 +220,33 @@ pub struct FactionInfo {
 
 impl FactionInfo {
     pub fn influence(&self, seat: PlayerSeat) -> Result<u8, PlayerNotFound> {
-        self.influence_track
-            .get(seat as usize)
-            .copied()
-            .ok_or(PlayerNotFound { seat })
+        self.influence_track.get(seat as usize).copied().ok_or(PlayerNotFound { seat })
+    }
+
+    pub(crate) fn can_adjust_influence(&self, seat: PlayerSeat, amount: NonZeroI8) -> bool {
+        self.influence(seat)
+            .is_ok_and(|current| Self::adjusted_influence(current, amount).is_some())
+    }
+
+    pub(crate) fn adjust_influence(&mut self, seat: PlayerSeat, amount: NonZeroI8) -> Result<&'static [Effect], EffectResolveFailed> {
+        let influence = self.influence_track.get_mut(seat as usize).ok_or(EffectResolveFailed {
+            msg: "no influence track entry for the requested seat",
+        })?;
+        *influence = Self::adjusted_influence(*influence, amount).ok_or(EffectResolveFailed {
+            msg: "influence cannot be adjusted by the requested amount",
+        })?;
+        Ok(&[]) // TODO feat(0): influence rewards
+    }
+
+    fn adjusted_influence(current: u8, amount: NonZeroI8) -> Option<u8> {
+        const MAX_INFLUENCE: u8 = 6;
+        if amount.get() < 0 {
+            current.checked_sub(amount.get().unsigned_abs())
+        } else if current < MAX_INFLUENCE {
+            Some(current.saturating_add(amount.get().unsigned_abs()).min(MAX_INFLUENCE))
+        } else {
+            None
+        }
     }
 }
 
@@ -209,16 +271,8 @@ pub struct LocationTokens {
 }
 
 impl LocationTokens {
-    const SEATS: [PlayerSeat; 6] = [
-        PlayerSeat::Player1,
-        PlayerSeat::Player2,
-        PlayerSeat::Player3,
-        PlayerSeat::Player4,
-        PlayerSeat::SixPlayers1,
-        PlayerSeat::SixPlayers2,
-    ];
-    const AGENT_MASK: u16 = (1 << Self::SEATS.len()) - 1;
-    const THE_VOICE_MASK: u16 = Self::AGENT_MASK << Self::SEATS.len();
+    const AGENT_MASK: u16 = (1 << PlayerSeat::BY_INDEX.len()) - 1;
+    const THE_VOICE_MASK: u16 = Self::AGENT_MASK << PlayerSeat::BY_INDEX.len();
 
     pub const fn new() -> Self {
         Self { bits: 0 }
@@ -256,7 +310,7 @@ impl LocationTokens {
     const fn mask(token: LocationToken) -> u16 {
         let (seat, offset) = match token {
             LocationToken::Agent(seat) => (seat, 0),
-            LocationToken::TheVoice(seat) => (seat, Self::SEATS.len()),
+            LocationToken::TheVoice(seat) => (seat, PlayerSeat::BY_INDEX.len()),
         };
         1 << (offset + seat as usize)
     }
@@ -284,7 +338,7 @@ const impl Iterator for LocationTokenIter {
         let bit = self.remaining.trailing_zeros() as usize;
         self.remaining &= self.remaining - 1;
 
-        let seats = LocationTokens::SEATS;
+        let seats = PlayerSeat::BY_INDEX;
         if bit < seats.len() {
             Some(LocationToken::Agent(seats[bit]))
         } else {

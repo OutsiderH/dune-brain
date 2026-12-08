@@ -42,7 +42,7 @@ pub fn legal_actions(info: &PublicInfo, world: &World) -> Result<impl Iterator<I
         TurnKind::CombatReward {
             rank: CombatRewardRank::First,
         } => Some(IntrigueKind::CombatWin),
-        TurnKind::CombatReward { .. } => None,
+        TurnKind::CombatReward { .. } | TurnKind::OpponentEffects { .. } => None,
     };
 
     if let Some(intrigue_kind) = intrigue_kind {
@@ -233,11 +233,7 @@ pub fn legal_actions(info: &PublicInfo, world: &World) -> Result<impl Iterator<I
         }
     }
 
-    if turn.pending.iter().all(|pending| {
-        let effect = pending.effect;
-        matches!(effect, ComplexEffect::May { .. } | ComplexEffect::TrashImperium)
-            || !effect.can_resolve_for(turn.player, info, world, pending.source)
-    }) {
+    if can_pass(info, world) {
         result.push(Action::Pass);
     }
 
@@ -253,4 +249,12 @@ pub fn make_action(_info: &mut PublicInfo, _world: &mut World, action: Action) {
         Action::Resolve { .. } => {}
         Action::Pass => {}
     }
+}
+
+fn can_pass(info: &PublicInfo, world: &World) -> bool {
+    info.turn.pending.iter().all(|pending| {
+        let effect = pending.effect;
+        matches!(effect, ComplexEffect::May { .. } | ComplexEffect::TrashImperium)
+            || !effect.can_resolve_for(info.turn.player, info, world, pending.source)
+    })
 }
