@@ -4,7 +4,7 @@ use crate::err::{EffectResolveFailed, PlayerNotFound};
 use crate::game::{
     Faction, Phase, PlayerSeat,
     contents::{
-        card_like::{Conflict, Imperium, Intrigue, Leader},
+        card_like::{Conflict, Imperium, Intrigue, Leader, PostPlacementRule},
         location::LocationMetadata,
     },
     engine::effect::{Effect, PendingEffect},
@@ -123,7 +123,7 @@ pub struct DuneImperiumUprisingInfo;
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct TurnInfo {
-    pub player: PlayerSeat,
+    pub seat: PlayerSeat,
     pub kind: TurnKind,
     pub pending: Vec<PendingEffect>,
 }
@@ -170,11 +170,19 @@ pub struct ConspiracyOverthrowInfo;
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum TurnKind {
     PlayerTurnBegin,
-    AgentTurn { location: usize },
+    AgentTurn {
+        location: usize,
+        post_placement_rules: Box<[PostPlacementRule]>,
+    },
     RevealTurn,
     PlayCombatIntrigue,
-    CombatReward { rank: CombatRewardRank },
-    OpponentEffects { parent: Box<TurnInfo>, trigger: PendingEffect },
+    CombatReward {
+        rank: CombatRewardRank,
+    },
+    OpponentEffects {
+        parent: Box<TurnInfo>,
+        trigger: PendingEffect,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

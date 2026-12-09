@@ -2,7 +2,7 @@ use crate::{
     analysis::world::World,
     err::PlayerNotFound,
     game::{
-        contents::card_like::{AcquireCost, Imperium, Intrigue, IntrigueKind, PrePlacementRule},
+        contents::card_like::{AcquireCost, Imperium, Intrigue, IntrigueKind, PlacementRule, PrePlacementRule},
         info::{BaseGameInfo, CombatRewardRank, LocationToken, PublicInfo, TurnKind},
     },
 };
@@ -20,7 +20,7 @@ pub enum Action {
         from_location: Option<usize>,
         to_location: usize,
         entry_option: usize,
-        gather_intelligence_from: Option<usize>,
+        use_spy_from: Option<usize>,
     },
     Reveal,
     AcquireImperium(Imperium),
@@ -46,7 +46,7 @@ impl Action {
         };
 
         if let Some(intrigue_kind) = intrigue_kind {
-            for &intrigue in &world.player(turn.player)?.intrigue_hand {
+            for &intrigue in &world.player(turn.seat)?.intrigue_hand {
                 if !intrigue.metadata().kind.contains(&intrigue_kind) {
                     continue;
                 }
@@ -62,22 +62,22 @@ impl Action {
             TurnKind::PlayerTurnBegin => {
                 match &info.base_game {
                     BaseGameInfo::DuneImperium(_) => {
-                        let available_agents = info.core.player(turn.player)?.available_agents;
+                        let available_agents = info.core.player(turn.seat)?.available_agents;
                         let mut sources_with_board_agents = None;
-                        for &imperium in &world.player(turn.player)?.imperium_hand {
+                        for &imperium in &world.player(turn.seat)?.imperium_hand {
                             let mut move_board_agent = false;
                             let mut ignore_agent_icons = false;
                             let mut ignore_enemy_agents = false;
                             let mut ignore_influence_requirement = false;
                             let mut added_icons = Vec::new();
-                            for rule in imperium.metadata().pre_placement {
-                                if !rule
-                                    .condition
-                                    .is_none_or(|condition| condition.evaluate_for(turn.player, info, None))
-                                {
+                            for rule in imperium.metadata().placement_rules {
+                                let PlacementRule::Pre(modifier) = rule.modifier else {
+                                    continue;
+                                };
+                                if !rule.condition.is_none_or(|condition| condition.evaluate_for(turn.seat, info, None)) {
                                     continue;
                                 }
-                                match rule.modifier {
+                                match modifier {
                                     PrePlacementRule::AddAgentIcons(icons) => added_icons.extend_from_slice(icons),
                                     PrePlacementRule::IgnoreAgentIcons => ignore_agent_icons = true,
                                     PrePlacementRule::IgnoreEnemyAgents => ignore_enemy_agents = true,
@@ -90,7 +90,7 @@ impl Action {
                                     info.core
                                         .locations()
                                         .enumerate()
-                                        .filter(|(_, location)| location.tokens.contains(LocationToken::Agent(turn.player)))
+                                        .filter(|(_, location)| location.tokens.contains(LocationToken::Agent(turn.seat)))
                                         .map(|(index, _)| Some(index))
                                         .chain((available_agents > 0).then_some(None))
                                         .collect::<Vec<_>>()
@@ -106,12 +106,12 @@ impl Action {
                                 }
                                 if !ignore_influence_requirement
                                     && let Some(requirement) = location.metadata.required_influence
-                                    && info.core.faction(requirement.faction).influence(turn.player)? < requirement.amount
+                                    && info.core.faction(requirement.faction).influence(turn.seat)? < requirement.amount
                                 {
                                     continue;
                                 }
                                 let same_location = Some(location_index);
-                                let sources = if location.tokens.contains(LocationToken::Agent(turn.player)) {
+                                let sources = if location.tokens.contains(LocationToken::Agent(turn.seat)) {
                                     if !move_board_agent {
                                         continue;
                                     }
@@ -119,7 +119,7 @@ impl Action {
                                 } else {
                                     sources
                                 };
-                                let requires_infiltration = !ignore_enemy_agents && location.tokens.contains_enemy_agent(turn.player);
+                                let requires_infiltration = !ignore_enemy_agents && location.tokens.contains_enemy_agent(turn.seat);
                                 if requires_infiltration || !ignore_agent_icons {
                                     if !imperium.metadata().agent_icons.iter().chain(&added_icons).any(|&icon| {
                                         if requires_infiltration {
@@ -132,16 +132,15 @@ impl Action {
                                     }
                                 }
                                 for (option_index, option) in location.metadata.entry_options.iter().enumerate() {
-                                    if option
-                                        .costs
-                                        .is_none_or(|costs| costs.iter().all(|cost| cost.can_resolve_for(turn.player, info, world, None)))
-                                    {
+                                    if option.costs.is_none_or(|costs| {
+                                        costs.iter().all(|cost| cost.can_resolve_for(turn.seat, info, world, None))
+                                    }) {
                                         result.extend(sources.iter().map(|&from_location| Self::SendAgent {
                                             imperium,
                                             from_location,
                                             to_location: location_index,
                                             entry_option: option_index,
-                                            gather_intelligence_from: None,
+                                            use_spy_from: None,
                                         }));
                                     }
                                 }
@@ -153,7 +152,7 @@ impl Action {
                 result.push(Self::Reveal);
             }
             TurnKind::RevealTurn => {
-                let player = info.core.player(turn.player)?;
+                let player = info.core.player(turn.seat)?;
                 let remaining_persuasion = player.persuasion.saturating_sub(player.persuasion_spent);
                 for &imperium in &info.core.imperium_row {
                     let Some(AcquireCost::Persuasion(cost)) = imperium.metadata().acquire_cost else {
@@ -217,7 +216,7 @@ impl Action {
         info.turn.pending.iter().all(|pending| {
             let effect = pending.effect;
             matches!(effect, ComplexEffect::May { .. } | ComplexEffect::TrashImperium)
-                || !effect.can_resolve_for(info.turn.player, info, world, pending.source)
+                || !effect.can_resolve_for(info.turn.seat, info, world, pending.source)
         })
     }
 }

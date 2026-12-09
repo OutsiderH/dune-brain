@@ -23,6 +23,7 @@ pub struct PendingEffect {
 pub enum Effect {
     Complex(ComplexEffect),
     Simple(SimpleEffect),
+    Persistent(PersistentEffect),
 }
 
 impl Effect {
@@ -30,6 +31,7 @@ impl Effect {
         match self {
             Self::Complex(effect) => effect.can_resolve_for(seat, info, world, source),
             Self::Simple(effect) => effect.can_resolve_for(seat, info),
+            Self::Persistent(_) => false,
         }
     }
     pub(crate) fn resolve_for(
@@ -42,16 +44,20 @@ impl Effect {
         match self {
             Self::Complex(effect) => effect.resolve_for(seat, info, world, source),
             Self::Simple(effect) => effect.resolve_for(seat, info),
+            Self::Persistent(effect) => panic!("cannot resolve persistent effect: {effect:?}"),
         }
     }
+}
+
+// TODO feat(p0): need bind life scope Game/Round/Turn/InPlay etc.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum PersistentEffect {
+    DiscountSpiceMustFlow { amount: NonZeroU8 },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum SimpleEffect {
     AdjustInfluence { amount: NonZeroI8, faction: Faction },
-    DiscountSpiceMustFlow { amount: NonZeroU8 }, // ? PersistentEffect
-    DoubleBaseSpiceProduction,
-    DoubleLocationInfluence,
     GainPersuasion { amount: NonZeroU8 },
     GainPersuasionPerFactionInPlay { amount: NonZeroU8, faction: Faction },
     GainSolari { amount: NonZeroU8 },
@@ -136,7 +142,7 @@ pub enum ComplexEffect {
         maximum: Option<NonZeroU8>,
     },
     SignetRing,
-    TheVoice,
+    TheVoice, // TODO refactor(p4): use `PersistentEffect` instead, may need new ComplexPersistentEffect for location selection
     TrashImperium,
     TrashSelf,
     When {
@@ -286,7 +292,7 @@ impl ResolveSelection {
                 .into_iter()
                 .find_map(|(from, cards)| cards.first().map(|&imperium| Self::TrashImperium { from, imperium }))
             }
-            _ => None,
+            _ => None, // TODO feat: impl more
         };
         Ok(selection)
     }

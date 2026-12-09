@@ -58,7 +58,8 @@ cost_type       = "persuasion"
 factions        = []
 agent_icons     = ["spice_trade"]
 acquire_effects = []
-agent_effects   = [{ type = "double_base_spice_production" }]
+placement_rules = [{ type = "double_base_spice_production" }]
+agent_effects   = []
 reveal_effects  = [{ type = "gain_persuasion", amount = 1 }, { type = "gain_spice", amount = 1 }]
 
 [[imperium]]
@@ -253,7 +254,7 @@ source          = "imperium"
 factions        = ["bene_gesserit"]
 cost            = 8
 cost_type       = "persuasion"
-pre_placement   = [{ type = "ignore_agent_icons" }, { type = "ignore_enemy_agents" }, { type = "move_board_agent" }]
+placement_rules = [{ type = "ignore_agent_icons" }, { type = "ignore_enemy_agents" }, { type = "move_board_agent" }]
 acquire_effects = []
 agent_effects   = [{ type = "draw_imperium" }]
 reveal_effects  = []
@@ -341,7 +342,8 @@ copies          = 3
 factions        = []
 agent_icons     = ["emperor", "spacing_guild", "bene_gesserit", "fremen"]
 acquire_effects = []
-agent_effects   = [{ type = "double_location_influence" }, { type = "trash_self" }]
+placement_rules = [{ type = "double_location_influence" }]
+agent_effects   = [{ type = "trash_self" }]
 reveal_effects  = []
 
 [[imperium]]

@@ -3,7 +3,7 @@ use crate::game::{
     AgentIcon, CombatUnitZone, Faction, PersonalZone,
     engine::{
         condition::Condition,
-        effect::{ComplexEffect, Effect, SimpleEffect},
+        effect::{ComplexEffect, Effect, PersistentEffect, SimpleEffect},
     },
 };
 
@@ -26,7 +26,7 @@ pub struct ImperiumMetadata {
     pub source: Source,
     pub factions: &'static [Faction],
     pub agent_icons: &'static [AgentIcon],
-    pub pre_placement: &'static [PrePlacement],
+    pub placement_rules: &'static [Placement],
     pub acquire_cost: Option<AcquireCost>,
     pub acquire_effects: &'static [Effect],
     pub agent_effects: &'static [Effect],
@@ -46,9 +46,16 @@ pub struct LeaderMetadata {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct PrePlacement {
+pub struct Placement {
     pub condition: Option<Condition>,
-    pub modifier: PrePlacementRule,
+    pub modifier: PlacementRule,
+}
+
+// TODO feat(p5): uniform as `Effect`
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum PlacementRule {
+    Pre(PrePlacementRule),
+    Post(PostPlacementRule),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -58,6 +65,12 @@ pub enum PrePlacementRule {
     IgnoreEnemyAgents,
     IgnoreInfluenceRequirement,
     MoveBoardAgent,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum PostPlacementRule {
+    DoubleBaseSpiceProduction,
+    DoubleLocationInfluence,
 }
 
 include!(concat!(env!("OUT_DIR"), "/card_like.rs"));

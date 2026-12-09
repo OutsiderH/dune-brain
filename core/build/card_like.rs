@@ -96,7 +96,7 @@ struct Card {
     #[serde(default)]
     agent_icons: Vec<AgentIcon>,
     #[serde(default)]
-    pre_placement: Vec<PrePlacement>,
+    placement_rules: Vec<Placement>,
     cost: Option<NonZeroU8>,
     cost_type: Option<CostType>,
     #[serde(default)]
@@ -134,8 +134,6 @@ enum CardEffect {
     DiscountSpiceMustFlow {
         amount: NonZeroU8,
     },
-    DoubleBaseSpiceProduction,
-    DoubleLocationInfluence,
     DrawImperium,
     DrawIntrigue,
     FactionImperiumToHand {
@@ -266,9 +264,10 @@ fn effect_code(effect: &CardEffect) -> String {
         AdjustInfluence { amount, faction } => {
             format!("AdjustInfluence {{ amount: std::num::NonZeroI8::new({amount}).unwrap(), faction: Faction::{faction:?} }}")
         }
-        DiscountSpiceMustFlow { amount } => with_amount("DiscountSpiceMustFlow", amount),
-        DoubleBaseSpiceProduction => "DoubleBaseSpiceProduction".into(),
-        DoubleLocationInfluence => "DoubleLocationInfluence".into(),
+        DiscountSpiceMustFlow { amount } => {
+            let effect = with_amount("DiscountSpiceMustFlow", amount);
+            return format!("Effect::Persistent(PersistentEffect::{effect})");
+        }
         GainPersuasion { amount } => with_amount("GainPersuasion", amount),
         GainPersuasionPerFactionInPlay { amount, faction } => {
             format!("GainPersuasionPerFactionInPlay {{ amount: std::num::NonZeroU8::new({amount}).unwrap(), faction: Faction::{faction:?} }}")
@@ -351,20 +350,22 @@ fn effect_code(effect: &CardEffect) -> String {
 }
 
 #[derive(Deserialize)]
-struct PrePlacement {
+struct Placement {
     condition: Option<super::location::Condition>,
     #[serde(flatten)]
-    modifier: PrePlacementRule,
+    modifier: PlacementRule,
 }
 
 #[derive(Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
-enum PrePlacementRule {
+enum PlacementRule {
     AddAgentIcons { icons: Vec<AgentIcon> },
     IgnoreAgentIcons,
     IgnoreEnemyAgents,
     IgnoreInfluenceRequirement,
     MoveBoardAgent,
+    DoubleBaseSpiceProduction,
+    DoubleLocationInfluence,
 }
 
 #[derive(Debug, Deserialize)]
@@ -456,7 +457,7 @@ fn generate(mut sources: BTreeSet<String>) -> Result<String, String> {
                 source,
                 kind,
                 agent_icons,
-                pre_placement,
+                placement_rules,
                 cost,
                 cost_type,
                 factions,
@@ -503,7 +504,7 @@ fn generate(mut sources: BTreeSet<String>) -> Result<String, String> {
                                 variant.clone(),
                                 source,
                                 agent_icons,
-                                pre_placement,
+                                placement_rules,
                                 acquire_cost,
                                 factions,
                                 acquire_effects,
@@ -537,7 +538,7 @@ fn generate(mut sources: BTreeSet<String>) -> Result<String, String> {
     writeln!(output, "impl Imperium {{").unwrap();
     writeln!(output, "    pub const fn metadata(self) -> &'static ImperiumMetadata {{").unwrap();
     writeln!(output, "        match self {{").unwrap();
-    for (variant, source, icons, pre_placement, cost, factions, acquire_effects, agent_effects, reveal_effects) in
+    for (variant, source, icons, placement_rules, cost, factions, acquire_effects, agent_effects, reveal_effects) in
         imperium_metadata.into_values()
     {
         let source = source_variant(&source);
@@ -555,24 +556,26 @@ fn generate(mut sources: BTreeSet<String>) -> Result<String, String> {
             .join(", ");
         writeln!(output, "                factions: &[{factions}],").unwrap();
         writeln!(output, "                agent_icons: &[{}],", icons.join(", ")).unwrap();
-        write!(output, "                pre_placement: &[").unwrap();
-        for rule in pre_placement {
+        write!(output, "                placement_rules: &[").unwrap();
+        for rule in placement_rules {
             let condition = rule
                 .condition
                 .map_or_else(|| "None".into(), |condition| format!("Some(Condition::{condition:?})"));
-            let modifier = match rule.modifier {
-                PrePlacementRule::AddAgentIcons { icons } => {
+            let (phase, modifier) = match rule.modifier {
+                PlacementRule::AddAgentIcons { icons } => {
                     let icons = icons.iter().map(|icon| format!("AgentIcon::{icon:?}")).collect::<Vec<_>>();
-                    format!("AddAgentIcons(&[{}])", icons.join(", "))
+                    ("Pre", format!("AddAgentIcons(&[{}])", icons.join(", ")))
                 }
-                PrePlacementRule::IgnoreAgentIcons => "IgnoreAgentIcons".into(),
-                PrePlacementRule::IgnoreEnemyAgents => "IgnoreEnemyAgents".into(),
-                PrePlacementRule::IgnoreInfluenceRequirement => "IgnoreInfluenceRequirement".into(),
-                PrePlacementRule::MoveBoardAgent => "MoveBoardAgent".into(),
+                PlacementRule::IgnoreAgentIcons => ("Pre", "IgnoreAgentIcons".into()),
+                PlacementRule::IgnoreEnemyAgents => ("Pre", "IgnoreEnemyAgents".into()),
+                PlacementRule::IgnoreInfluenceRequirement => ("Pre", "IgnoreInfluenceRequirement".into()),
+                PlacementRule::MoveBoardAgent => ("Pre", "MoveBoardAgent".into()),
+                PlacementRule::DoubleBaseSpiceProduction => ("Post", "DoubleBaseSpiceProduction".into()),
+                PlacementRule::DoubleLocationInfluence => ("Post", "DoubleLocationInfluence".into()),
             };
             write!(
                 output,
-                "PrePlacement {{ condition: {condition}, modifier: PrePlacementRule::{modifier} }}, "
+                "Placement {{ condition: {condition}, modifier: PlacementRule::{phase}({phase}PlacementRule::{modifier}) }}, "
             )
             .unwrap();
         }
