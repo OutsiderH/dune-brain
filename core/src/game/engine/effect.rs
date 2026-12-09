@@ -2,7 +2,7 @@ use std::num::{NonZeroI8, NonZeroU8};
 
 use crate::{
     analysis::world::World,
-    err::EffectResolveFailed,
+    err::{EffectResolveFailed, PlayerNotFound},
     game::{CombatUnitZone, Faction, PersonalZone, PlayerSeat, contents::card_like::Imperium, info::PublicInfo},
 };
 
@@ -74,11 +74,11 @@ impl SimpleEffect {
                 .core
                 .player(seat)
                 .is_ok_and(|player| player.in_play.iter().any(|card| card.metadata().factions.contains(faction))),
-            Self::LoseTroops { zone, .. } => info.core.player(seat).is_ok_and(|player| match zone {
-                CombatUnitZone::Conflict => player.troops_in_conflict > 0,
-                CombatUnitZone::Garrison => player.troops_in_garrison > 0,
-                CombatUnitZone::Supply => false,
-            }),
+            Self::LoseTroops { zone, .. } => match zone {
+                CombatUnitZone::Conflict => info.core.player(seat).is_ok_and(|player| player.troops_in_conflict > 0),
+                CombatUnitZone::Garrison => info.core.player(seat).is_ok_and(|player| player.troops_in_garrison > 0),
+                CombatUnitZone::Supply => panic!("LoseTroops cannot target the supply"),
+            },
             Self::RecruitTroops { .. } => info.core.player(seat).is_ok_and(|player| player.troops_in_supply > 0),
             Self::SpendSolari { amount } => info.core.player(seat).is_ok_and(|player| player.solari >= amount.get()),
             Self::SpendSpice { amount } => info.core.player(seat).is_ok_and(|player| player.spice >= amount.get()),
@@ -179,7 +179,10 @@ impl ComplexEffect {
                     .any(|opponent| faction.influence(opponent).is_ok_and(|other| other > influence))
                 })
             }),
-            Self::ChooseOne(effects) => effects.iter().any(|effect| effect.can_resolve_for(seat, info, world, source)),
+            Self::ChooseOne(effects) => {
+                assert!(!effects.is_empty(), "ChooseOne requires at least one option");
+                effects.iter().any(|effect| effect.can_resolve_for(seat, info, world, source))
+            }
             Self::DeployTroops { .. } => info.core.player(seat).is_ok_and(|player| player.troops_in_garrison > 0),
             Self::DiscardImperium { .. } => info.core.player(seat).is_ok_and(|player| player.hand_count > 0),
             Self::DrawImperium => info
@@ -191,7 +194,7 @@ impl ComplexEffect {
                 let cards = match zone {
                     PersonalZone::Deck => world.player(seat).map(|player| &player.imperium_deck),
                     PersonalZone::Discard => info.core.player(seat).map(|player| &player.discard),
-                    PersonalZone::Hand => return false,
+                    PersonalZone::Hand => panic!("FactionImperiumToHand cannot take a card from the hand"),
                     PersonalZone::InPlay => info.core.player(seat).map(|player| &player.in_play),
                 };
                 cards.is_ok_and(|cards| cards.iter().any(|card| card.metadata().factions.contains(faction)))
@@ -209,7 +212,10 @@ impl ComplexEffect {
                 effects.iter().all(|effect| effect.can_resolve_for(seat, info, world, source))
             }
             Self::RecruitAndDeployTroops { amount } => SimpleEffect::RecruitTroops { amount: *amount }.can_resolve_for(seat, info),
-            Self::ResolveAll(effects) => effects.iter().all(|effect| effect.can_resolve_for(seat, info, world, source)),
+            Self::ResolveAll(effects) => {
+                assert!(!effects.is_empty(), "ResolveAll requires at least one effect");
+                effects.iter().all(|effect| effect.can_resolve_for(seat, info, world, source))
+            }
             Self::RetreatTroops { .. } => info.core.player(seat).is_ok_and(|player| player.troops_in_conflict > 0),
             Self::SignetRing => info.core.player(seat).is_ok_and(|player| {
                 let effects = player.leader.metadata().signet_ring;
@@ -221,14 +227,13 @@ impl ComplexEffect {
                     .is_ok_and(|player| !player.in_play.is_empty() || !player.discard.is_empty())
                     || world.player(seat).is_ok_and(|player| !player.imperium_hand.is_empty())
             }
-            Self::TrashSelf => match source {
-                Some(EffectSource::Imperium {
-                    owner,
-                    card,
-                    in_play: true,
-                }) if owner == seat => info.core.player(seat).is_ok_and(|player| player.in_play.contains(&card)),
-                _ => false,
-            },
+            Self::TrashSelf => {
+                let Some(EffectSource::Imperium { owner, card, in_play }) = source else {
+                    panic!("TrashSelf requires an Imperium card source");
+                };
+                assert_eq!(owner, seat, "TrashSelf requires a source owned by the resolving player");
+                in_play && info.core.player(seat).is_ok_and(|player| player.in_play.contains(&card))
+            }
             Self::When { condition, effect } => {
                 !condition.evaluate_for(seat, info, source)
                     || effect.iter().all(|effect| effect.can_resolve_for(seat, info, world, source))
@@ -253,4 +258,36 @@ impl ComplexEffect {
 pub enum ResolveSelection {
     ChooseOne { option_index: usize },
     TrashImperium { from: PersonalZone, imperium: Imperium },
+}
+
+impl ResolveSelection {
+    pub fn resolve_selection_for(
+        pending: &PendingEffect,
+        seat: PlayerSeat,
+        info: &PublicInfo,
+        world: &World,
+    ) -> Result<Option<Self>, PlayerNotFound> {
+        let selection = match pending.effect {
+            ComplexEffect::ChooseOne(options) => {
+                assert!(!options.is_empty(), "ChooseOne requires at least one option");
+                options
+                    .iter()
+                    .position(|option| option.can_resolve_for(seat, info, world, pending.source))
+                    .map(|option_index| Self::ChooseOne { option_index })
+            }
+            ComplexEffect::TrashImperium => {
+                let player = info.core.player(seat)?;
+                let hand = &world.player(seat)?.imperium_hand;
+                [
+                    (PersonalZone::Hand, hand),
+                    (PersonalZone::InPlay, &player.in_play),
+                    (PersonalZone::Discard, &player.discard),
+                ]
+                .into_iter()
+                .find_map(|(from, cards)| cards.first().map(|&imperium| Self::TrashImperium { from, imperium }))
+            }
+            _ => None,
+        };
+        Ok(selection)
+    }
 }
