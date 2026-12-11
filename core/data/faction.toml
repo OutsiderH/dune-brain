@@ -1,0 +1,51 @@
+[[faction]]
+id           = 1
+source       = "imperium"
+display_name = "bene_gesserit"
+influence_rewards = [
+    [],
+    [],
+    [],
+    [{ type = "draw_intrigue" }],
+    [],
+    [],
+]
+
+[[faction]]
+id           = 2
+source       = "imperium"
+display_name = "emperor"
+influence_rewards = [
+    [],
+    [],
+    [],
+    [{ type = "recruit_troops", amount = 2 }],
+    [],
+    [],
+]
+
+[[faction]]
+id           = 3
+source       = "imperium"
+display_name = "fremen"
+influence_rewards = [
+    [],
+    [],
+    [],
+    [{ type = "gain_water", amount = 1 }],
+    [],
+    [],
+]
+
+[[faction]]
+id           = 4
+source       = "imperium"
+display_name = "spacing_guild"
+influence_rewards = [
+    [],
+    [],
+    [],
+    [{ type = "gain_solari", amount = 3 }],
+    [],
+    [],
+]

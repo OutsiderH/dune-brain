@@ -1,4 +1,5 @@
 pub mod card_like;
+pub mod faction;
 pub mod location;
 
 pub struct Setup {

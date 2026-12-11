@@ -5,7 +5,7 @@ use std::fmt::Write as _;
 use std::num::{NonZeroI8, NonZeroU8};
 use std::{env, fs, path::PathBuf};
 
-use super::location::Faction;
+use super::faction::Faction;
 use serde::Deserialize;
 
 const DATA_DIR: &str = "data/card_like";
@@ -111,7 +111,7 @@ struct Card {
 
 #[derive(Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
-enum CardEffect {
+pub(super) enum CardEffect {
     AdjustAnyInfluence {
         amount: NonZeroI8,
     },
@@ -212,7 +212,7 @@ enum CardEffect {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "snake_case")]
-enum PersonalZone {
+pub(super) enum PersonalZone {
     Deck,
     Discard,
     Hand,
@@ -221,7 +221,7 @@ enum PersonalZone {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "snake_case")]
-enum CombatUnitZone {
+pub(super) enum CombatUnitZone {
     Conflict,
     Garrison,
     Supply,
@@ -229,7 +229,7 @@ enum CombatUnitZone {
 
 #[derive(Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
-enum CardCondition {
+pub(super) enum CardCondition {
     Alliance { faction: Faction },
     AnotherFactionInPlay { faction: Faction },
     HasAnyAlliance,
@@ -238,31 +238,33 @@ enum CardCondition {
 
 fn condition_code(condition: &CardCondition) -> String {
     match condition {
-        CardCondition::Alliance { faction } => format!("Condition::Alliance {{ faction: Faction::{faction:?} }}"),
+        CardCondition::Alliance { faction } => format!("Condition::Alliance {{ faction: crate::game::Faction::{faction:?} }}"),
         CardCondition::AnotherFactionInPlay { faction } => {
-            format!("Condition::AnotherFactionInPlay {{ faction: Faction::{faction:?} }}")
+            format!("Condition::AnotherFactionInPlay {{ faction: crate::game::Faction::{faction:?} }}")
         }
         CardCondition::HasAnyAlliance => "Condition::HasAnyAlliance".into(),
         CardCondition::InfluenceAtLeast { faction, amount } => {
             format!(
-                "Condition::InfluenceAtLeast {{ faction: Faction::{faction:?}, amount: std::num::NonZeroU8::new({amount}).unwrap() }}"
+                "Condition::InfluenceAtLeast {{ faction: crate::game::Faction::{faction:?}, amount: unsafe {{ std::num::NonZeroU8::new_unchecked({amount}) }} }}"
             )
         }
     }
 }
 
-fn effect_list(effects: &[CardEffect]) -> String {
+pub(super) fn effect_list(effects: &[CardEffect]) -> String {
     format!("&[{}]", effects.iter().map(effect_code).collect::<Vec<_>>().join(", "))
 }
 
 fn effect_code(effect: &CardEffect) -> String {
     use CardEffect::*;
     let with_amount = |variant: &str, amount: &NonZeroU8| {
-        format!("{variant} {{ amount: std::num::NonZeroU8::new({amount}).unwrap() }}")
+        format!("{variant} {{ amount: unsafe {{ std::num::NonZeroU8::new_unchecked({amount}) }} }}")
     };
     let simple = match effect {
         AdjustInfluence { amount, faction } => {
-            format!("AdjustInfluence {{ amount: std::num::NonZeroI8::new({amount}).unwrap(), faction: Faction::{faction:?} }}")
+            format!(
+                "AdjustInfluence {{ amount: unsafe {{ std::num::NonZeroI8::new_unchecked({amount}) }}, faction: crate::game::Faction::{faction:?} }}"
+            )
         }
         DiscountSpiceMustFlow { amount } => {
             let effect = with_amount("DiscountSpiceMustFlow", amount);
@@ -270,7 +272,9 @@ fn effect_code(effect: &CardEffect) -> String {
         }
         GainPersuasion { amount } => with_amount("GainPersuasion", amount),
         GainPersuasionPerFactionInPlay { amount, faction } => {
-            format!("GainPersuasionPerFactionInPlay {{ amount: std::num::NonZeroU8::new({amount}).unwrap(), faction: Faction::{faction:?} }}")
+            format!(
+                "GainPersuasionPerFactionInPlay {{ amount: unsafe {{ std::num::NonZeroU8::new_unchecked({amount}) }}, faction: crate::game::Faction::{faction:?} }}"
+            )
         }
         GainSolari { amount } => with_amount("GainSolari", amount),
         GainSpice { amount } => with_amount("GainSpice", amount),
@@ -278,7 +282,7 @@ fn effect_code(effect: &CardEffect) -> String {
         GainVictoryPoints { amount } => with_amount("GainVictoryPoints", amount),
         GainWater { amount } => with_amount("GainWater", amount),
         LoseTroops { amount, zone } => {
-            format!("LoseTroops {{ amount: std::num::NonZeroU8::new({amount}).unwrap(), zone: CombatUnitZone::{zone:?} }}")
+            format!("LoseTroops {{ amount: unsafe {{ std::num::NonZeroU8::new_unchecked({amount}) }}, zone: CombatUnitZone::{zone:?} }}")
         }
         RecruitTroops { amount } => with_amount("RecruitTroops", amount),
         SpendSolari { amount } => with_amount("SpendSolari", amount),
@@ -287,7 +291,7 @@ fn effect_code(effect: &CardEffect) -> String {
         _ => {
             let complex = match effect {
                 AdjustAnyInfluence { amount } => {
-                    format!("AdjustAnyInfluence {{ amount: std::num::NonZeroI8::new({amount}).unwrap() }}")
+                    format!("AdjustAnyInfluence {{ amount: unsafe {{ std::num::NonZeroI8::new_unchecked({amount}) }} }}")
                 }
                 AdjustAnyInfluenceBehindOpponent { amount } => with_amount("AdjustAnyInfluenceBehindOpponent", amount),
                 ChooseOne { options } => {
@@ -308,7 +312,7 @@ fn effect_code(effect: &CardEffect) -> String {
                         "RetreatTroops"
                     };
                     let maximum = maximum.map_or("None".into(), |amount| {
-                        format!("Some(std::num::NonZeroU8::new({amount}).unwrap())")
+                        format!("Some(unsafe {{ std::num::NonZeroU8::new_unchecked({amount}) }})")
                     });
                     format!("{variant} {{ maximum: {maximum} }}")
                 }
@@ -316,7 +320,7 @@ fn effect_code(effect: &CardEffect) -> String {
                 DrawImperium => "DrawImperium".into(),
                 DrawIntrigue => "DrawIntrigue".into(),
                 FactionImperiumToHand { zone, faction } => {
-                    format!("FactionImperiumToHand {{ zone: PersonalZone::{zone:?}, faction: Faction::{faction:?} }}")
+                    format!("FactionImperiumToHand {{ zone: PersonalZone::{zone:?}, faction: crate::game::Faction::{faction:?} }}")
                 }
                 ForEachOpponent { effect } => format!("ForEachOpponent {{ effect: {} }}", effect_list(effect)),
                 MakePersonalImperiumRow => "MakePersonalImperiumRow".into(),
@@ -403,8 +407,8 @@ enum IntrigueKind {
     Endgame,
 }
 
-pub(super) fn generate_card_like(location_sources: impl IntoIterator<Item = String>) {
-    let generated = generate(location_sources.into_iter().collect()).unwrap_or_else(|error| panic!("{error}"));
+pub(super) fn generate_card_like() {
+    let generated = generate().unwrap_or_else(|error| panic!("{error}"));
     let output = PathBuf::from(env::var_os("OUT_DIR").expect("Cargo sets OUT_DIR")).join("card_like.rs");
     fs::write(&output, generated).unwrap_or_else(|error| panic!("{}: {error}", output.display()));
 }
@@ -426,7 +430,8 @@ fn load_deck(category: &str) -> Result<Box<[Card]>, String> {
     Ok(cards.into_boxed_slice())
 }
 
-fn generate(mut sources: BTreeSet<String>) -> Result<String, String> {
+fn generate() -> Result<String, String> {
+    let mut sources = BTreeSet::new();
     let mut decks_by_enum = BTreeMap::new();
     for spec in DECKS {
         decks_by_enum

@@ -105,8 +105,9 @@ impl Action {
                                 if location.tokens.contains_the_voice() {
                                     continue;
                                 }
+                                let metadata = location.metadata();
                                 if !ignore_influence_requirement
-                                    && let Some(requirement) = location.metadata.required_influence
+                                    && let Some(requirement) = metadata.required_influence
                                     && info.core.faction(requirement.faction).influence(turn.seat)? < requirement.amount
                                 {
                                     continue;
@@ -122,17 +123,18 @@ impl Action {
                                 };
                                 let requires_infiltration = !ignore_enemy_agents && location.tokens.contains_enemy_agent(turn.seat);
                                 if requires_infiltration || !ignore_agent_icons {
+                                    let agent_icon = metadata.agent_icon;
                                     if !imperium.metadata().agent_icons.iter().chain(&added_icons).any(|&icon| {
                                         if requires_infiltration {
-                                            icon == location.metadata.agent_icon.infiltration_icon()
+                                            icon == agent_icon.infiltration_icon()
                                         } else {
-                                            icon.base_icon() == location.metadata.agent_icon
+                                            icon.base_icon() == agent_icon
                                         }
                                     }) {
                                         continue;
                                     }
                                 }
-                                for (option_index, option) in location.metadata.entry_options.iter().enumerate() {
+                                for (option_index, option) in metadata.entry_options.iter().enumerate() {
                                     if option.costs.is_none_or(|costs| {
                                         costs.iter().all(|cost| cost.can_resolve_for(turn.seat, info, world, None))
                                     }) {

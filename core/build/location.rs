@@ -8,6 +8,7 @@ use std::{env, fs, path::PathBuf};
 use serde::Deserialize;
 
 use super::card_like::{AgentIcon, SOURCE_RELEASE_ORDER, source_variant, write_enum};
+use super::faction::Faction;
 
 const DATA_PATH: &str = "data/location.toml";
 const TRANSLATION_PATH: &str = "data/translation/en_us.toml";
@@ -18,9 +19,9 @@ struct Locations {
 }
 
 #[derive(Deserialize)]
-pub(super) struct Location {
+struct Location {
     id: u16,
-    pub(super) source: String,
+    source: String,
     display_name: String,
     agent_icon: AgentIcon,
     #[serde(default)]
@@ -41,15 +42,6 @@ struct EntryOption {
 struct InfluenceRequirement {
     faction: Faction,
     amount: NonZeroU8,
-}
-
-#[derive(Debug, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub(super) enum Faction {
-    Emperor,
-    SpacingGuild,
-    BeneGesserit,
-    Fremen,
 }
 
 #[derive(Deserialize)]
@@ -80,11 +72,8 @@ struct Translations {
     location: BTreeMap<String, String>,
 }
 
-pub(super) fn load_locations() -> Box<[Location]> {
-    load::<Locations>(DATA_PATH).location.into_boxed_slice()
-}
-
-pub(super) fn generate_locations(locations: &[Location]) {
+pub(super) fn generate_locations() {
+    let locations = load::<Locations>(DATA_PATH).location;
     let translations = load::<Translations>(TRANSLATION_PATH).location;
     let mut entries = Vec::with_capacity(locations.len());
     let mut previous_key = None;
@@ -175,13 +164,17 @@ fn effect_list(effects: &[LocationEffect]) -> String {
             LocationEffect::SpendSpice { amount } => ("SpendSpice", amount),
             LocationEffect::SpendWater { amount } => ("SpendWater", amount),
         };
-        write!(output, "Effect::Simple(SimpleEffect::{variant} {{ amount: std::num::NonZeroU8::new({amount}).unwrap() }}), ").unwrap();
+        write!(
+            output,
+            "Effect::Simple(SimpleEffect::{variant} {{ amount: unsafe {{ std::num::NonZeroU8::new_unchecked({amount}) }} }}), "
+        )
+        .unwrap();
     }
     output.push(']');
     output
 }
 
-fn load<T: serde::de::DeserializeOwned>(path: &str) -> T {
+pub(super) fn load<T: serde::de::DeserializeOwned>(path: &str) -> T {
     println!("cargo:rerun-if-changed={path}");
     let input = fs::read_to_string(path).unwrap_or_else(|error| panic!("{path}: {error}"));
     toml::from_str(&input).unwrap_or_else(|error| panic!("{path}: {error}"))

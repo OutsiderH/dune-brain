@@ -101,6 +101,12 @@ smuggling                   = "Smuggling"
 spice_refinery              = "Spice Refinery"
 tech_negotiation            = "Tech Negotiation"
 
+[faction]
+bene_gesserit = "Bene Gesserit"
+emperor       = "Emperor"
+fremen        = "Fremen"
+spacing_guild = "Spacing Guild"
+
 [imperium]
 alia_s_fane                = "Alia's Fane"
 appropriate                = "Appropriate"

@@ -5,6 +5,7 @@ use crate::game::{
     Faction, Phase, PlayerSeat,
     contents::{
         card_like::{Conflict, Imperium, Intrigue, Leader, PostPlacementRule},
+        faction::{FactionMetadata, MAX_INFLUENCE},
         location::LocationMetadata,
     },
     engine::effect::{Effect, PendingEffect},
@@ -87,15 +88,15 @@ impl CoreInfo {
     }
 
     pub fn faction(&self, faction: Faction) -> &FactionInfo {
-        &self.factions[faction as usize - Faction::Emperor as usize]
+        &self.factions[faction as usize]
     }
 
     pub(crate) fn faction_mut(&mut self, faction: Faction) -> &mut FactionInfo {
-        &mut self.factions[faction as usize - Faction::Emperor as usize]
+        &mut self.factions[faction as usize]
     }
 
     pub fn location(&self, metadata: &LocationMetadata) -> Option<&LocationInfo> {
-        self.locations().iter().find(|location| location.metadata == metadata)
+        self.locations().iter().find(|location| location.metadata() == metadata)
     }
 
     pub fn locations(&self) -> &[LocationInfo] {
@@ -222,49 +223,69 @@ pub struct Player {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct FactionInfo {
+    metadata: &'static FactionMetadata,
     influence_track: [u8; 4],
     pub alliance_token: Option<PlayerSeat>,
 }
 
 impl FactionInfo {
+    pub const fn metadata(&self) -> &'static FactionMetadata {
+        self.metadata
+    }
+
     pub fn influence(&self, seat: PlayerSeat) -> Result<u8, PlayerNotFound> {
         self.influence_track.get(seat as usize).copied().ok_or(PlayerNotFound { seat })
     }
 
     pub(crate) fn can_adjust_influence(&self, seat: PlayerSeat, amount: NonZeroI8) -> bool {
-        self.influence(seat)
-            .is_ok_and(|current| Self::adjusted_influence(current, amount).is_some())
+        self.influence(seat).is_ok_and(|current| {
+            if amount.get() < 0 {
+                current >= amount.get().unsigned_abs()
+            } else {
+                current < MAX_INFLUENCE
+            }
+        })
     }
 
-    pub(crate) fn adjust_influence(&mut self, seat: PlayerSeat, amount: NonZeroI8) -> Result<&'static [Effect], EffectResolveFailed> {
+    pub(crate) fn adjust_influence(&mut self, seat: PlayerSeat, amount: NonZeroI8) -> Result<Box<[Effect]>, EffectResolveFailed> {
         let influence = self
             .influence_track
             .get_mut(seat as usize)
             .expect("no influence track entry for the requested seat");
-        *influence = Self::adjusted_influence(*influence, amount).ok_or(EffectResolveFailed {
-            msg: "influence cannot be adjusted by the requested amount",
-        })?;
-        Ok(&[]) // TODO feat(p0): influence rewards
-    }
-
-    fn adjusted_influence(current: u8, amount: NonZeroI8) -> Option<u8> {
-        const MAX_INFLUENCE: u8 = 6;
         if amount.get() < 0 {
-            current.checked_sub(amount.get().unsigned_abs())
-        } else if current < MAX_INFLUENCE {
-            Some(current.saturating_add(amount.get().unsigned_abs()).min(MAX_INFLUENCE))
-        } else {
-            None
+            *influence = influence.checked_sub(amount.get().unsigned_abs()).ok_or(EffectResolveFailed {
+                msg: "influence cannot be adjusted by the requested amount",
+            })?;
+            return Ok(Box::default());
         }
+        if *influence == MAX_INFLUENCE {
+            return Err(EffectResolveFailed {
+                msg: "influence cannot be adjusted by the requested amount",
+            });
+        }
+
+        let next = influence.saturating_add(amount.get().unsigned_abs()).min(MAX_INFLUENCE);
+        let rewards = self.metadata.influence_rewards[usize::from(*influence)..usize::from(next)]
+            .iter()
+            .flat_map(|effects| effects.iter().cloned())
+            .collect();
+        *influence = next;
+        Ok(rewards)
     }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct LocationInfo {
-    pub metadata: &'static LocationMetadata,
+    metadata: &'static LocationMetadata,
     pub tokens: LocationTokens,
     pub extra_spice: u8,
     pub controller: Option<PlayerSeat>,
+}
+
+impl LocationInfo {
+    pub const fn metadata(&self) -> &'static LocationMetadata {
+        self.metadata
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
