@@ -1,7 +1,7 @@
 pub mod contents;
 pub mod engine;
-pub mod info;
 pub mod scoring;
+pub mod state;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[repr(u8)]
