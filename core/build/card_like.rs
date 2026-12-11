@@ -409,7 +409,7 @@ pub(super) fn generate_card_like(location_sources: impl IntoIterator<Item = Stri
     fs::write(&output, generated).unwrap_or_else(|error| panic!("{}: {error}", output.display()));
 }
 
-fn load_deck(category: &str) -> Result<Vec<Card>, String> {
+fn load_deck(category: &str) -> Result<Box<[Card]>, String> {
     let path = format!("{DATA_DIR}/{category}.toml");
     println!("cargo:rerun-if-changed={path}");
     let input = fs::read_to_string(&path).map_err(|error| format!("{path}: {error}"))?;
@@ -423,7 +423,7 @@ fn load_deck(category: &str) -> Result<Vec<Card>, String> {
         return Err(format!("{path}: expected at least one entry"));
     }
 
-    Ok(cards)
+    Ok(cards.into_boxed_slice())
 }
 
 fn generate(mut sources: BTreeSet<String>) -> Result<String, String> {

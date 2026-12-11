@@ -5,6 +5,7 @@ use crate::game::{PlayerSeat, contents::card_like::Imperium};
 pub struct Belief {
     pub core: CoreBelief,
     pub uprising_six_players: Option<UprisingSixPlayersBelief>,
+    // TODO feat(p0): intrigue belief
 }
 
 impl Belief {

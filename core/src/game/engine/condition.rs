@@ -31,7 +31,7 @@ impl Condition {
                     })
                 })
             }
-            Self::AnyPlayerHasSwordmaster => public.core.players().any(|player| player.sword_master),
+            Self::AnyPlayerHasSwordmaster => public.core.players().iter().any(|player| player.sword_master),
             Self::ConspiratorHasSwordmaster => todo!("Track the conspirator and their Swordmaster ownership"),
             Self::HasAnyAlliance => [
                 Faction::Emperor,

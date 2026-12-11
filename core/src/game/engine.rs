@@ -32,7 +32,7 @@ pub enum Action {
 }
 
 impl Action {
-    pub fn legal_actions(info: &PublicInfo, world: &World) -> Result<impl Iterator<Item = Self>, PlayerNotFound> {
+    pub fn legal_actions(info: &PublicInfo, world: &World) -> Result<Box<[Self]>, PlayerNotFound> {
         let mut result = Vec::new();
         let turn = &info.turn;
 
@@ -42,7 +42,7 @@ impl Action {
             TurnKind::CombatReward {
                 rank: CombatRewardRank::First,
             } => Some(IntrigueKind::CombatWin),
-            TurnKind::CombatReward { .. } | TurnKind::OpponentEffects { .. } => None,
+            TurnKind::CombatReward { .. } | TurnKind::OpponentResolution { .. } => None,
         };
 
         if let Some(intrigue_kind) = intrigue_kind {
@@ -89,6 +89,7 @@ impl Action {
                                 sources_with_board_agents.get_or_insert_with(|| {
                                     info.core
                                         .locations()
+                                        .iter()
                                         .enumerate()
                                         .filter(|(_, location)| location.tokens.contains(LocationToken::Agent(turn.seat)))
                                         .map(|(index, _)| Some(index))
@@ -100,7 +101,7 @@ impl Action {
                             } else {
                                 continue;
                             };
-                            for (location_index, location) in info.core.locations().enumerate() {
+                            for (location_index, location) in info.core.locations().iter().enumerate() {
                                 if location.tokens.contains_the_voice() {
                                     continue;
                                 }
@@ -196,7 +197,7 @@ impl Action {
             result.push(Self::Pass);
         }
 
-        Ok(result.into_iter())
+        Ok(result.into_boxed_slice())
     }
 
     pub fn make_action(self, _info: &mut PublicInfo, _world: &mut World) {

@@ -4,6 +4,7 @@ use crate::game::{
     contents::card_like::{Imperium, Intrigue},
 };
 
+// TODO: refactor(p3): uniform Info + World as one struct
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct World {
     pub core: CoreWorld,

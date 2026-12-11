@@ -1,5 +1,7 @@
 #![feature(const_trait_impl, const_iter)]
 
+// TODO refactor(p4): uniform error handling
+
 macro_rules! debug_unreachable {
     ($($message:tt)+) => {{
         #[cfg(debug_assertions)]

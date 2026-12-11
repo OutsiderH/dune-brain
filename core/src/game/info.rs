@@ -82,8 +82,8 @@ impl CoreInfo {
         self.players.get_mut(seat as usize).ok_or(PlayerNotFound { seat })
     }
 
-    pub fn players(&self) -> impl Iterator<Item = &Player> {
-        self.players.iter()
+    pub fn players(&self) -> &[Player] {
+        &self.players
     }
 
     pub fn faction(&self, faction: Faction) -> &FactionInfo {
@@ -95,11 +95,11 @@ impl CoreInfo {
     }
 
     pub fn location(&self, metadata: &LocationMetadata) -> Option<&LocationInfo> {
-        self.locations().find(|location| location.metadata == metadata)
+        self.locations().iter().find(|location| location.metadata == metadata)
     }
 
-    pub fn locations(&self) -> impl Iterator<Item = &LocationInfo> {
-        self.locations.iter()
+    pub fn locations(&self) -> &[LocationInfo] {
+        &self.locations
     }
 }
 
@@ -179,7 +179,7 @@ pub enum TurnKind {
     CombatReward {
         rank: CombatRewardRank,
     },
-    OpponentEffects {
+    OpponentResolution {
         parent: Box<TurnInfo>,
         trigger: PendingEffect,
     },
@@ -237,13 +237,14 @@ impl FactionInfo {
     }
 
     pub(crate) fn adjust_influence(&mut self, seat: PlayerSeat, amount: NonZeroI8) -> Result<&'static [Effect], EffectResolveFailed> {
-        let influence = self.influence_track.get_mut(seat as usize).ok_or(EffectResolveFailed {
-            msg: "no influence track entry for the requested seat",
-        })?;
+        let influence = self
+            .influence_track
+            .get_mut(seat as usize)
+            .expect("no influence track entry for the requested seat");
         *influence = Self::adjusted_influence(*influence, amount).ok_or(EffectResolveFailed {
             msg: "influence cannot be adjusted by the requested amount",
         })?;
-        Ok(&[]) // TODO feat(0): influence rewards
+        Ok(&[]) // TODO feat(p0): influence rewards
     }
 
     fn adjusted_influence(current: u8, amount: NonZeroI8) -> Option<u8> {

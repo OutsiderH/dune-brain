@@ -142,7 +142,10 @@ pub enum ComplexEffect {
         maximum: Option<NonZeroU8>,
     },
     SignetRing,
-    TheVoice, // TODO refactor(p4): use `PersistentEffect` instead, may need new ComplexPersistentEffect for location selection
+    // TODO refactor(p4):
+    // use `PersistentEffect` instead,
+    // may need new ComplexPersistentEffect for location selection and new global bind instead of per player
+    TheVoice,
     TrashImperium,
     TrashSelf,
     When {
@@ -267,33 +270,45 @@ pub enum ResolveSelection {
 }
 
 impl ResolveSelection {
-    pub fn resolve_selection_for(
-        pending: &PendingEffect,
+    pub fn resolve_selections_for(
+        effect: &Effect,
         seat: PlayerSeat,
         info: &PublicInfo,
         world: &World,
-    ) -> Result<Option<Self>, PlayerNotFound> {
-        let selection = match pending.effect {
+        source: Option<EffectSource>,
+    ) -> Result<Option<Box<[Self]>>, PlayerNotFound> {
+        let Effect::Complex(effect) = effect else {
+            return Ok(None);
+        };
+        let selections = match effect {
             ComplexEffect::ChooseOne(options) => {
                 assert!(!options.is_empty(), "ChooseOne requires at least one option");
                 options
                     .iter()
-                    .position(|option| option.can_resolve_for(seat, info, world, pending.source))
-                    .map(|option_index| Self::ChooseOne { option_index })
+                    .enumerate()
+                    .filter(|(_, option)| option.can_resolve_for(seat, info, world, source))
+                    .map(|(option_index, _)| Self::ChooseOne { option_index })
+                    .collect()
             }
             ComplexEffect::TrashImperium => {
                 let player = info.core.player(seat)?;
-                let hand = &world.player(seat)?.imperium_hand;
-                [
-                    (PersonalZone::Hand, hand),
+                let mut selections = Vec::new();
+                for (from, cards) in [
+                    (PersonalZone::Hand, &world.player(seat)?.imperium_hand),
                     (PersonalZone::InPlay, &player.in_play),
                     (PersonalZone::Discard, &player.discard),
-                ]
-                .into_iter()
-                .find_map(|(from, cards)| cards.first().map(|&imperium| Self::TrashImperium { from, imperium }))
+                ] {
+                    for &imperium in cards {
+                        let selection = Self::TrashImperium { from, imperium };
+                        if !selections.contains(&selection) {
+                            selections.push(selection);
+                        }
+                    }
+                }
+                selections.into_boxed_slice()
             }
-            _ => None, // TODO feat: impl more
+            _ => return Ok(None), // TODO feat(p0): impl more
         };
-        Ok(selection)
+        Ok(Some(selections))
     }
 }

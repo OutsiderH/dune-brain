@@ -80,8 +80,8 @@ struct Translations {
     location: BTreeMap<String, String>,
 }
 
-pub(super) fn load_locations() -> Vec<Location> {
-    load::<Locations>(DATA_PATH).location
+pub(super) fn load_locations() -> Box<[Location]> {
+    load::<Locations>(DATA_PATH).location.into_boxed_slice()
 }
 
 pub(super) fn generate_locations(locations: &[Location]) {
