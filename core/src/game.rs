@@ -18,8 +18,8 @@ pub enum PlayerSeat {
     Player2,
     Player3,
     Player4,
-    SixPlayers1,
-    SixPlayers2,
+    SixPlayersMuadDib,
+    SixPlayersShaddam,
 }
 
 impl PlayerSeat {
@@ -28,8 +28,8 @@ impl PlayerSeat {
         Self::Player2,
         Self::Player3,
         Self::Player4,
-        Self::SixPlayers1,
-        Self::SixPlayers2,
+        Self::SixPlayersMuadDib,
+        Self::SixPlayersShaddam,
     ];
 }
 

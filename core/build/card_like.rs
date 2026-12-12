@@ -123,7 +123,7 @@ pub(super) enum CardEffect {
         faction: Faction,
     },
     ChooseOne {
-        options: Vec<Vec<CardEffect>>,
+        options: Vec<CardEffect>,
     },
     DeployTroops {
         maximum: Option<NonZeroU8>,
@@ -293,10 +293,7 @@ fn effect_code(effect: &CardEffect) -> String {
                 ChooseOne { options } => {
                     let options = options
                         .iter()
-                        .map(|option| match option.as_slice() {
-                            [effect] => format!("&[{}]", effect_code(effect)),
-                            _ => effect_list(option),
-                        })
+                        .map(effect_code)
                         .collect::<Vec<_>>()
                         .join(", ");
                     format!("Selectional(SelectionalEffect::ChooseOne {{ options: &[{options}] }})")
@@ -418,6 +415,8 @@ fn load_deck(category: &str) -> Result<Box<[Card]>, String> {
     let path = format!("{DATA_DIR}/{category}.toml");
     println!("cargo:rerun-if-changed={path}");
     let input = fs::read_to_string(&path).map_err(|error| format!("{path}: {error}"))?;
+    let value: toml::Value = toml::from_str(&input).map_err(|error| format!("{path}: {error}"))?;
+    reject_empty_arrays(&value, &path)?;
     let mut tables: BTreeMap<String, Vec<Card>> = toml::from_str(&input).map_err(|error| format!("{path}: {error}"))?;
     let expected_table = || format!("{path}: expected only the {category} table");
     let cards = tables.remove(category).ok_or_else(expected_table)?;
@@ -429,6 +428,26 @@ fn load_deck(category: &str) -> Result<Box<[Card]>, String> {
     }
 
     Ok(cards.into_boxed_slice())
+}
+
+fn reject_empty_arrays(value: &toml::Value, path: &str) -> Result<(), String> {
+    match value {
+        toml::Value::Array(values) => {
+            if values.is_empty() {
+                return Err(format!("{path}: empty arrays are not allowed"));
+            }
+            for value in values {
+                reject_empty_arrays(value, path)?;
+            }
+        }
+        toml::Value::Table(values) => {
+            for value in values.values() {
+                reject_empty_arrays(value, path)?;
+            }
+        }
+        _ => {}
+    }
+    Ok(())
 }
 
 fn generate() -> Result<String, String> {

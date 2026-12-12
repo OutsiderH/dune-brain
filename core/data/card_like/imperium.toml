@@ -5,9 +5,7 @@ source          = "imperium"
 cost            = 2
 cost_type       = "persuasion"
 copies          = 2
-factions        = []
 agent_icons     = ["city"]
-acquire_effects = []
 agent_effects   = [{ type = "recruit_troops", amount = 1 }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 1 }, { type = "gain_strength", amount = 1 }]
 
@@ -15,12 +13,9 @@ reveal_effects  = [{ type = "gain_persuasion", amount = 1 }, { type = "gain_stre
 id              = 2
 display_name    = "assassination_mission"
 source          = "imperium"
-factions        = []
 cost            = 1
 cost_type       = "persuasion"
 copies          = 2
-acquire_effects = []
-agent_effects   = []
 reveal_effects  = [{ type = "gain_strength", amount = 1 }, { type = "gain_solari", amount = 1 }]
 
 [[imperium]]
@@ -32,7 +27,6 @@ cost_type       = "persuasion"
 copies          = 2
 factions        = ["bene_gesserit"]
 agent_icons     = ["landsraad", "city", "spice_trade"]
-acquire_effects = []
 agent_effects   = [{ type = "draw_imperium" }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 1 }]
 
@@ -45,9 +39,7 @@ cost_type       = "persuasion"
 copies          = 3
 factions        = ["bene_gesserit"]
 agent_icons     = ["landsraad", "bene_gesserit"]
-acquire_effects = []
-agent_effects   = []
-reveal_effects  = [{ type = "choose_one", options = [[{ type = "gain_persuasion", amount = 2 }], [{ type = "gain_strength", amount = 2 }]] }]
+reveal_effects  = [{ type = "choose_one", options = [{ type = "gain_persuasion", amount = 2 }, { type = "gain_strength", amount = 2 }] }]
 
 [[imperium]]
 id              = 5
@@ -55,11 +47,8 @@ display_name    = "carryall"
 source          = "imperium"
 cost            = 5
 cost_type       = "persuasion"
-factions        = []
 agent_icons     = ["spice_trade"]
-acquire_effects = []
 placement_rules = [{ type = "double_base_spice_production" }]
-agent_effects   = []
 reveal_effects  = [{ type = "gain_persuasion", amount = 1 }, { type = "gain_spice", amount = 1 }]
 
 [[imperium]]
@@ -71,18 +60,15 @@ cost_type       = "persuasion"
 factions        = ["fremen"]
 agent_icons     = ["city", "spice_trade", "fremen"]
 acquire_effects = [{ type = "gain_water", amount = 1 }]
-agent_effects   = []
 reveal_effects  = [{ type = "gain_persuasion", amount = 2 }, { type = "may", to = [{ type = "retreat_troops" }] }]
 
 [[imperium]]
 id              = 7
 display_name    = "choam_directorship"
 source          = "imperium"
-factions        = []
 cost            = 8
 cost_type       = "persuasion"
 acquire_effects = [{ type = "adjust_influence", amount = 1, faction = "emperor" }, { type = "adjust_influence", amount = 1, faction = "spacing_guild" }, { type = "adjust_influence", amount = 1, faction = "bene_gesserit" }, { type = "adjust_influence", amount = 1, faction = "fremen" }]
-agent_effects   = []
 reveal_effects  = [{ type = "gain_solari", amount = 3 }]
 
 [[imperium]]
@@ -93,7 +79,6 @@ cost            = 3
 cost_type       = "persuasion"
 factions        = ["fremen"]
 agent_icons     = ["spice_trade", "fremen"]
-acquire_effects = []
 agent_effects   = [{ type = "gain_solari", amount = 1 }]
 reveal_effects  = [{ type = "gain_strength", amount = 1 }, { type = "when", condition = { type = "another_faction_in_play", faction = "fremen" }, effect = [{ type = "adjust_influence", amount = 1, faction = "fremen" }] }]
 
@@ -103,9 +88,7 @@ display_name    = "dr_yueh"
 source          = "imperium"
 cost            = 1
 cost_type       = "persuasion"
-factions        = []
 agent_icons     = ["city"]
-acquire_effects = []
 agent_effects   = [{ type = "draw_imperium" }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 1 }]
 
@@ -115,9 +98,7 @@ display_name    = "duncan_idaho"
 source          = "imperium"
 cost            = 4
 cost_type       = "persuasion"
-factions        = []
 agent_icons     = ["city"]
-acquire_effects = []
 agent_effects   = [{ type = "may", cost = { type = "spend_water", amount = 1 }, to = [{ type = "recruit_troops", amount = 1 }, { type = "draw_imperium" }] }]
 reveal_effects  = [{ type = "gain_strength", amount = 2 }, { type = "gain_water", amount = 1 }]
 
@@ -130,7 +111,6 @@ cost_type       = "persuasion"
 copies          = 2
 factions        = ["fremen"]
 agent_icons     = ["city", "spice_trade"]
-acquire_effects = []
 agent_effects   = [{ type = "trash_imperium" }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 1 }, { type = "when", condition = { type = "another_faction_in_play", faction = "fremen" }, effect = [{ type = "gain_strength", amount = 3 }] }]
 
@@ -142,8 +122,7 @@ cost            = 4
 cost_type       = "persuasion"
 factions        = ["emperor"]
 agent_icons     = ["landsraad", "emperor"]
-acquire_effects = []
-agent_effects   = [{ type = "may", cost = { type = "spend_solari", amount = 2 }, to = [{ type = "choose_one", options = [[{ type = "adjust_influence", amount = 1, faction = "spacing_guild" }], [{ type = "adjust_influence", amount = 1, faction = "bene_gesserit" }], [{ type = "adjust_influence", amount = 1, faction = "fremen" }]] }] }]
+agent_effects   = [{ type = "may", cost = { type = "spend_solari", amount = 2 }, to = [{ type = "choose_one", options = [{ type = "adjust_influence", amount = 1, faction = "spacing_guild" }, { type = "adjust_influence", amount = 1, faction = "bene_gesserit" }, { type = "adjust_influence", amount = 1, faction = "fremen" }] }] }]
 reveal_effects  = [{ type = "when", condition = { type = "alliance", faction = "emperor" }, effect = [{ type = "gain_persuasion", amount = 4 }] }]
 
 [[imperium]]
@@ -155,7 +134,6 @@ cost_type       = "persuasion"
 copies          = 2
 factions        = ["fremen"]
 agent_icons     = ["spice_trade"]
-acquire_effects = []
 agent_effects   = [{ type = "may", cost = { type = "spend_spice", amount = 2 }, to = [{ type = "recruit_troops", amount = 3 }] }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 2 }, { type = "gain_strength", amount = 1 }]
 
@@ -168,7 +146,6 @@ cost_type       = "persuasion"
 copies          = 2
 factions        = ["bene_gesserit"]
 agent_icons     = ["landsraad", "city"]
-acquire_effects = []
 agent_effects   = [{ type = "trash_imperium" }, { type = "when", condition = { type = "another_faction_in_play", faction = "bene_gesserit" }, effect = [{ type = "gain_spice", amount = 2 }] }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 2 }]
 
@@ -181,7 +158,6 @@ cost_type       = "persuasion"
 copies          = 2
 factions        = ["spacing_guild"]
 agent_icons     = ["spice_trade", "spacing_guild"]
-acquire_effects = []
 agent_effects   = [{ type = "trash_imperium" }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 1 }]
 
@@ -193,8 +169,7 @@ cost            = 4
 cost_type       = "persuasion"
 factions        = ["spacing_guild"]
 agent_icons     = ["landsraad"]
-acquire_effects = []
-agent_effects   = [{ type = "choose_one", options = [[{ type = "adjust_influence", amount = 1, faction = "spacing_guild" }], [{ type = "gain_spice", amount = 2 }]] }]
+agent_effects   = [{ type = "choose_one", options = [{ type = "adjust_influence", amount = 1, faction = "spacing_guild" }, { type = "gain_spice", amount = 2 }] }]
 reveal_effects  = [{ type = "when", condition = { type = "alliance", faction = "spacing_guild" }, effect = [{ type = "may", cost = { type = "spend_spice", amount = 3 }, to = [{ type = "gain_victory_points", amount = 1 }] }] }]
 
 [[imperium]]
@@ -205,8 +180,6 @@ cost            = 3
 cost_type       = "persuasion"
 factions        = ["spacing_guild"]
 agent_icons     = ["landsraad", "emperor", "spacing_guild"]
-acquire_effects = []
-agent_effects   = []
 reveal_effects  = [{ type = "discount_spice_must_flow", amount = 3 }]
 
 [[imperium]]
@@ -216,9 +189,7 @@ source          = "imperium"
 cost            = 4
 cost_type       = "persuasion"
 copies          = 2
-factions        = []
 agent_icons     = ["city", "spice_trade"]
-acquire_effects = []
 agent_effects   = [{ type = "for_each_opponent", effect = [{ type = "lose_troops", amount = 1, zone = "garrison" }] }]
 reveal_effects  = [{ type = "gain_strength", amount = 3 }, { type = "may", to = [{ type = "deploy_troops", maximum = 1 }] }]
 
@@ -228,9 +199,7 @@ display_name    = "gurney_halleck"
 source          = "imperium"
 cost            = 6
 cost_type       = "persuasion"
-factions        = []
 agent_icons     = ["city"]
-acquire_effects = []
 agent_effects   = [{ type = "recruit_troops", amount = 2 }, { type = "draw_imperium" }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 2 }, { type = "may", cost = { type = "spend_solari", amount = 3 }, to = [{ type = "recruit_and_deploy_troops", amount = 2 }] }]
 
@@ -243,7 +212,6 @@ cost_type       = "persuasion"
 copies          = 2
 factions        = ["emperor"]
 agent_icons     = ["emperor"]
-acquire_effects = []
 agent_effects   = [{ type = "may", cost = { type = "trash_self" }, to = [{ type = "draw_intrigue" }] }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 1 }, { type = "gain_strength", amount = 1 }]
 
@@ -255,9 +223,7 @@ factions        = ["bene_gesserit"]
 cost            = 8
 cost_type       = "persuasion"
 placement_rules = [{ type = "ignore_agent_icons" }, { type = "ignore_enemy_agents" }, { type = "ignore_self_agents" }, { type = "move_board_agent" }]
-acquire_effects = []
 agent_effects   = [{ type = "draw_imperium" }]
-reveal_effects  = []
 
 [[imperium]]
 id              = 22
@@ -280,7 +246,6 @@ cost_type       = "persuasion"
 factions        = ["emperor", "fremen"]
 agent_icons     = ["city", "fremen"]
 acquire_effects = [{ type = "adjust_influence", amount = 1, faction = "emperor" }]
-agent_effects   = []
 reveal_effects  = [{ type = "gain_persuasion_per_faction_in_play", amount = 2, faction = "fremen" }]
 
 [[imperium]]
@@ -292,7 +257,6 @@ cost_type       = "persuasion"
 copies          = 2
 factions        = ["bene_gesserit"]
 agent_icons     = ["city"]
-acquire_effects = []
 agent_effects   = [{ type = "when", condition = { type = "another_faction_in_play", faction = "bene_gesserit" }, effect = [{ type = "adjust_any_influence", amount = 1 }] }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 1 }]
 
@@ -304,7 +268,6 @@ cost            = 6
 cost_type       = "persuasion"
 factions        = ["emperor"]
 agent_icons     = ["emperor"]
-acquire_effects = []
 agent_effects   = [{ type = "gain_solari", amount = 3 }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 1 }, { type = "may", cost = { type = "spend_solari", amount = 6 }, to = [{ type = "gain_victory_points", amount = 1 }] }]
 
@@ -316,8 +279,7 @@ cost            = 4
 cost_type       = "persuasion"
 factions        = ["bene_gesserit"]
 agent_icons     = ["city", "spice_trade"]
-acquire_effects = []
-agent_effects   = [{ type = "choose_one", options = [[{ type = "draw_imperium" }], [{ type = "faction_imperium_to_hand", zone = "discard", faction = "bene_gesserit" }]] }]
+agent_effects   = [{ type = "choose_one", options = [{ type = "draw_imperium" }, { type = "faction_imperium_to_hand", zone = "discard", faction = "bene_gesserit" }] }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 2 }]
 
 [[imperium]]
@@ -326,9 +288,7 @@ display_name    = "piter_de_vries"
 source          = "imperium"
 cost            = 5
 cost_type       = "persuasion"
-factions        = []
 agent_icons     = ["landsraad", "city"]
-acquire_effects = []
 agent_effects   = [{ type = "draw_intrigue" }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 3 }, { type = "gain_strength", amount = 1 }]
 
@@ -339,12 +299,9 @@ source          = "imperium"
 cost            = 5
 cost_type       = "persuasion"
 copies          = 3
-factions        = []
 agent_icons     = ["emperor", "spacing_guild", "bene_gesserit", "fremen"]
-acquire_effects = []
 placement_rules = [{ type = "double_location_influence" }]
 agent_effects   = [{ type = "trash_self" }]
-reveal_effects  = []
 
 [[imperium]]
 id              = 29
@@ -354,7 +311,6 @@ cost            = 6
 cost_type       = "persuasion"
 factions        = ["emperor", "bene_gesserit"]
 agent_icons     = ["emperor", "bene_gesserit"]
-acquire_effects = []
 agent_effects   = [{ type = "when", condition = { type = "another_faction_in_play", faction = "bene_gesserit" }, effect = [{ type = "for_each_opponent", effect = [{ type = "discard_imperium", amount = 2 }] }] }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 2 }, { type = "gain_spice", amount = 2 }]
 
@@ -366,8 +322,6 @@ factions        = ["emperor"]
 cost            = 1
 cost_type       = "persuasion"
 copies          = 2
-acquire_effects = []
-agent_effects   = []
 reveal_effects  = [{ type = "gain_persuasion", amount = 1 }, { type = "gain_strength", amount = 2 }]
 
 [[imperium]]
@@ -379,7 +333,6 @@ cost_type       = "persuasion"
 copies          = 2
 factions        = ["emperor"]
 agent_icons     = ["landsraad", "emperor"]
-acquire_effects = []
 agent_effects   = [{ type = "recruit_troops", amount = 2 }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 1 }, { type = "may", to = [{ type = "deploy_troops", maximum = 3 }] }]
 
@@ -390,10 +343,7 @@ source          = "imperium"
 cost            = 1
 cost_type       = "persuasion"
 copies          = 2
-factions        = []
 agent_icons     = ["city", "spice_trade"]
-acquire_effects = []
-agent_effects   = []
 reveal_effects  = [{ type = "gain_persuasion", amount = 1 }, { type = "gain_strength", amount = 1 }, { type = "may", to = [{ type = "retreat_troops", maximum = 2 }] }]
 
 [[imperium]]
@@ -403,9 +353,7 @@ source          = "imperium"
 cost            = 3
 cost_type       = "persuasion"
 copies          = 2
-factions        = []
 agent_icons     = ["landsraad", "spice_trade"]
-acquire_effects = []
 agent_effects   = [{ type = "may", cost = { type = "resolve_all", effects = [{ type = "spend_spice", amount = 2 }, { type = "adjust_any_influence", amount = -1 }] }, to = [{ type = "adjust_any_influence", amount = 2 }] }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 2 }]
 
@@ -417,7 +365,6 @@ cost            = 4
 cost_type       = "persuasion"
 factions        = ["bene_gesserit", "fremen"]
 agent_icons     = ["bene_gesserit", "fremen"]
-acquire_effects = []
 agent_effects   = [{ type = "trash_imperium" }]
 reveal_effects  = [{ type = "when", condition = { type = "another_faction_in_play", faction = "fremen" }, effect = [{ type = "gain_persuasion", amount = 3 }, { type = "gain_spice", amount = 1 }] }]
 
@@ -430,7 +377,6 @@ cost_type       = "persuasion"
 copies          = 2
 factions        = ["spacing_guild"]
 agent_icons     = ["spice_trade"]
-acquire_effects = []
 agent_effects   = [{ type = "when", condition = { type = "influence_at_least", faction = "spacing_guild", amount = 2 }, effect = [{ type = "draw_imperium" }, { type = "draw_imperium" }] }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 1 }, { type = "gain_spice", amount = 1 }]
 
@@ -443,7 +389,6 @@ cost_type       = "persuasion"
 copies          = 2
 factions        = ["spacing_guild"]
 agent_icons     = ["spacing_guild"]
-acquire_effects = []
 agent_effects   = [{ type = "draw_imperium" }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 2 }]
 
@@ -456,8 +401,6 @@ cost_type       = "persuasion"
 copies          = 2
 factions        = ["fremen"]
 agent_icons     = ["spice_trade", "fremen"]
-acquire_effects = []
-agent_effects   = []
 reveal_effects  = [{ type = "gain_persuasion", amount = 1 }, { type = "gain_strength", amount = 1 }, { type = "when", condition = { type = "another_faction_in_play", faction = "fremen" }, effect = [{ type = "gain_spice", amount = 1 }] }]
 
 [[imperium]]
@@ -469,7 +412,6 @@ cost_type       = "persuasion"
 copies          = 2
 factions        = ["spacing_guild"]
 agent_icons     = ["city"]
-acquire_effects = []
 agent_effects   = [{ type = "may", cost = { type = "spend_spice", amount = 2 }, to = [{ type = "adjust_influence", amount = 1, faction = "spacing_guild" }, { type = "gain_solari", amount = 3 }] }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 1 }, { type = "gain_strength", amount = 1 }]
 
@@ -481,7 +423,6 @@ cost            = 5
 cost_type       = "persuasion"
 factions        = ["fremen"]
 agent_icons     = ["city", "spice_trade", "fremen"]
-acquire_effects = []
 agent_effects   = [{ type = "gain_water", amount = 1 }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 2 }, { type = "gain_strength", amount = 3 }]
 
@@ -493,10 +434,9 @@ cost            = 3
 cost_type       = "persuasion"
 factions        = ["bene_gesserit"]
 agent_icons     = ["landsraad", "city", "bene_gesserit"]
-acquire_effects = []
 agent_effects   = [{ type = "for_each_opponent", effect = [{ type = "choose_one", options = [
-    [{ type = "discard_imperium", amount = 1 }],
-    [{ type = "lose_troops", amount = 1, zone = "conflict" }],
+    { type = "discard_imperium", amount = 1 },
+    { type = "lose_troops", amount = 1, zone = "conflict" },
 ] }] }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 2 }]
 
@@ -509,7 +449,6 @@ cost_type       = "persuasion"
 copies          = 2
 factions        = ["bene_gesserit"]
 agent_icons     = ["city", "spice_trade"]
-acquire_effects = []
 agent_effects   = [{ type = "the_voice" }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 2 }]
 
@@ -519,9 +458,7 @@ display_name    = "thufir_hawat"
 source          = "imperium"
 cost            = 5
 cost_type       = "persuasion"
-factions        = []
 agent_icons     = ["city", "spice_trade", "emperor", "spacing_guild", "bene_gesserit", "fremen"]
-acquire_effects = []
 agent_effects   = [{ type = "draw_imperium" }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 1 }, { type = "draw_intrigue" }]
 
@@ -531,11 +468,9 @@ display_name    = "duncan_loyal_blade"
 source          = "promo.imperium"
 cost            = 5
 cost_type       = "persuasion"
-factions        = []
 agent_icons     = ["fremen", "city"]
-acquire_effects = []
 agent_effects   = [{ type = "recruit_troops", amount = 1 }]
-reveal_effects  = [{ type = "gain_persuasion", amount = 1 }, { type = "gain_strength", amount = 2 }, { type = "may", cost = { type = "trash_self" }, to = [{ type = "choose_one", options = [[{ type = "deploy_troops" }], [{ type = "retreat_troops" }]] }] }]
+reveal_effects  = [{ type = "gain_persuasion", amount = 1 }, { type = "gain_strength", amount = 2 }, { type = "may", cost = { type = "trash_self" }, to = [{ type = "choose_one", options = [{ type = "deploy_troops" }, { type = "retreat_troops" }] }] }]
 
 [[imperium]]
 id              = 44
@@ -545,7 +480,6 @@ cost            = 3
 cost_type       = "persuasion"
 factions        = ["bene_gesserit"]
 agent_icons     = ["spice_trade"]
-acquire_effects = []
 agent_effects   = [{ type = "when", condition = { type = "another_faction_in_play", faction = "bene_gesserit" }, effect = [{ type = "draw_imperium" }, { type = "draw_imperium" }] }]
 reveal_effects  = [{ type = "gain_persuasion", amount = 1 }, { type = "gain_strength", amount = 2 }]
 
@@ -558,7 +492,6 @@ cost_type       = "persuasion"
 copies          = 2
 factions        = ["fremen"]
 agent_icons     = ["city", "spice_trade"]
-acquire_effects = []
 agent_effects   = [{ type = "gain_spice", amount = 2 }]
 reveal_effects  = [{ type = "when", condition = { type = "influence_at_least", faction = "fremen", amount = 2 }, effect = [{ type = "gain_strength", amount = 4 }] }, { type = "when", condition = { type = "alliance", faction = "fremen" }, effect = [{ type = "gain_strength", amount = 2 }] }]
 

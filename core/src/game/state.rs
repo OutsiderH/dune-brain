@@ -45,10 +45,10 @@ impl GameState {
             PlayerSeat::Player1 | PlayerSeat::Player2 | PlayerSeat::Player3 | PlayerSeat::Player4 => {
                 self.players[seat as usize].as_ref()
             }
-            PlayerSeat::SixPlayers1 | PlayerSeat::SixPlayers2 => self
+            PlayerSeat::SixPlayersMuadDib | PlayerSeat::SixPlayersShaddam => self
                 .uprising_six_players
                 .as_ref()
-                .map(|state| &state.commanders[seat as usize - PlayerSeat::SixPlayers1 as usize]),
+                .map(|state| &state.commanders[seat as usize - PlayerSeat::SixPlayersMuadDib as usize]),
         }
         .ok_or(PlayerNotFound { seat })
     }
@@ -58,10 +58,10 @@ impl GameState {
             PlayerSeat::Player1 | PlayerSeat::Player2 | PlayerSeat::Player3 | PlayerSeat::Player4 => {
                 self.players[seat as usize].as_mut()
             }
-            PlayerSeat::SixPlayers1 | PlayerSeat::SixPlayers2 => self
+            PlayerSeat::SixPlayersMuadDib | PlayerSeat::SixPlayersShaddam => self
                 .uprising_six_players
                 .as_mut()
-                .map(|state| &mut state.commanders[seat as usize - PlayerSeat::SixPlayers1 as usize]),
+                .map(|state| &mut state.commanders[seat as usize - PlayerSeat::SixPlayersMuadDib as usize]),
         }
         .ok_or(PlayerNotFound { seat })
     }
@@ -70,17 +70,17 @@ impl GameState {
         PlayerSeat::BY_INDEX.into_iter().filter_map(|seat| self.player(seat).ok())
     }
 
-    pub(crate) fn opponents_seat_clockwise(&self, initiator: PlayerSeat) -> impl Iterator<Item = PlayerSeat> {
+    pub(crate) fn opponents_seat_clockwise(&self, from_seat: PlayerSeat) -> impl Iterator<Item = PlayerSeat> {
         use PlayerSeat::*;
 
         const STANDARD: &[PlayerSeat] = &[
             Player1, Player2, Player3, Player4,
         ];
         const SIX_PLAYERS: &[PlayerSeat] = &[
-            SixPlayers1,
+            SixPlayersMuadDib,
             Player1,
             Player2,
-            SixPlayers2,
+            SixPlayersShaddam,
             Player3,
             Player4,
         ];
@@ -92,7 +92,7 @@ impl GameState {
         };
         order
             .iter()
-            .position(|&seat| seat == initiator)
+            .position(|&seat| seat == from_seat)
             .into_iter()
             .flat_map(move |start| order.iter().copied().cycle().skip(start + 1).take(order.len() - 1).step_by(step))
             .filter(|&seat| self.player(seat).is_ok())
@@ -185,6 +185,7 @@ pub struct ConspiracyOverthrowState;
 pub enum TurnKind {
     PlayerTurnBegin,
     AgentTurn {
+        agent_kind: AgentKind,
         location: usize,
         post_placement_rules: Box<[PostPlacementRule]>,
     },

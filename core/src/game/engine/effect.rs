@@ -2,7 +2,11 @@ use std::num::{NonZeroI8, NonZeroU8};
 
 use crate::{
     err::{EffectResolveFailed, PlayerNotFound},
-    game::{CombatUnitZone, Faction, PersonalZone, PlayerSeat, contents::card_like::Imperium, state::GameState},
+    game::{
+        CombatUnitZone, Faction, PersonalZone, PlayerSeat,
+        contents::card_like::Imperium,
+        state::{GameState, Player},
+    },
 };
 
 use super::condition::Condition;
@@ -48,18 +52,44 @@ impl Effect {
 
     pub(crate) fn can_resolve_for(
         &self,
-        _seat: PlayerSeat,
-        _state: &GameState,
-        _source: Option<EffectSource>,
+        seat: PlayerSeat,
+        state: &GameState,
+        source: Option<EffectSource>,
     ) -> Result<bool, PlayerNotFound> {
-        todo!()
+        Ok(match self {
+            Self::AdjustInfluence { amount, faction } => state.faction(*faction).can_adjust_influence(seat, *amount),
+            Self::DiscountSpiceMustFlow { .. } => false,
+            Self::DrawImperium => {
+                let core = state.player(seat)?.core();
+                !core.imperium_deck.is_empty() || !core.discard.is_empty()
+            }
+            Self::DrawIntrigue => !state.intrigue_deck.is_empty(),
+            Self::GainPersuasionPerFactionInPlay { faction, .. } => state
+                .player(seat)?
+                .core()
+                .in_play
+                .iter()
+                .any(|card| card.metadata().factions.contains(faction)),
+            Self::GainStrength { .. } => match state.player(seat)? {
+                Player::RegularPlayer(_) => true,
+                Player::CommanderPlayer(_) => todo!("commander strength effects"),
+            },
+            Self::SpendSolari { amount } => state.player(seat)?.core().solari >= amount.get(),
+            Self::SpendSpice { amount } => state.player(seat)?.core().spice >= amount.get(),
+            Self::SpendWater { amount } => state.player(seat)?.core().water >= amount.get(),
+            Self::Complex(effect) => effect.can_resolve_for(seat, state, source)?,
+            _ => {
+                state.player(seat)?;
+                true
+            }
+        })
     }
 
     pub(crate) fn can_resolve_all_for(
-        _effects: &[Self],
-        _seat: PlayerSeat,
-        _state: &GameState,
-        _source: Option<EffectSource>,
+        effects: &[Self],
+        seat: PlayerSeat,
+        state: &GameState,
+        source: Option<EffectSource>,
     ) -> Result<bool, PlayerNotFound> {
         todo!()
     }
@@ -126,17 +156,107 @@ impl ComplexEffect {
 
     pub(crate) fn can_resolve_for(
         &self,
-        _seat: PlayerSeat,
-        _state: &GameState,
-        _source: Option<EffectSource>,
+        seat: PlayerSeat,
+        state: &GameState,
+        source: Option<EffectSource>,
     ) -> Result<bool, PlayerNotFound> {
-        todo!()
+        Ok(match self {
+            Self::AdjustAnyInfluence { amount } => [
+                Faction::Emperor,
+                Faction::SpacingGuild,
+                Faction::BeneGesserit,
+                Faction::Fremen,
+            ]
+            .into_iter()
+            .any(|faction| {
+                state
+                    .faction(faction)
+                    .influence(seat)
+                    .is_ok_and(|_| state.faction(faction).can_adjust_influence(seat, *amount))
+            }),
+            Self::AdjustAnyInfluenceBehindOpponent { .. } => {
+                let mut can_resolve = false;
+                for faction in [
+                    Faction::Emperor,
+                    Faction::SpacingGuild,
+                    Faction::BeneGesserit,
+                    Faction::Fremen,
+                ] {
+                    let influence = state.faction(faction).influence(seat)?;
+                    if state
+                        .opponents_seat_clockwise(seat)
+                        .any(|opponent| state.faction(faction).influence(opponent).is_ok_and(|other| other > influence))
+                    {
+                        can_resolve = true;
+                        break;
+                    }
+                }
+                can_resolve
+            }
+            Self::ForEachOpponent { effect } => {
+                let mut can_resolve = false;
+                for opponent in state.opponents_seat_clockwise(seat) {
+                    if Effect::can_resolve_all_for(effect, opponent, state, source)? {
+                        can_resolve = true;
+                        break;
+                    }
+                }
+                can_resolve
+            }
+            Self::May { cost, to } => {
+                if let Some(cost) = cost
+                    && !cost.can_resolve_for(seat, state, source)?
+                {
+                    false
+                } else {
+                    Effect::can_resolve_all_for(to, seat, state, source)?
+                }
+            }
+            Self::Override { before, condition, after } => {
+                let effects = if condition.evaluate_for(seat, state, source)? {
+                    after
+                } else {
+                    before
+                };
+                Effect::can_resolve_all_for(effects, seat, state, source)?
+            }
+            Self::RecruitAndDeployTroops { .. } | Self::RecruitTroops { .. } => match state.player(seat)? {
+                Player::RegularPlayer(player) => player.troops_in_supply > 0,
+                Player::CommanderPlayer(_) => todo!("commander troop effects"),
+            },
+            Self::ResolveAll { effects } => Effect::can_resolve_all_for(effects, seat, state, source)?,
+            Self::SignetRing => {
+                Effect::can_resolve_all_for(state.player(seat)?.core().leader.metadata().signet_ring, seat, state, source)?
+            }
+            Self::LoseTroops {
+                zone: CombatUnitZone::Supply,
+                ..
+            } => panic!("LoseTroops cannot target the supply"),
+            Self::LoseTroops { zone, .. } => match state.player(seat)? {
+                Player::RegularPlayer(player) => match zone {
+                    CombatUnitZone::Conflict => player.troops_in_conflict > 0,
+                    CombatUnitZone::Garrison => player.troops_in_garrison > 0,
+                    CombatUnitZone::Supply => unreachable!(),
+                },
+                Player::CommanderPlayer(_) => todo!("commander troop effects"),
+            },
+            Self::TrashSelf => {
+                let Some(EffectSource::Imperium { imperium }) = source else {
+                    panic!("TrashSelf requires an Imperium card source");
+                };
+                state.player(seat)?.core().in_play.contains(&imperium)
+            }
+            Self::When { condition, effect } => {
+                !condition.evaluate_for(seat, state, source)? || Effect::can_resolve_all_for(effect, seat, state, source)?
+            }
+            Self::Selectional(effect) => effect.can_resolve_for(seat, state, source)?,
+        })
     }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum SelectionalEffect {
-    ChooseOne { options: &'static [&'static [Effect]] },
+    ChooseOne { options: &'static [Effect] },
     DeployTroops { maximum: Option<NonZeroU8> },
     DiscardImperium { amount: NonZeroU8 },
     FactionImperiumToHand { zone: PersonalZone, faction: Faction },
@@ -161,6 +281,43 @@ impl SelectionalEffect {
         _source: Option<EffectSource>,
     ) -> Result<Option<Box<[ResolveSelection]>>, PlayerNotFound> {
         todo!()
+    }
+
+    fn can_resolve_for(&self, seat: PlayerSeat, state: &GameState, source: Option<EffectSource>) -> Result<bool, PlayerNotFound> {
+        Ok(match self {
+            Self::ChooseOne { options } => {
+                assert!(!options.is_empty(), "ChooseOne requires at least one option");
+                options.iter().try_fold(false, |can_resolve, effect| {
+                    if can_resolve {
+                        Ok(true)
+                    } else {
+                        effect.can_resolve_for(seat, state, source)
+                    }
+                })?
+            }
+            Self::DeployTroops { .. } => match state.player(seat)? {
+                Player::RegularPlayer(player) => player.troops_in_garrison > 0,
+                Player::CommanderPlayer(_) => todo!("commander troop effects"),
+            },
+            Self::DiscardImperium { .. } => !state.player(seat)?.core().imperium_hand.is_empty(),
+            Self::FactionImperiumToHand { zone, faction } => {
+                let cards = match zone {
+                    PersonalZone::Deck => &state.player(seat)?.core().imperium_deck,
+                    PersonalZone::Discard => &state.player(seat)?.core().discard,
+                    PersonalZone::Hand => panic!("FactionImperiumToHand cannot take a card from the hand"),
+                    PersonalZone::InPlay => &state.player(seat)?.core().in_play,
+                };
+                cards.iter().any(|card| card.metadata().factions.contains(faction))
+            }
+            Self::RetreatTroops { .. } => match state.player(seat)? {
+                Player::RegularPlayer(player) => player.troops_in_conflict > 0,
+                Player::CommanderPlayer(_) => todo!("commander troop effects"),
+            },
+            _ => {
+                state.player(seat)?;
+                true
+            }
+        })
     }
 }
 

@@ -14,8 +14,8 @@ impl Belief {
             PlayerSeat::Player1 | PlayerSeat::Player2 | PlayerSeat::Player3 | PlayerSeat::Player4 => {
                 self.core.players.get(seat as usize)
             }
-            PlayerSeat::SixPlayers1 => self.uprising_six_players.as_ref().map(|info| &info.commanders[0]),
-            PlayerSeat::SixPlayers2 => self.uprising_six_players.as_ref().map(|info| &info.commanders[1]),
+            PlayerSeat::SixPlayersMuadDib => self.uprising_six_players.as_ref().map(|info| &info.commanders[0]),
+            PlayerSeat::SixPlayersShaddam => self.uprising_six_players.as_ref().map(|info| &info.commanders[1]),
         };
         player.ok_or(PlayerNotFound { seat })
     }
