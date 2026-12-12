@@ -1,4 +1,5 @@
 use crate::game::{
+    AgentKind,
     contents::card_like::{AcquireCost, Imperium, Intrigue, IntrigueKind, PlacementRule, PrePlacementRule},
     state::{BaseGameState, CombatRewardRank, GameState, LocationToken, Player, TurnKind},
 };
@@ -6,12 +7,13 @@ use crate::game::{
 pub mod condition;
 pub mod effect;
 
-use self::effect::{ComplexEffect, Effect, ResolveSelection};
+use self::effect::{ComplexEffect, Effect, ResolveSelection, SelectionalEffect};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Action {
     PlayIntrigue(Intrigue),
     SendAgent {
+        agent_kind: AgentKind,
         imperium: Imperium,
         from_location: Option<usize>,
         to_location: usize,
@@ -62,13 +64,14 @@ impl Action {
             TurnKind::PlayerTurnBegin => {
                 match &state.base_game {
                     BaseGameState::DuneImperium(_) => {
-                        let available_agents = player.available_agents;
+                        let available_agents = &core.available_agents;
 
-                        let mut sources_with_board_agents = None;
+                        let mut sources_with_board_agents: Option<Vec<(Option<usize>, AgentKind)>> = None;
                         for &imperium in &core.imperium_hand {
                             let mut move_board_agent = false;
                             let mut ignore_agent_icons = false;
                             let mut ignore_enemy_agents = false;
+                            let mut ignore_self_agents = false;
                             let mut ignore_influence_requirement = false;
                             let mut added_icons = Vec::new();
                             for rule in imperium.metadata().placement_rules {
@@ -77,7 +80,7 @@ impl Action {
                                 };
                                 if !rule
                                     .condition
-                                    .is_none_or(|condition| condition.evaluate_for(turn.seat, state, None))
+                                    .is_none_or(|condition| condition.evaluate_for(turn.seat, state, None).unwrap())
                                 {
                                     continue;
                                 }
@@ -85,30 +88,36 @@ impl Action {
                                     PrePlacementRule::AddAgentIcons(icons) => added_icons.extend_from_slice(icons),
                                     PrePlacementRule::IgnoreAgentIcons => ignore_agent_icons = true,
                                     PrePlacementRule::IgnoreEnemyAgents => ignore_enemy_agents = true,
+                                    PrePlacementRule::IgnoreSelfAgents => ignore_self_agents = true,
                                     PrePlacementRule::IgnoreInfluenceRequirement => ignore_influence_requirement = true,
                                     PrePlacementRule::MoveBoardAgent => move_board_agent = true,
                                 }
                             }
-                            let sources: &[Option<usize>] = if move_board_agent {
-                                sources_with_board_agents.get_or_insert_with(|| {
-                                    state
-                                        .locations()
-                                        .iter()
-                                        .enumerate()
-                                        .filter(|(_, location)| location.tokens.contains(LocationToken::Agent(turn.seat)))
-                                        .map(|(index, _)| Some(index))
-                                        .chain((available_agents > 0).then_some(None))
-                                        .collect::<Vec<_>>()
-                                })
-                            } else if available_agents > 0 {
-                                &[None]
+                            let sources: Vec<(Option<usize>, AgentKind)> = if move_board_agent {
+                                sources_with_board_agents
+                                    .get_or_insert_with(|| {
+                                        state
+                                            .locations()
+                                            .iter()
+                                            .enumerate()
+                                            .flat_map(|(index, location)| {
+                                                location.tokens.iter().filter_map(move |token| match token {
+                                                    LocationToken::Agent { seat, kind } if *seat == turn.seat => {
+                                                        Some((Some(index), *kind))
+                                                    }
+                                                    _ => None,
+                                                })
+                                            })
+                                            .chain(available_agents.iter().copied().map(|kind| (None, kind)))
+                                            .collect::<Vec<_>>()
+                                    })
+                                    .clone()
+                            } else if !available_agents.is_empty() {
+                                available_agents.iter().copied().map(|kind| (None, kind)).collect()
                             } else {
                                 continue;
                             };
                             for (location_index, location) in state.locations().iter().enumerate() {
-                                if location.tokens.contains_the_voice() {
-                                    continue;
-                                }
                                 let metadata = location.metadata();
                                 if !ignore_influence_requirement
                                     && let Some(requirement) = metadata.required_influence
@@ -116,16 +125,19 @@ impl Action {
                                 {
                                     continue;
                                 }
-                                let same_location = Some(location_index);
-                                let sources = if location.tokens.contains(LocationToken::Agent(turn.seat)) {
-                                    if !move_board_agent {
-                                        continue;
-                                    }
-                                    std::slice::from_ref(&same_location)
-                                } else {
-                                    sources
-                                };
-                                let requires_infiltration = !ignore_enemy_agents && location.tokens.contains_enemy_agent(turn.seat);
+                                let has_self_agent = location
+                                    .tokens
+                                    .iter()
+                                    .any(|token| matches!(token, LocationToken::Agent { seat, .. } if *seat == turn.seat));
+                                if has_self_agent && !ignore_self_agents {
+                                    continue;
+                                }
+                                let sources = sources.clone();
+                                let requires_infiltration = !ignore_enemy_agents
+                                    && location
+                                        .tokens
+                                        .iter()
+                                        .any(|token| matches!(token, LocationToken::Agent { seat, .. } if *seat != turn.seat));
                                 if requires_infiltration || !ignore_agent_icons {
                                     let agent_icon = metadata.agent_icon;
                                     if !imperium.metadata().agent_icons.iter().chain(&added_icons).any(|&icon| {
@@ -144,7 +156,8 @@ impl Action {
                                     {
                                         continue;
                                     }
-                                    result.extend(sources.iter().map(|&from_location| Self::SendAgent {
+                                    result.extend(sources.iter().map(|&(from_location, agent_kind)| Self::SendAgent {
+                                        agent_kind,
                                         imperium,
                                         from_location,
                                         to_location: location_index,
@@ -222,8 +235,10 @@ impl Action {
     fn can_pass(state: &GameState) -> bool {
         for pending in &state.turn.pending {
             let effect = pending.effect;
-            if !matches!(effect, ComplexEffect::May { .. } | ComplexEffect::TrashImperium)
-                && effect.can_resolve_for(state.turn.seat, state, pending.source).unwrap()
+            if !matches!(
+                effect,
+                ComplexEffect::May { .. } | ComplexEffect::Selectional(SelectionalEffect::TrashImperium)
+            ) && effect.can_resolve_for(state.turn.seat, state, None).unwrap()
             {
                 return false;
             }

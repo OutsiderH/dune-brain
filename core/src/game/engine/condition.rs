@@ -1,6 +1,6 @@
 use std::num::NonZeroU8;
 
-use crate::game::{Faction, PlayerSeat, state::GameState};
+use crate::{err::PlayerNotFound, game::{Faction, PlayerSeat, state::GameState}};
 
 use super::effect::EffectSource;
 
@@ -15,23 +15,24 @@ pub enum Condition {
 }
 
 impl Condition {
-    pub fn evaluate_for(self, seat: PlayerSeat, state: &GameState, source: Option<EffectSource>) -> bool {
-        match self {
-            Self::Alliance { faction } => state.faction(faction).alliance_token == Some(seat),
-            Self::AnotherFactionInPlay { faction } => {
-                let EffectSource::Imperium { owner, card, in_play } = source.unwrap();
-                let mut source_card = (owner == seat && in_play).then_some(card);
-                state.player(seat).is_ok_and(|player| {
-                    player.core().in_play.iter().any(|&card| {
-                        if source_card == Some(card) {
-                            source_card = None;
-                            return false;
-                        }
-                        card.metadata().factions.contains(&faction)
-                    })
-                })
+    pub fn evaluate_for(self, seat: PlayerSeat, state: &GameState, source: Option<EffectSource>) -> Result<bool, PlayerNotFound> {
+        state.player(seat)?;
+        Ok(match self {
+            Self::Alliance { faction } => {
+                state.faction(faction).alliance_token == Some(seat)
             }
-            Self::AnyPlayerHasSwordmaster => state.players().any(|player| player.core().sword_master),
+            Self::AnotherFactionInPlay { faction } => {
+                let EffectSource::Imperium { imperium } = source.unwrap();
+                state
+                    .player(seat)?
+                    .core()
+                    .in_play
+                    .iter()
+                    .any(|&card| card != imperium && card.metadata().factions.contains(&faction))
+            }
+            Self::AnyPlayerHasSwordmaster => {
+                state.players().any(|player| player.core().sword_master)
+            }
             Self::ConspiratorHasSwordmaster => todo!("Track the conspirator and their Swordmaster ownership"),
             Self::HasAnyAlliance => [
                 Faction::Emperor,
@@ -41,10 +42,7 @@ impl Condition {
             ]
             .into_iter()
             .any(|faction| state.faction(faction).alliance_token == Some(seat)),
-            Self::InfluenceAtLeast { faction, amount } => state
-                .faction(faction)
-                .influence(seat)
-                .is_ok_and(|influence| influence >= amount.get()),
-        }
+            Self::InfluenceAtLeast { faction, amount } => state.faction(faction).influence(seat)? >= amount.get(),
+        })
     }
 }

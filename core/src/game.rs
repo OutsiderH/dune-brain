@@ -74,6 +74,14 @@ pub enum CombatUnitZone {
     Supply,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum AgentKind {
+    Regular,
+    CommanderLhs,
+    CommanderRhs,
+    CommanderBoth,
+}
+
 impl AgentIcon {
     pub const fn infiltration_icon(self) -> Self {
         match self {

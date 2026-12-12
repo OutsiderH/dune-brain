@@ -1,8 +1,8 @@
-use std::{fmt, num::NonZeroI8};
+use std::num::NonZeroI8;
 
 use crate::err::{EffectResolveFailed, PlayerNotFound};
 use crate::game::{
-    Faction, Phase, PlayerSeat,
+    AgentKind, Faction, Phase, PlayerSeat,
     contents::{
         card_like::{Conflict, Imperium, Intrigue, Leader, PostPlacementRule},
         faction::{FactionMetadata, MAX_INFLUENCE},
@@ -226,8 +226,6 @@ impl Player {
 pub struct RegularPlayer {
     pub core: PlayerCore,
 
-    pub available_agents: u8,
-
     pub troops_in_supply: u8,
     pub troops_in_garrison: u8,
     pub troops_in_conflict: u8,
@@ -246,6 +244,7 @@ pub struct PlayerCore {
     pub extra_vp: u8,
     pub high_council: bool,
     pub sword_master: bool,
+    pub available_agents: Vec<AgentKind>,
 
     pub spice: u8,
     pub water: u8,
@@ -316,10 +315,10 @@ impl FactionState {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct LocationState {
     metadata: &'static LocationMetadata,
-    pub tokens: LocationTokens,
+    pub tokens: Vec<LocationToken>,
     pub extra_spice: u8,
     pub controller: Option<PlayerSeat>,
 }
@@ -332,89 +331,5 @@ impl LocationState {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum LocationToken {
-    Agent(PlayerSeat),
-    TheVoice(PlayerSeat),
-}
-
-#[derive(Clone, Copy, Default, PartialEq, Eq, Hash)]
-#[repr(transparent)]
-pub struct LocationTokens {
-    bits: u16,
-}
-
-impl LocationTokens {
-    const AGENT_MASK: u16 = (1 << PlayerSeat::BY_INDEX.len()) - 1;
-    const THE_VOICE_MASK: u16 = Self::AGENT_MASK << PlayerSeat::BY_INDEX.len();
-
-    pub const fn new() -> Self {
-        Self { bits: 0 }
-    }
-
-    pub const fn contains(&self, token: LocationToken) -> bool {
-        self.bits & Self::mask(token) != 0
-    }
-
-    pub(crate) const fn contains_enemy_agent(&self, seat: PlayerSeat) -> bool {
-        self.bits & Self::AGENT_MASK & !Self::mask(LocationToken::Agent(seat)) != 0
-    }
-
-    pub(crate) const fn contains_the_voice(&self) -> bool {
-        self.bits & Self::THE_VOICE_MASK != 0
-    }
-
-    pub const fn insert(&mut self, token: LocationToken) -> bool {
-        let was_present = self.contains(token);
-        self.bits |= Self::mask(token);
-        !was_present
-    }
-
-    pub const fn remove(&mut self, token: LocationToken) -> bool {
-        let was_present = self.contains(token);
-        self.bits &= !Self::mask(token);
-        was_present
-    }
-
-    #[inline]
-    pub const fn iter(&self) -> LocationTokenIter {
-        LocationTokenIter { remaining: self.bits }
-    }
-
-    const fn mask(token: LocationToken) -> u16 {
-        let (seat, offset) = match token {
-            LocationToken::Agent(seat) => (seat, 0),
-            LocationToken::TheVoice(seat) => (seat, PlayerSeat::BY_INDEX.len()),
-        };
-        1 << (offset + seat as usize)
-    }
-}
-
-impl fmt::Debug for LocationTokens {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter.debug_set().entries(self.iter()).finish()
-    }
-}
-
-pub struct LocationTokenIter {
-    remaining: u16,
-}
-
-const impl Iterator for LocationTokenIter {
-    type Item = LocationToken;
-
-    #[inline]
-    fn next(&mut self) -> Option<Self::Item> {
-        if self.remaining == 0 {
-            return None;
-        }
-
-        let bit = self.remaining.trailing_zeros() as usize;
-        self.remaining &= self.remaining - 1;
-
-        let seats = PlayerSeat::BY_INDEX;
-        if bit < seats.len() {
-            Some(LocationToken::Agent(seats[bit]))
-        } else {
-            Some(LocationToken::TheVoice(seats[bit - seats.len()]))
-        }
-    }
+    Agent { seat: PlayerSeat, kind: AgentKind },
 }

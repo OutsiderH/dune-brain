@@ -166,7 +166,7 @@ fn effect_list(effects: &[LocationEffect]) -> String {
         };
         write!(
             output,
-            "Effect::Simple(SimpleEffect::{variant} {{ amount: unsafe {{ std::num::NonZeroU8::new_unchecked({amount}) }} }}), "
+            "Effect::{variant} {{ amount: unsafe {{ std::num::NonZeroU8::new_unchecked({amount}) }} }}, "
         )
         .unwrap();
     }

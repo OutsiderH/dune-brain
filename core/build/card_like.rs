@@ -268,7 +268,7 @@ fn effect_code(effect: &CardEffect) -> String {
         }
         DiscountSpiceMustFlow { amount } => {
             let effect = with_amount("DiscountSpiceMustFlow", amount);
-            return format!("Effect::Persistent(PersistentEffect::{effect})");
+            return format!("Effect::{effect}");
         }
         GainPersuasion { amount } => with_amount("GainPersuasion", amount),
         GainPersuasionPerFactionInPlay { amount, faction } => {
@@ -281,10 +281,6 @@ fn effect_code(effect: &CardEffect) -> String {
         GainStrength { amount } => with_amount("GainStrength", amount),
         GainVictoryPoints { amount } => with_amount("GainVictoryPoints", amount),
         GainWater { amount } => with_amount("GainWater", amount),
-        LoseTroops { amount, zone } => {
-            format!("LoseTroops {{ amount: unsafe {{ std::num::NonZeroU8::new_unchecked({amount}) }}, zone: CombatUnitZone::{zone:?} }}")
-        }
-        RecruitTroops { amount } => with_amount("RecruitTroops", amount),
         SpendSolari { amount } => with_amount("SpendSolari", amount),
         SpendSpice { amount } => with_amount("SpendSpice", amount),
         SpendWater { amount } => with_amount("SpendWater", amount),
@@ -298,12 +294,12 @@ fn effect_code(effect: &CardEffect) -> String {
                     let options = options
                         .iter()
                         .map(|option| match option.as_slice() {
-                            [effect] => effect_code(effect),
-                            _ => format!("Effect::Complex(ComplexEffect::ResolveAll({}))", effect_list(option)),
+                            [effect] => format!("&[{}]", effect_code(effect)),
+                            _ => effect_list(option),
                         })
                         .collect::<Vec<_>>()
                         .join(", ");
-                    format!("ChooseOne(&[{options}])")
+                    format!("Selectional(SelectionalEffect::ChooseOne {{ options: &[{options}] }})")
                 }
                 DeployTroops { maximum } | RetreatTroops { maximum } => {
                     let variant = if matches!(effect, DeployTroops { .. }) {
@@ -314,16 +310,16 @@ fn effect_code(effect: &CardEffect) -> String {
                     let maximum = maximum.map_or("None".into(), |amount| {
                         format!("Some(unsafe {{ std::num::NonZeroU8::new_unchecked({amount}) }})")
                     });
-                    format!("{variant} {{ maximum: {maximum} }}")
+                    format!("Selectional(SelectionalEffect::{variant} {{ maximum: {maximum} }})")
                 }
-                DiscardImperium { amount } => with_amount("DiscardImperium", amount),
-                DrawImperium => "DrawImperium".into(),
-                DrawIntrigue => "DrawIntrigue".into(),
+                DiscardImperium { amount } => format!("Selectional(SelectionalEffect::DiscardImperium {{ amount: unsafe {{ std::num::NonZeroU8::new_unchecked({amount}) }} }})"),
+                DrawImperium => return "Effect::DrawImperium".into(),
+                DrawIntrigue => return "Effect::DrawIntrigue".into(),
                 FactionImperiumToHand { zone, faction } => {
-                    format!("FactionImperiumToHand {{ zone: PersonalZone::{zone:?}, faction: crate::game::Faction::{faction:?} }}")
+                    format!("Selectional(SelectionalEffect::FactionImperiumToHand {{ zone: PersonalZone::{zone:?}, faction: crate::game::Faction::{faction:?} }})")
                 }
                 ForEachOpponent { effect } => format!("ForEachOpponent {{ effect: {} }}", effect_list(effect)),
-                MakePersonalImperiumRow => "MakePersonalImperiumRow".into(),
+                MakePersonalImperiumRow => "Selectional(SelectionalEffect::MakePersonalImperiumRow)".into(),
                 May { cost, to } => {
                     let cost = cost
                         .as_deref()
@@ -337,10 +333,14 @@ fn effect_code(effect: &CardEffect) -> String {
                     effect_list(after),
                 ),
                 RecruitAndDeployTroops { amount } => with_amount("RecruitAndDeployTroops", amount),
-                ResolveAll { effects } => format!("ResolveAll({})", effect_list(effects)),
+                LoseTroops { amount, zone } => {
+                    format!("LoseTroops {{ amount: unsafe {{ std::num::NonZeroU8::new_unchecked({amount}) }}, zone: CombatUnitZone::{zone:?} }}")
+                }
+                RecruitTroops { amount } => with_amount("RecruitTroops", amount),
+                ResolveAll { effects } => format!("ResolveAll {{ effects: {} }}", effect_list(effects)),
                 SignetRing => "SignetRing".into(),
-                TheVoice => "TheVoice".into(),
-                TrashImperium => "TrashImperium".into(),
+                TheVoice => "Selectional(SelectionalEffect::TheVoice)".into(),
+                TrashImperium => "Selectional(SelectionalEffect::TrashImperium)".into(),
                 TrashSelf => "TrashSelf".into(),
                 When { condition, effect } => {
                     format!("When {{ condition: {}, effect: {} }}", condition_code(condition), effect_list(effect))
@@ -350,7 +350,7 @@ fn effect_code(effect: &CardEffect) -> String {
             return format!("Effect::Complex(ComplexEffect::{complex})");
         }
     };
-    format!("Effect::Simple(SimpleEffect::{simple})")
+    format!("Effect::{simple}")
 }
 
 #[derive(Deserialize)]
@@ -366,6 +366,7 @@ enum PlacementRule {
     AddAgentIcons { icons: Vec<AgentIcon> },
     IgnoreAgentIcons,
     IgnoreEnemyAgents,
+    IgnoreSelfAgents,
     IgnoreInfluenceRequirement,
     MoveBoardAgent,
     DoubleBaseSpiceProduction,
@@ -573,6 +574,7 @@ fn generate() -> Result<String, String> {
                 }
                 PlacementRule::IgnoreAgentIcons => ("Pre", "IgnoreAgentIcons".into()),
                 PlacementRule::IgnoreEnemyAgents => ("Pre", "IgnoreEnemyAgents".into()),
+                PlacementRule::IgnoreSelfAgents => ("Pre", "IgnoreSelfAgents".into()),
                 PlacementRule::IgnoreInfluenceRequirement => ("Pre", "IgnoreInfluenceRequirement".into()),
                 PlacementRule::MoveBoardAgent => ("Pre", "MoveBoardAgent".into()),
                 PlacementRule::DoubleBaseSpiceProduction => ("Post", "DoubleBaseSpiceProduction".into()),

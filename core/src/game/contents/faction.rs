@@ -1,5 +1,5 @@
 use super::Source;
-use crate::game::engine::effect::{ComplexEffect, Effect, SimpleEffect};
+use crate::game::engine::effect::{ComplexEffect, Effect};
 
 pub(crate) const MAX_INFLUENCE: u8 = 6;
 

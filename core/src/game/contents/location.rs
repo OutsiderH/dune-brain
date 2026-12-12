@@ -3,7 +3,7 @@ use crate::game::{
     contents::Source,
     engine::{
         condition::Condition,
-        effect::{ComplexEffect, Effect, SimpleEffect},
+        effect::{ComplexEffect, Effect},
     },
 };
 

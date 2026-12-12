@@ -3,7 +3,7 @@ use crate::game::{
     AgentIcon, CombatUnitZone, Faction, PersonalZone,
     engine::{
         condition::Condition,
-        effect::{ComplexEffect, Effect, PersistentEffect, SimpleEffect},
+        effect::{ComplexEffect, Effect, SelectionalEffect},
     },
 };
 
@@ -63,6 +63,7 @@ pub enum PrePlacementRule {
     AddAgentIcons(&'static [AgentIcon]),
     IgnoreAgentIcons,
     IgnoreEnemyAgents,
+    IgnoreSelfAgents,
     IgnoreInfluenceRequirement,
     MoveBoardAgent,
 }
