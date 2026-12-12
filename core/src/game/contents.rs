@@ -1,8 +1,8 @@
-pub mod card_like;
-pub mod faction;
-pub mod location;
+pub(crate) mod card_like;
+pub(crate) mod faction;
+pub(crate) mod location;
 
-pub struct Setup {
+pub(crate) struct Setup {
     base_game: BaseGame,
     expansion_components: Vec<ExpansionComponent>,
     commander_skill_sources: Vec<Source>,
@@ -24,13 +24,13 @@ pub struct Setup {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[repr(u8)]
-pub enum BaseGame {
+pub(crate) enum BaseGame {
     DuneImperium,
     DuneImperiumUprising,
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[repr(u8)]
-pub enum ExpansionComponent {
+pub(crate) enum ExpansionComponent {
     RiseOfIxMain,
     ImmortalityMain,
     ImmortalityFamilyAtomic,
@@ -45,7 +45,7 @@ pub enum ExpansionComponent {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum Source {
+pub(crate) enum Source {
     Imperium,
     PromoImperium,
     RiseOfIx,

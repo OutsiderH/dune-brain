@@ -60,7 +60,7 @@ pub(super) fn generate_factions() {
 
     let mut entries = Vec::with_capacity(factions.len());
     let mut metadata =
-        String::from("impl Faction {\n    pub const fn metadata(self) -> &'static FactionMetadata {\n        match self {\n");
+        String::from("impl Faction {\n    pub(crate) const fn metadata(self) -> &'static FactionMetadata {\n        match self {\n");
     for (entry, faction) in data.faction.iter().zip(factions) {
         let FactionEntry {
             id,

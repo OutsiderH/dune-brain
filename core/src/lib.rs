@@ -14,6 +14,6 @@ macro_rules! debug_unreachable {
     }};
 }
 
-pub mod analysis;
-pub mod err;
-pub mod game;
+pub(crate) mod analysis;
+pub(crate) mod err;
+pub(crate) mod game;

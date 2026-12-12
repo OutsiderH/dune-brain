@@ -2,14 +2,14 @@ use crate::err::PlayerNotFound;
 use crate::game::{PlayerSeat, contents::card_like::Imperium};
 
 #[derive(Debug, Clone, Default, PartialEq)]
-pub struct Belief {
-    pub core: CoreBelief,
-    pub uprising_six_players: Option<UprisingSixPlayersBelief>,
+pub(crate) struct Belief {
+    pub(crate) core: CoreBelief,
+    pub(crate) uprising_six_players: Option<UprisingSixPlayersBelief>,
     // TODO feat(p0): intrigue belief
 }
 
 impl Belief {
-    pub fn player(&self, seat: PlayerSeat) -> Result<&CoreZoneBelief, PlayerNotFound> {
+    pub(crate) fn player(&self, seat: PlayerSeat) -> Result<&CoreZoneBelief, PlayerNotFound> {
         let player = match seat {
             PlayerSeat::Player1 | PlayerSeat::Player2 | PlayerSeat::Player3 | PlayerSeat::Player4 => {
                 self.core.players.get(seat as usize)
@@ -22,17 +22,17 @@ impl Belief {
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
-pub struct CoreBelief {
+pub(crate) struct CoreBelief {
     players: Vec<CoreZoneBelief>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
-pub struct UprisingSixPlayersBelief {
+pub(crate) struct UprisingSixPlayersBelief {
     commanders: [CoreZoneBelief; 2],
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
-pub struct CoreZoneBelief {
+pub(crate) struct CoreZoneBelief {
     known_imperium_deck_top: Vec<Imperium>,
     unknown_imperium_deck_count: u8,
     unknown_imperium_hand_count: u8,

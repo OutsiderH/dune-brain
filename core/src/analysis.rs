@@ -1,1 +1,1 @@
-pub mod belief;
+pub(crate) mod belief;

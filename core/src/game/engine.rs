@@ -4,13 +4,13 @@ use crate::game::{
     state::{BaseGameState, CombatRewardRank, GameState, LocationToken, Player, TurnKind},
 };
 
-pub mod condition;
-pub mod effect;
+pub(crate) mod condition;
+pub(crate) mod effect;
 
-use self::effect::{ComplexEffect, Effect, ResolveSelection, SelectionalEffect};
+use self::effect::{ComplexEffect, Effect, ResolveSelection};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Action {
+pub(crate) enum Action {
     PlayIntrigue(Intrigue),
     SendAgent {
         agent_kind: AgentKind,
@@ -30,7 +30,7 @@ pub enum Action {
 }
 
 impl Action {
-    pub fn legal_actions(state: &GameState) -> Box<[Self]> {
+    pub(crate) fn legal_actions(state: &GameState) -> Box<[Self]> {
         let mut result = Vec::new();
         let turn = &state.turn;
         let Player::RegularPlayer(player) = state.player(turn.seat).unwrap() else {
@@ -219,7 +219,7 @@ impl Action {
         result.into_boxed_slice()
     }
 
-    pub fn make_action(self, _state: &mut GameState) {
+    pub(crate) fn make_action(self, _state: &mut GameState) {
         match self {
             Self::PlayIntrigue(_) => {
                 todo!("on intrigue effect implemented")
@@ -233,12 +233,13 @@ impl Action {
     }
 
     fn can_pass(state: &GameState) -> bool {
-        for pending in &state.turn.pending {
+        if state.turn.pending.len() != 1 {
+            return false;
+        }
+        for pending in state.turn.pending.last().into_iter().flatten() {
             let effect = pending.effect;
-            if !matches!(
-                effect,
-                ComplexEffect::May { .. } | ComplexEffect::Selectional(SelectionalEffect::TrashImperium)
-            ) && effect.can_resolve_for(state.turn.seat, state, Some(pending.source)).unwrap()
+            if !matches!(effect, ComplexEffect::May { .. })
+                && effect.can_resolve_for(state.turn.seat, state, Some(pending.source)).unwrap()
             {
                 return false;
             }

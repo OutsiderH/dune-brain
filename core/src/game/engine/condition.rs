@@ -5,7 +5,7 @@ use crate::{err::PlayerNotFound, game::{Faction, PlayerSeat, state::GameState}};
 use super::effect::EffectSource;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum Condition {
+pub(crate) enum Condition {
     Alliance { faction: Faction },
     AnotherFactionInPlay { faction: Faction },
     AnyPlayerHasSwordmaster,
@@ -15,7 +15,7 @@ pub enum Condition {
 }
 
 impl Condition {
-    pub fn evaluate_for(self, seat: PlayerSeat, state: &GameState, source: Option<EffectSource>) -> Result<bool, PlayerNotFound> {
+    pub(crate) fn evaluate_for(self, seat: PlayerSeat, state: &GameState, source: Option<EffectSource>) -> Result<bool, PlayerNotFound> {
         state.player(seat)?;
         Ok(match self {
             Self::Alliance { faction } => {

@@ -8,25 +8,25 @@ use crate::game::{
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct InfluenceRequirement {
-    pub faction: Faction,
-    pub amount: u8,
+pub(crate) struct InfluenceRequirement {
+    pub(crate) faction: Faction,
+    pub(crate) amount: u8,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct EntryOption {
-    pub costs: Option<&'static [Effect]>,
-    pub rewards: &'static [Effect],
+pub(crate) struct EntryOption {
+    pub(crate) costs: Option<&'static [Effect]>,
+    pub(crate) rewards: &'static [Effect],
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct LocationMetadata {
-    pub source: Source,
-    pub display_name: &'static str,
-    pub agent_icon: AgentIcon,
-    pub maker: bool,
-    pub required_influence: Option<InfluenceRequirement>,
-    pub entry_options: &'static [EntryOption],
+pub(crate) struct LocationMetadata {
+    pub(crate) source: Source,
+    pub(crate) display_name: &'static str,
+    pub(crate) agent_icon: AgentIcon,
+    pub(crate) maker: bool,
+    pub(crate) required_influence: Option<InfluenceRequirement>,
+    pub(crate) entry_options: &'static [EntryOption],
 }
 
 include!(concat!(env!("OUT_DIR"), "/location.rs"));

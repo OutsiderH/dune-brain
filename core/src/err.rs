@@ -3,8 +3,8 @@ use std::{error::Error, fmt};
 use crate::game::PlayerSeat;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct PlayerNotFound {
-    pub seat: PlayerSeat,
+pub(crate) struct PlayerNotFound {
+    pub(crate) seat: PlayerSeat,
 }
 
 impl fmt::Display for PlayerNotFound {
@@ -16,8 +16,8 @@ impl fmt::Display for PlayerNotFound {
 impl Error for PlayerNotFound {}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct EffectResolveFailed {
-    pub msg: &'static str,
+pub(crate) struct EffectResolveFailed {
+    pub(crate) msg: &'static str,
 }
 
 impl fmt::Display for EffectResolveFailed {
@@ -29,7 +29,7 @@ impl fmt::Display for EffectResolveFailed {
 impl Error for EffectResolveFailed {}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct StandingTie;
+pub(crate) struct StandingTie;
 
 impl fmt::Display for StandingTie {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {

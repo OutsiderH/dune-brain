@@ -3,24 +3,24 @@ use std::cmp::Ordering;
 use crate::err::StandingTie;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum StandingOrder {
+pub(crate) enum StandingOrder {
     Ahead,
     Behind,
 }
 
 #[derive(Debug, Clone, Copy)]
-pub struct EndgameStanding {
-    pub victory_points: u8,
-    pub forced_tie_break: bool,
-    pub unspent_spice: u8,
-    pub unspent_solari: u8,
-    pub unspent_water: u8,
-    pub troops_in_garrison: u8,
-    pub reveal_order: u8,
+pub(crate) struct EndgameStanding {
+    pub(crate) victory_points: u8,
+    pub(crate) forced_tie_break: bool,
+    pub(crate) unspent_spice: u8,
+    pub(crate) unspent_solari: u8,
+    pub(crate) unspent_water: u8,
+    pub(crate) troops_in_garrison: u8,
+    pub(crate) reveal_order: u8,
 }
 
 impl EndgameStanding {
-    pub fn standing_cmp(&self, other: &Self) -> Result<StandingOrder, StandingTie> {
+    pub(crate) fn standing_cmp(&self, other: &Self) -> Result<StandingOrder, StandingTie> {
         let ordering = self
             .victory_points
             .cmp(&other.victory_points)

@@ -12,22 +12,19 @@ use crate::{
 use super::condition::Condition;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum EffectSource {
+pub(crate) enum EffectSource {
     Imperium { imperium: Imperium },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum EffectKind {
+pub(crate) enum EffectKind {
     Regular,
     Persistent,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum Effect {
-    AdjustInfluence { amount: NonZeroI8, faction: Faction },
+pub(crate) enum Effect {
     DiscountSpiceMustFlow { amount: NonZeroU8 },
-    DrawImperium,
-    DrawIntrigue,
     GainPersuasion { amount: NonZeroU8 },
     GainPersuasionPerFactionInPlay { amount: NonZeroU8, faction: Faction },
     GainSolari { amount: NonZeroU8 },
@@ -35,14 +32,11 @@ pub enum Effect {
     GainStrength { amount: NonZeroU8 },
     GainVictoryPoints { amount: NonZeroU8 },
     GainWater { amount: NonZeroU8 },
-    SpendSolari { amount: NonZeroU8 },
-    SpendSpice { amount: NonZeroU8 },
-    SpendWater { amount: NonZeroU8 },
     Complex(ComplexEffect),
 }
 
 impl Effect {
-    pub const fn kind(self) -> EffectKind {
+    pub(crate) const fn kind(self) -> EffectKind {
         match self {
             Self::DiscountSpiceMustFlow { .. } => EffectKind::Persistent,
             Self::Complex(effect) => effect.kind(),
@@ -57,13 +51,7 @@ impl Effect {
         source: Option<EffectSource>,
     ) -> Result<bool, PlayerNotFound> {
         Ok(match self {
-            Self::AdjustInfluence { amount, faction } => state.faction(*faction).can_adjust_influence(seat, *amount),
             Self::DiscountSpiceMustFlow { .. } => false,
-            Self::DrawImperium => {
-                let core = state.player(seat)?.core();
-                !core.imperium_deck.is_empty() || !core.discard.is_empty()
-            }
-            Self::DrawIntrigue => !state.intrigue_deck.is_empty(),
             Self::GainPersuasionPerFactionInPlay { faction, .. } => state
                 .player(seat)?
                 .core()
@@ -74,9 +62,6 @@ impl Effect {
                 Player::RegularPlayer(_) => true,
                 Player::CommanderPlayer(_) => todo!("commander strength effects"),
             },
-            Self::SpendSolari { amount } => state.player(seat)?.core().solari >= amount.get(),
-            Self::SpendSpice { amount } => state.player(seat)?.core().spice >= amount.get(),
-            Self::SpendWater { amount } => state.player(seat)?.core().water >= amount.get(),
             Self::Complex(effect) => effect.can_resolve_for(seat, state, source)?,
             _ => {
                 state.player(seat)?;
@@ -105,13 +90,19 @@ impl Effect {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum ComplexEffect {
+pub(crate) enum ComplexEffect {
+    AdjustInfluence {
+        amount: NonZeroI8,
+        faction: Faction,
+    },
     AdjustAnyInfluence {
         amount: NonZeroI8,
     },
     AdjustAnyInfluenceBehindOpponent {
         amount: NonZeroU8,
     },
+    DrawImperium,
+    DrawIntrigue,
     ForEachOpponent {
         effect: &'static [Effect],
     },
@@ -131,6 +122,15 @@ pub enum ComplexEffect {
         effects: &'static [Effect],
     },
     SignetRing,
+    SpendSolari {
+        amount: NonZeroU8,
+    },
+    SpendSpice {
+        amount: NonZeroU8,
+    },
+    SpendWater {
+        amount: NonZeroU8,
+    },
     LoseTroops {
         amount: NonZeroU8,
         zone: CombatUnitZone,
@@ -147,7 +147,7 @@ pub enum ComplexEffect {
 }
 
 impl ComplexEffect {
-    pub const fn kind(self) -> EffectKind {
+    pub(crate) const fn kind(self) -> EffectKind {
         match self {
             Self::Selectional(effect) => effect.kind(),
             _ => EffectKind::Regular,
@@ -161,6 +161,7 @@ impl ComplexEffect {
         source: Option<EffectSource>,
     ) -> Result<bool, PlayerNotFound> {
         Ok(match self {
+            Self::AdjustInfluence { amount, faction } => state.faction(*faction).can_adjust_influence(seat, *amount),
             Self::AdjustAnyInfluence { amount } => [
                 Faction::Emperor,
                 Faction::SpacingGuild,
@@ -193,6 +194,11 @@ impl ComplexEffect {
                 }
                 can_resolve
             }
+            Self::DrawImperium => {
+                let core = state.player(seat)?.core();
+                !core.imperium_deck.is_empty() || !core.discard.is_empty()
+            }
+            Self::DrawIntrigue => !state.intrigue_deck.is_empty(),
             Self::ForEachOpponent { effect } => {
                 let mut can_resolve = false;
                 for opponent in state.opponents_seat_clockwise(seat) {
@@ -228,6 +234,9 @@ impl ComplexEffect {
             Self::SignetRing => {
                 Effect::can_resolve_all_for(state.player(seat)?.core().leader.metadata().signet_ring, seat, state, source)?
             }
+            Self::SpendSolari { amount } => state.player(seat)?.core().solari >= amount.get(),
+            Self::SpendSpice { amount } => state.player(seat)?.core().spice >= amount.get(),
+            Self::SpendWater { amount } => state.player(seat)?.core().water >= amount.get(),
             Self::LoseTroops {
                 zone: CombatUnitZone::Supply,
                 ..
@@ -255,7 +264,7 @@ impl ComplexEffect {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum SelectionalEffect {
+pub(crate) enum SelectionalEffect {
     ChooseOne { options: &'static [Effect] },
     DeployTroops { maximum: Option<NonZeroU8> },
     DiscardImperium { amount: NonZeroU8 },
@@ -263,27 +272,23 @@ pub enum SelectionalEffect {
     MakePersonalImperiumRow,
     RetreatTroops { maximum: Option<NonZeroU8> },
     TheVoice,
-    TrashImperium,
+    TrashImperium, // TODO feat(p1): support semi-resolve that cannot pay `cost`
 }
 
 impl SelectionalEffect {
-    pub const fn kind(self) -> EffectKind {
+    pub(crate) const fn kind(self) -> EffectKind {
         match self {
             Self::TheVoice => EffectKind::Persistent,
             _ => EffectKind::Regular,
         }
     }
 
-    pub fn legal_selections_for(
+    pub(crate) fn can_resolve_for(
         &self,
-        _seat: PlayerSeat,
-        _state: &GameState,
-        _source: Option<EffectSource>,
-    ) -> Result<Option<Box<[ResolveSelection]>>, PlayerNotFound> {
-        todo!()
-    }
-
-    fn can_resolve_for(&self, seat: PlayerSeat, state: &GameState, source: Option<EffectSource>) -> Result<bool, PlayerNotFound> {
+        seat: PlayerSeat,
+        state: &GameState,
+        source: Option<EffectSource>,
+    ) -> Result<bool, PlayerNotFound> {
         Ok(match self {
             Self::ChooseOne { options } => {
                 assert!(!options.is_empty(), "ChooseOne requires at least one option");
@@ -296,7 +301,7 @@ impl SelectionalEffect {
                 })?
             }
             Self::DeployTroops { .. } => match state.player(seat)? {
-                Player::RegularPlayer(player) => player.troops_in_garrison > 0,
+                Player::RegularPlayer(_) => true,
                 Player::CommanderPlayer(_) => todo!("commander troop effects"),
             },
             Self::DiscardImperium { .. } => !state.player(seat)?.core().imperium_hand.is_empty(),
@@ -310,7 +315,7 @@ impl SelectionalEffect {
                 cards.iter().any(|card| card.metadata().factions.contains(faction))
             }
             Self::RetreatTroops { .. } => match state.player(seat)? {
-                Player::RegularPlayer(player) => player.troops_in_conflict > 0,
+                Player::RegularPlayer(_) => true,
                 Player::CommanderPlayer(_) => todo!("commander troop effects"),
             },
             _ => {
@@ -319,16 +324,127 @@ impl SelectionalEffect {
             }
         })
     }
+
+    pub(crate) fn legal_selections_for(
+        &self,
+        seat: PlayerSeat,
+        state: &GameState,
+        source: Option<EffectSource>,
+    ) -> Result<Box<[ResolveSelection]>, PlayerNotFound> {
+        let selections = match self {
+            Self::ChooseOne { options } => {
+                let mut selections = Vec::new();
+                for (option_index, effect) in options.iter().enumerate() {
+                    if effect.can_resolve_for(seat, state, source)? {
+                        selections.push(ResolveSelection::ChooseOne { option_index });
+                    }
+                }
+                selections
+            }
+            Self::DeployTroops { maximum } => {
+                let available = match state.player(seat)? {
+                    Player::RegularPlayer(player) => player.troops_in_garrison,
+                    Player::CommanderPlayer(_) => todo!("commander troop effects"),
+                };
+                (0..=maximum.map_or(available, |maximum| maximum.get().min(available)))
+                    .map(|amount| ResolveSelection::DeployTroops { amount })
+                    .collect()
+            }
+            Self::DiscardImperium { .. } => {
+                let mut selections = Vec::new();
+                for &imperium in &state.player(seat)?.core().imperium_hand {
+                    let selection = ResolveSelection::DiscardImperium { imperium };
+                    if !selections.contains(&selection) {
+                        selections.push(selection);
+                    }
+                }
+                selections
+            }
+            Self::FactionImperiumToHand { zone, faction } => {
+                let cards = match zone {
+                    PersonalZone::Deck => &state.player(seat)?.core().imperium_deck,
+                    PersonalZone::Discard => &state.player(seat)?.core().discard,
+                    PersonalZone::Hand => panic!("FactionImperiumToHand cannot take a card from the hand"),
+                    PersonalZone::InPlay => &state.player(seat)?.core().in_play,
+                };
+                let mut selections = Vec::new();
+                for &imperium in cards.iter().filter(|card| card.metadata().factions.contains(faction)) {
+                    let selection = ResolveSelection::FactionImperiumToHand { imperium };
+                    if !selections.contains(&selection) {
+                        selections.push(selection);
+                    }
+                }
+                selections
+            }
+            Self::MakePersonalImperiumRow => {
+                let mut selections = Vec::new();
+                for &imperium in &state.imperium_row {
+                    let selection = ResolveSelection::MakePersonalImperiumRow { imperium };
+                    if !selections.contains(&selection) {
+                        selections.push(selection);
+                    }
+                }
+                selections
+            }
+            Self::RetreatTroops { maximum } => {
+                let available = match state.player(seat)? {
+                    Player::RegularPlayer(player) => player.troops_in_conflict,
+                    Player::CommanderPlayer(_) => todo!("commander troop effects"),
+                };
+                (0..=maximum.map_or(available, |maximum| maximum.get().min(available)))
+                    .map(|amount| ResolveSelection::RetreatTroops { amount })
+                    .collect()
+            }
+            Self::TheVoice => state
+                .locations()
+                .iter()
+                .enumerate()
+                .map(|(location, _)| ResolveSelection::TheVoice { location })
+                .collect(),
+            Self::TrashImperium => {
+                let core = state.player(seat)?.core();
+                let mut selections = vec![ResolveSelection::TrashImperium { selection: None }];
+                for (from, cards) in [
+                    (PersonalZone::Hand, &core.imperium_hand),
+                    (PersonalZone::InPlay, &core.in_play),
+                    (PersonalZone::Discard, &core.discard),
+                ] {
+                    for &imperium in cards {
+                        let selection = ResolveSelection::TrashImperium {
+                            selection: Some(TrashImperiumSelection { from, imperium }),
+                        };
+                        if !selections.contains(&selection) {
+                            selections.push(selection);
+                        }
+                    }
+                }
+                selections
+            }
+        };
+        Ok(selections.into_boxed_slice())
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct PendingEffect {
-    pub effect: &'static ComplexEffect,
-    pub source: EffectSource,
+pub(crate) struct PendingEffect {
+    pub(crate) effect: &'static ComplexEffect,
+    pub(crate) source: EffectSource,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum ResolveSelection {
+pub(crate) struct TrashImperiumSelection {
+    pub(crate) from: PersonalZone,
+    pub(crate) imperium: Imperium,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub(crate) enum ResolveSelection {
     ChooseOne { option_index: usize },
-    TrashImperium { from: PersonalZone, imperium: Imperium },
+    DeployTroops { amount: u8 },
+    DiscardImperium { imperium: Imperium },
+    FactionImperiumToHand { imperium: Imperium },
+    MakePersonalImperiumRow { imperium: Imperium },
+    RetreatTroops { amount: u8 },
+    TheVoice { location: usize },
+    TrashImperium { selection: Option<TrashImperiumSelection> },
 }

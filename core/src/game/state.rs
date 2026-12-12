@@ -1,5 +1,7 @@
 use std::num::NonZeroI8;
 
+use smallvec::SmallVec;
+
 use crate::err::{EffectResolveFailed, PlayerNotFound};
 use crate::game::{
     AgentKind, Faction, Phase, PlayerSeat,
@@ -12,27 +14,27 @@ use crate::game::{
 };
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct GameState {
-    pub round: u8,
-    pub phase: Option<Phase>,
-    pub first_player_token: PlayerSeat,
-    pub revealed_conflict: Option<Conflict>,
-    pub imperium_row: [Imperium; 5],
-    pub imperium_deck: Vec<Imperium>,
-    pub intrigue_deck: Vec<Intrigue>,
+pub(crate) struct GameState {
+    pub(crate) round: u8,
+    pub(crate) phase: Option<Phase>,
+    pub(crate) first_player_token: PlayerSeat,
+    pub(crate) revealed_conflict: Option<Conflict>,
+    pub(crate) imperium_row: [Imperium; 5],
+    pub(crate) imperium_deck: Vec<Imperium>,
+    pub(crate) intrigue_deck: Vec<Intrigue>,
 
-    pub turn: TurnState,
-    pub base_game: BaseGameState,
-    pub tech_board: Option<TechBoardState>,
-    pub immortality_main: Option<ImmortalityMainState>,
-    pub immortality_family_atomic: Option<ImmortalityFamilyAtomicState>,
-    pub uprising_choam_module: Option<UprisingChoamModuleState>,
-    pub uprising_six_players: Option<UprisingSixPlayersState>,
-    pub bloodlines_main: Option<BloodlinesMainState>,
-    pub conspiracy_main: Option<ConspiracyMainState>,
-    pub conspiracy_stoneburner: Option<ConspiracyStoneburnerState>,
-    pub conspiracy_imperial_edict: Option<ConspiracyImperialEdictState>,
-    pub conspiracy_overthrow: Option<ConspiracyOverthrowState>,
+    pub(crate) turn: TurnState,
+    pub(crate) base_game: BaseGameState,
+    pub(crate) tech_board: Option<TechBoardState>,
+    pub(crate) immortality_main: Option<ImmortalityMainState>,
+    pub(crate) immortality_family_atomic: Option<ImmortalityFamilyAtomicState>,
+    pub(crate) uprising_choam_module: Option<UprisingChoamModuleState>,
+    pub(crate) uprising_six_players: Option<UprisingSixPlayersState>,
+    pub(crate) bloodlines_main: Option<BloodlinesMainState>,
+    pub(crate) conspiracy_main: Option<ConspiracyMainState>,
+    pub(crate) conspiracy_stoneburner: Option<ConspiracyStoneburnerState>,
+    pub(crate) conspiracy_imperial_edict: Option<ConspiracyImperialEdictState>,
+    pub(crate) conspiracy_overthrow: Option<ConspiracyOverthrowState>,
 
     players: [Option<Player>; 4],
     factions: [FactionState; 4],
@@ -40,7 +42,7 @@ pub struct GameState {
 }
 
 impl GameState {
-    pub fn player(&self, seat: PlayerSeat) -> Result<&Player, PlayerNotFound> {
+    pub(crate) fn player(&self, seat: PlayerSeat) -> Result<&Player, PlayerNotFound> {
         match seat {
             PlayerSeat::Player1 | PlayerSeat::Player2 | PlayerSeat::Player3 | PlayerSeat::Player4 => {
                 self.players[seat as usize].as_ref()
@@ -66,7 +68,7 @@ impl GameState {
         .ok_or(PlayerNotFound { seat })
     }
 
-    pub fn players(&self) -> impl Iterator<Item = &Player> + '_ {
+    pub(crate) fn players(&self) -> impl Iterator<Item = &Player> + '_ {
         PlayerSeat::BY_INDEX.into_iter().filter_map(|seat| self.player(seat).ok())
     }
 
@@ -98,7 +100,7 @@ impl GameState {
             .filter(|&seat| self.player(seat).is_ok())
     }
 
-    pub fn faction(&self, faction: Faction) -> &FactionState {
+    pub(crate) fn faction(&self, faction: Faction) -> &FactionState {
         &self.factions[faction as usize]
     }
 
@@ -106,83 +108,83 @@ impl GameState {
         &mut self.factions[faction as usize]
     }
 
-    pub fn location(&self, metadata: &LocationMetadata) -> Option<&LocationState> {
+    pub(crate) fn location(&self, metadata: &LocationMetadata) -> Option<&LocationState> {
         self.locations().iter().find(|location| location.metadata() == metadata)
     }
 
-    pub fn locations(&self) -> &[LocationState] {
+    pub(crate) fn locations(&self) -> &[LocationState] {
         &self.locations
     }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct TurnState {
-    pub seat: PlayerSeat,
-    pub kind: TurnKind,
-    pub pending: Vec<PendingEffect>,
+pub(crate) struct TurnState {
+    pub(crate) seat: PlayerSeat,
+    pub(crate) kind: TurnKind,
+    pub(crate) pending: SmallVec<[Vec<PendingEffect>; 2]>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub enum BaseGameState {
+pub(crate) enum BaseGameState {
     DuneImperium(DuneImperiumState),
     DuneImperiumUprising(DuneImperiumUprisingState),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct DuneImperiumState {
-    pub mentat_ownership: Option<PlayerSeat>,
+pub(crate) struct DuneImperiumState {
+    pub(crate) mentat_ownership: Option<PlayerSeat>,
 
-    pub remaining_foldspace: u8,
-    pub remaining_arrakis_liaison: u8,
-    pub remaining_the_spice_must_flow: u8,
+    pub(crate) remaining_foldspace: u8,
+    pub(crate) remaining_arrakis_liaison: u8,
+    pub(crate) remaining_the_spice_must_flow: u8,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct DuneImperiumUprisingState;
+pub(crate) struct DuneImperiumUprisingState;
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub enum TechBoardState {
+pub(crate) enum TechBoardState {
     RiseOfIxMain(RiseOfIxMainState),
     BloodlinesIxianEmbassy(BloodlinesIxianEmbassyState),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct RiseOfIxMainState;
+pub(crate) struct RiseOfIxMainState;
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct BloodlinesIxianEmbassyState;
+pub(crate) struct BloodlinesIxianEmbassyState;
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct ImmortalityMainState;
+pub(crate) struct ImmortalityMainState;
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct ImmortalityFamilyAtomicState;
+pub(crate) struct ImmortalityFamilyAtomicState;
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct UprisingChoamModuleState;
+pub(crate) struct UprisingChoamModuleState;
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct UprisingSixPlayersState {
+pub(crate) struct UprisingSixPlayersState {
     commanders: [Player; 2],
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct BloodlinesMainState;
+pub(crate) struct BloodlinesMainState;
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct ConspiracyMainState;
+pub(crate) struct ConspiracyMainState;
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct ConspiracyStoneburnerState;
+pub(crate) struct ConspiracyStoneburnerState;
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct ConspiracyImperialEdictState;
+pub(crate) struct ConspiracyImperialEdictState;
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct ConspiracyOverthrowState;
+pub(crate) struct ConspiracyOverthrowState;
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub enum TurnKind {
+pub(crate) enum TurnKind {
     PlayerTurnBegin,
     AgentTurn {
         agent_kind: AgentKind,
@@ -201,7 +203,7 @@ pub enum TurnKind {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum CombatRewardRank {
+pub(crate) enum CombatRewardRank {
     First,
     Second,
     Third,
@@ -209,13 +211,13 @@ pub enum CombatRewardRank {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub enum Player {
+pub(crate) enum Player {
     RegularPlayer(RegularPlayer),
     CommanderPlayer(CommanderPlayer),
 }
 
 impl Player {
-    pub fn core(&self) -> &PlayerCore {
+    pub(crate) fn core(&self) -> &PlayerCore {
         match self {
             Self::RegularPlayer(player) => &player.core,
             Self::CommanderPlayer(player) => &player.core,
@@ -224,58 +226,58 @@ impl Player {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct RegularPlayer {
-    pub core: PlayerCore,
+pub(crate) struct RegularPlayer {
+    pub(crate) core: PlayerCore,
 
-    pub troops_in_supply: u8,
-    pub troops_in_garrison: u8,
-    pub troops_in_conflict: u8,
+    pub(crate) troops_in_supply: u8,
+    pub(crate) troops_in_garrison: u8,
+    pub(crate) troops_in_conflict: u8,
 
-    pub extra_strength: u8,
+    pub(crate) extra_strength: u8,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct CommanderPlayer {
-    pub core: PlayerCore,
+pub(crate) struct CommanderPlayer {
+    pub(crate) core: PlayerCore,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct PlayerCore {
-    pub leader: Leader,
-    pub extra_vp: u8,
-    pub high_council: bool,
-    pub sword_master: bool,
-    pub available_agents: Vec<AgentKind>,
+pub(crate) struct PlayerCore {
+    pub(crate) leader: Leader,
+    pub(crate) extra_vp: u8,
+    pub(crate) high_council: bool,
+    pub(crate) sword_master: bool,
+    pub(crate) available_agents: Vec<AgentKind>,
 
-    pub spice: u8,
-    pub water: u8,
-    pub solari: u8,
+    pub(crate) spice: u8,
+    pub(crate) water: u8,
+    pub(crate) solari: u8,
 
-    pub imperium_deck: Vec<Imperium>,
-    pub imperium_hand: Vec<Imperium>,
-    pub imperium_sink: Vec<Imperium>,
-    pub intrigue_hand: Vec<Intrigue>,
-    pub in_play: Vec<Imperium>,
-    pub discard: Vec<Imperium>,
-    pub personal_imperium_row: Vec<Imperium>,
+    pub(crate) imperium_deck: Vec<Imperium>,
+    pub(crate) imperium_hand: Vec<Imperium>,
+    pub(crate) imperium_sink: Vec<Imperium>,
+    pub(crate) intrigue_hand: Vec<Intrigue>,
+    pub(crate) in_play: Vec<Imperium>,
+    pub(crate) discard: Vec<Imperium>,
+    pub(crate) personal_imperium_row: Vec<Imperium>,
 
-    pub persuasion: u8,
-    pub persuasion_spent: u8,
+    pub(crate) persuasion: u8,
+    pub(crate) persuasion_spent: u8,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct FactionState {
+pub(crate) struct FactionState {
     metadata: &'static FactionMetadata,
     influence_track: [u8; 4],
-    pub alliance_token: Option<PlayerSeat>,
+    pub(crate) alliance_token: Option<PlayerSeat>,
 }
 
 impl FactionState {
-    pub const fn metadata(&self) -> &'static FactionMetadata {
+    pub(crate) const fn metadata(&self) -> &'static FactionMetadata {
         self.metadata
     }
 
-    pub fn influence(&self, seat: PlayerSeat) -> Result<u8, PlayerNotFound> {
+    pub(crate) fn influence(&self, seat: PlayerSeat) -> Result<u8, PlayerNotFound> {
         self.influence_track.get(seat as usize).copied().ok_or(PlayerNotFound { seat })
     }
 
@@ -317,20 +319,20 @@ impl FactionState {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct LocationState {
+pub(crate) struct LocationState {
     metadata: &'static LocationMetadata,
-    pub tokens: Vec<LocationToken>,
-    pub extra_spice: u8,
-    pub controller: Option<PlayerSeat>,
+    pub(crate) tokens: Vec<LocationToken>,
+    pub(crate) extra_spice: u8,
+    pub(crate) controller: Option<PlayerSeat>,
 }
 
 impl LocationState {
-    pub const fn metadata(&self) -> &'static LocationMetadata {
+    pub(crate) const fn metadata(&self) -> &'static LocationMetadata {
         self.metadata
     }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum LocationToken {
+pub(crate) enum LocationToken {
     Agent { seat: PlayerSeat, kind: AgentKind },
 }

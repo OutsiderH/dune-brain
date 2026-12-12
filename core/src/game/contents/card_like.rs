@@ -8,7 +8,7 @@ use crate::game::{
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum IntrigueKind {
+pub(crate) enum IntrigueKind {
     Plot,
     Combat,
     CombatWin,
@@ -16,50 +16,50 @@ pub enum IntrigueKind {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum AcquireCost {
+pub(crate) enum AcquireCost {
     Persuasion(u8),
     Specimens(u8),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct ImperiumMetadata {
-    pub source: Source,
-    pub factions: &'static [Faction],
-    pub agent_icons: &'static [AgentIcon],
-    pub placement_rules: &'static [Placement],
-    pub acquire_cost: Option<AcquireCost>,
-    pub acquire_effects: &'static [Effect],
-    pub agent_effects: &'static [Effect],
-    pub reveal_effects: &'static [Effect],
+pub(crate) struct ImperiumMetadata {
+    pub(crate) source: Source,
+    pub(crate) factions: &'static [Faction],
+    pub(crate) agent_icons: &'static [AgentIcon],
+    pub(crate) placement_rules: &'static [Placement],
+    pub(crate) acquire_cost: Option<AcquireCost>,
+    pub(crate) acquire_effects: &'static [Effect],
+    pub(crate) agent_effects: &'static [Effect],
+    pub(crate) reveal_effects: &'static [Effect],
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct IntrigueMetadata {
-    pub source: Source,
-    pub kind: &'static [IntrigueKind],
+pub(crate) struct IntrigueMetadata {
+    pub(crate) source: Source,
+    pub(crate) kind: &'static [IntrigueKind],
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct LeaderMetadata {
-    pub source: Source,
-    pub signet_ring: &'static [Effect],
+pub(crate) struct LeaderMetadata {
+    pub(crate) source: Source,
+    pub(crate) signet_ring: &'static [Effect],
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct Placement {
-    pub condition: Option<Condition>,
-    pub modifier: PlacementRule,
+pub(crate) struct Placement {
+    pub(crate) condition: Option<Condition>,
+    pub(crate) modifier: PlacementRule,
 }
 
 // TODO feat(p5): uniform as `Effect`
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum PlacementRule {
+pub(crate) enum PlacementRule {
     Pre(PrePlacementRule),
     Post(PostPlacementRule),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum PrePlacementRule {
+pub(crate) enum PrePlacementRule {
     AddAgentIcons(&'static [AgentIcon]),
     IgnoreAgentIcons,
     IgnoreEnemyAgents,
@@ -69,7 +69,7 @@ pub enum PrePlacementRule {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum PostPlacementRule {
+pub(crate) enum PostPlacementRule {
     DoubleBaseSpiceProduction,
     DoubleLocationInfluence,
 }

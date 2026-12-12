@@ -1,11 +1,11 @@
-pub mod contents;
-pub mod engine;
-pub mod scoring;
-pub mod state;
+pub(crate) mod contents;
+pub(crate) mod engine;
+pub(crate) mod scoring;
+pub(crate) mod state;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[repr(u8)]
-pub enum Phase {
+pub(crate) enum Phase {
     RoundStart,
     PlayerTurns,
     Combat,
@@ -13,7 +13,7 @@ pub enum Phase {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[repr(u8)]
-pub enum PlayerSeat {
+pub(crate) enum PlayerSeat {
     Player1,
     Player2,
     Player3,
@@ -34,7 +34,7 @@ impl PlayerSeat {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum Faction {
+pub(crate) enum Faction {
     Emperor,
     SpacingGuild,
     BeneGesserit,
@@ -42,7 +42,7 @@ pub enum Faction {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum AgentIcon {
+pub(crate) enum AgentIcon {
     Emperor,
     SpacingGuild,
     BeneGesserit,
@@ -60,7 +60,7 @@ pub enum AgentIcon {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum PersonalZone {
+pub(crate) enum PersonalZone {
     Deck,
     Hand,
     InPlay,
@@ -68,14 +68,14 @@ pub enum PersonalZone {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum CombatUnitZone {
+pub(crate) enum CombatUnitZone {
     Conflict,
     Garrison,
     Supply,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum AgentKind {
+pub(crate) enum AgentKind {
     Regular,
     CommanderLhs,
     CommanderRhs,
@@ -83,7 +83,7 @@ pub enum AgentKind {
 }
 
 impl AgentIcon {
-    pub const fn infiltration_icon(self) -> Self {
+    pub(crate) const fn infiltration_icon(self) -> Self {
         match self {
             Self::Emperor => Self::EmperorInfiltration,
             Self::SpacingGuild => Self::SpacingGuildInfiltration,
@@ -96,7 +96,7 @@ impl AgentIcon {
         }
     }
 
-    pub const fn base_icon(self) -> Self {
+    pub(crate) const fn base_icon(self) -> Self {
         match self {
             Self::EmperorInfiltration => Self::Emperor,
             Self::SpacingGuildInfiltration => Self::SpacingGuild,

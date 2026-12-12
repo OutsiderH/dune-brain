@@ -78,7 +78,7 @@ pub(super) fn generate_locations() {
     let mut entries = Vec::with_capacity(locations.len());
     let mut previous_key = None;
     let mut metadata = String::from(
-        "impl Location {\n    pub const fn metadata(self) -> &'static LocationMetadata {\n        match self {\n",
+        "impl Location {\n    pub(crate) const fn metadata(self) -> &'static LocationMetadata {\n        match self {\n",
     );
     for (index, location) in locations.iter().enumerate() {
         let id = location.id;
@@ -160,9 +160,18 @@ fn effect_list(effects: &[LocationEffect]) -> String {
                 .unwrap();
                 continue;
             }
-            LocationEffect::SpendSolari { amount } => ("SpendSolari", amount),
-            LocationEffect::SpendSpice { amount } => ("SpendSpice", amount),
-            LocationEffect::SpendWater { amount } => ("SpendWater", amount),
+            LocationEffect::SpendSolari { amount } => {
+                write!(output, "Effect::Complex(ComplexEffect::SpendSolari {{ amount: unsafe {{ std::num::NonZeroU8::new_unchecked({amount}) }} }}), ").unwrap();
+                continue;
+            }
+            LocationEffect::SpendSpice { amount } => {
+                write!(output, "Effect::Complex(ComplexEffect::SpendSpice {{ amount: unsafe {{ std::num::NonZeroU8::new_unchecked({amount}) }} }}), ").unwrap();
+                continue;
+            }
+            LocationEffect::SpendWater { amount } => {
+                write!(output, "Effect::Complex(ComplexEffect::SpendWater {{ amount: unsafe {{ std::num::NonZeroU8::new_unchecked({amount}) }} }}), ").unwrap();
+                continue;
+            }
         };
         write!(
             output,

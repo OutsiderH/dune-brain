@@ -261,11 +261,6 @@ fn effect_code(effect: &CardEffect) -> String {
         format!("{variant} {{ amount: unsafe {{ std::num::NonZeroU8::new_unchecked({amount}) }} }}")
     };
     let simple = match effect {
-        AdjustInfluence { amount, faction } => {
-            format!(
-                "AdjustInfluence {{ amount: unsafe {{ std::num::NonZeroI8::new_unchecked({amount}) }}, faction: crate::game::Faction::{faction:?} }}"
-            )
-        }
         DiscountSpiceMustFlow { amount } => {
             let effect = with_amount("DiscountSpiceMustFlow", amount);
             return format!("Effect::{effect}");
@@ -281,11 +276,13 @@ fn effect_code(effect: &CardEffect) -> String {
         GainStrength { amount } => with_amount("GainStrength", amount),
         GainVictoryPoints { amount } => with_amount("GainVictoryPoints", amount),
         GainWater { amount } => with_amount("GainWater", amount),
-        SpendSolari { amount } => with_amount("SpendSolari", amount),
-        SpendSpice { amount } => with_amount("SpendSpice", amount),
-        SpendWater { amount } => with_amount("SpendWater", amount),
         _ => {
             let complex = match effect {
+                AdjustInfluence { amount, faction } => {
+                    format!(
+                        "AdjustInfluence {{ amount: unsafe {{ std::num::NonZeroI8::new_unchecked({amount}) }}, faction: crate::game::Faction::{faction:?} }}"
+                    )
+                }
                 AdjustAnyInfluence { amount } => {
                     format!("AdjustAnyInfluence {{ amount: unsafe {{ std::num::NonZeroI8::new_unchecked({amount}) }} }}")
                 }
@@ -310,8 +307,8 @@ fn effect_code(effect: &CardEffect) -> String {
                     format!("Selectional(SelectionalEffect::{variant} {{ maximum: {maximum} }})")
                 }
                 DiscardImperium { amount } => format!("Selectional(SelectionalEffect::DiscardImperium {{ amount: unsafe {{ std::num::NonZeroU8::new_unchecked({amount}) }} }})"),
-                DrawImperium => return "Effect::DrawImperium".into(),
-                DrawIntrigue => return "Effect::DrawIntrigue".into(),
+                DrawImperium => "DrawImperium".into(),
+                DrawIntrigue => "DrawIntrigue".into(),
                 FactionImperiumToHand { zone, faction } => {
                     format!("Selectional(SelectionalEffect::FactionImperiumToHand {{ zone: PersonalZone::{zone:?}, faction: crate::game::Faction::{faction:?} }})")
                 }
@@ -336,6 +333,9 @@ fn effect_code(effect: &CardEffect) -> String {
                 RecruitTroops { amount } => with_amount("RecruitTroops", amount),
                 ResolveAll { effects } => format!("ResolveAll {{ effects: {} }}", effect_list(effects)),
                 SignetRing => "SignetRing".into(),
+                SpendSolari { amount } => with_amount("SpendSolari", amount),
+                SpendSpice { amount } => with_amount("SpendSpice", amount),
+                SpendWater { amount } => with_amount("SpendWater", amount),
                 TheVoice => "Selectional(SelectionalEffect::TheVoice)".into(),
                 TrashImperium => "Selectional(SelectionalEffect::TrashImperium)".into(),
                 TrashSelf => "TrashSelf".into(),
@@ -561,7 +561,7 @@ fn generate() -> Result<String, String> {
         write_enum(&mut output, name, &entries)?;
     }
     writeln!(output, "impl Imperium {{").unwrap();
-    writeln!(output, "    pub const fn metadata(self) -> &'static ImperiumMetadata {{").unwrap();
+    writeln!(output, "    pub(crate) const fn metadata(self) -> &'static ImperiumMetadata {{").unwrap();
     writeln!(output, "        match self {{").unwrap();
     for (variant, source, icons, placement_rules, cost, factions, acquire_effects, agent_effects, reveal_effects) in
         imperium_metadata.into_values()
@@ -618,7 +618,7 @@ fn generate() -> Result<String, String> {
     }
     writeln!(output, "        }}\n    }}\n}}").unwrap();
     writeln!(output, "\nimpl Intrigue {{").unwrap();
-    writeln!(output, "    pub const fn metadata(self) -> &'static IntrigueMetadata {{").unwrap();
+    writeln!(output, "    pub(crate) const fn metadata(self) -> &'static IntrigueMetadata {{").unwrap();
     writeln!(output, "        match self {{").unwrap();
     for (variant, source, kinds) in intrigue_metadata.into_values() {
         let source = source_variant(&source);
@@ -629,7 +629,7 @@ fn generate() -> Result<String, String> {
     }
     writeln!(output, "        }}\n    }}\n}}").unwrap();
     writeln!(output, "\nimpl Leader {{").unwrap();
-    writeln!(output, "    pub const fn metadata(self) -> &'static LeaderMetadata {{").unwrap();
+    writeln!(output, "    pub(crate) const fn metadata(self) -> &'static LeaderMetadata {{").unwrap();
     writeln!(output, "        match self {{").unwrap();
     for (variant, source, signet_ring) in leader_metadata.into_values() {
         let source = source_variant(&source);
@@ -644,7 +644,7 @@ fn generate() -> Result<String, String> {
 
 pub(super) fn write_enum(output: &mut String, name: &str, entries: &[(u16, String)]) -> Result<(), String> {
     writeln!(output, "#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]").unwrap();
-    writeln!(output, "pub enum {name} {{").unwrap();
+    writeln!(output, "pub(crate) enum {name} {{").unwrap();
     let mut variants = BTreeSet::new();
     let mut previous_id = None::<u16>;
     for &(id, ref variant) in entries {
