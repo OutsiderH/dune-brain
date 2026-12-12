@@ -167,6 +167,7 @@ impl SelectionalEffect {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct PendingEffect {
     pub effect: &'static ComplexEffect,
+    pub source: EffectSource,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

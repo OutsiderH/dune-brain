@@ -238,7 +238,7 @@ impl Action {
             if !matches!(
                 effect,
                 ComplexEffect::May { .. } | ComplexEffect::Selectional(SelectionalEffect::TrashImperium)
-            ) && effect.can_resolve_for(state.turn.seat, state, None).unwrap()
+            ) && effect.can_resolve_for(state.turn.seat, state, Some(pending.source)).unwrap()
             {
                 return false;
             }
