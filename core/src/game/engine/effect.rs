@@ -61,7 +61,7 @@ impl Effect {
         }
     }
 
-    pub(super) fn can_resolve_all(
+    pub(crate) fn can_resolve_all_for(
         effects: &[Self],
         seat: PlayerSeat,
         state: &GameState,
@@ -282,7 +282,7 @@ impl ComplexEffect {
                 {
                     return Ok(false);
                 }
-                Effect::can_resolve_all(to, seat, state, source)?
+                Effect::can_resolve_all_for(to, seat, state, source)?
             }
             Self::Override { before, condition, after } => {
                 let effects = if condition.evaluate_for(seat, state, source) {
@@ -290,20 +290,19 @@ impl ComplexEffect {
                 } else {
                     before
                 };
-                Effect::can_resolve_all(effects, seat, state, source)?
+                Effect::can_resolve_all_for(effects, seat, state, source)?
             }
             Self::RecruitAndDeployTroops { amount } => SimpleEffect::RecruitTroops { amount: *amount }.can_resolve_for(seat, state)?,
             Self::ResolveAll(effects) => {
                 assert!(!effects.is_empty(), "ResolveAll requires at least one effect");
-                Effect::can_resolve_all(effects, seat, state, source)?
+                Effect::can_resolve_all_for(effects, seat, state, source)?
             }
             Self::RetreatTroops { .. } => match state.player(seat)? {
                 Player::RegularPlayer(player) => player.troops_in_conflict > 0,
                 Player::CommanderPlayer(_) => todo!("commander troop effects"),
             },
             Self::SignetRing => {
-                let effects = state.player(seat)?.core().leader.metadata().signet_ring;
-                !effects.is_empty() && Effect::can_resolve_all(effects, seat, state, source)?
+                Effect::can_resolve_all_for(state.player(seat)?.core().leader.metadata().signet_ring, seat, state, source)?
             }
             Self::TrashImperium => {
                 let core = state.player(seat)?.core();
@@ -317,7 +316,7 @@ impl ComplexEffect {
                 in_play && state.player(seat)?.core().in_play.contains(&card)
             }
             Self::When { condition, effect } => {
-                !condition.evaluate_for(seat, state, source) || Effect::can_resolve_all(effect, seat, state, source)?
+                !condition.evaluate_for(seat, state, source) || Effect::can_resolve_all_for(effect, seat, state, source)?
             }
             _ => true,
         })

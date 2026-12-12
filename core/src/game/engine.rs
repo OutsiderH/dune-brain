@@ -1,9 +1,6 @@
-use crate::{
-    err::PlayerNotFound,
-    game::{
-        contents::card_like::{AcquireCost, Imperium, Intrigue, IntrigueKind, PlacementRule, PrePlacementRule},
-        state::{BaseGameState, CombatRewardRank, GameState, LocationToken, Player, TurnKind},
-    },
+use crate::game::{
+    contents::card_like::{AcquireCost, Imperium, Intrigue, IntrigueKind, PlacementRule, PrePlacementRule},
+    state::{BaseGameState, CombatRewardRank, GameState, LocationToken, Player, TurnKind},
 };
 
 pub mod condition;
@@ -31,10 +28,10 @@ pub enum Action {
 }
 
 impl Action {
-    pub fn legal_actions(state: &GameState) -> Result<Box<[Self]>, PlayerNotFound> {
+    pub fn legal_actions(state: &GameState) -> Box<[Self]> {
         let mut result = Vec::new();
         let turn = &state.turn;
-        let Player::RegularPlayer(player) = state.player(turn.seat)? else {
+        let Player::RegularPlayer(player) = state.player(turn.seat).unwrap() else {
             todo!("commander actions are not implemented")
         };
         let core = &player.core;
@@ -115,7 +112,7 @@ impl Action {
                                 let metadata = location.metadata();
                                 if !ignore_influence_requirement
                                     && let Some(requirement) = metadata.required_influence
-                                    && state.faction(requirement.faction).influence(turn.seat)? < requirement.amount
+                                    && state.faction(requirement.faction).influence(turn.seat).unwrap() < requirement.amount
                                 {
                                     continue;
                                 }
@@ -143,7 +140,7 @@ impl Action {
                                 }
                                 for (option_index, option) in metadata.entry_options.iter().enumerate() {
                                     if let Some(costs) = option.costs
-                                        && !Effect::can_resolve_all(costs, turn.seat, state, None)?
+                                        && !Effect::can_resolve_all_for(costs, turn.seat, state, None).unwrap()
                                     {
                                         continue;
                                     }
@@ -202,11 +199,11 @@ impl Action {
             _ => (),
         }
 
-        if Self::can_pass(state)? {
+        if Self::can_pass(state) {
             result.push(Self::Pass);
         }
 
-        Ok(result.into_boxed_slice())
+        result.into_boxed_slice()
     }
 
     pub fn make_action(self, _state: &mut GameState) {
@@ -222,15 +219,15 @@ impl Action {
         }
     }
 
-    fn can_pass(state: &GameState) -> Result<bool, PlayerNotFound> {
+    fn can_pass(state: &GameState) -> bool {
         for pending in &state.turn.pending {
             let effect = pending.effect;
             if !matches!(effect, ComplexEffect::May { .. } | ComplexEffect::TrashImperium)
-                && effect.can_resolve_for(state.turn.seat, state, pending.source)?
+                && effect.can_resolve_for(state.turn.seat, state, pending.source).unwrap()
             {
-                return Ok(false);
+                return false;
             }
         }
-        Ok(true)
+        true
     }
 }
