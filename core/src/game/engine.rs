@@ -1,5 +1,7 @@
+use smallvec::SmallVec;
+
 use crate::game::{
-    AgentKind,
+    AgentIcon, AgentKind, PersonalZone,
     contents::card_like::{AcquireCost, Imperium, Intrigue, IntrigueKind, PlacementRule, PrePlacementRule},
     state::{BaseGameState, CombatRewardRank, GameState, LocationToken, Player, TurnKind},
 };
@@ -48,15 +50,11 @@ impl Action {
         };
 
         if let Some(intrigue_kind) = intrigue_kind {
-            for &intrigue in &core.intrigue_hand {
-                if !intrigue.metadata().kind.contains(&intrigue_kind) {
+            for (index, &intrigue) in core.intrigue_hand.iter().enumerate() {
+                if !intrigue.metadata().kind.contains(&intrigue_kind) || core.intrigue_hand[..index].contains(&intrigue) {
                     continue;
                 }
-                let action = Self::PlayIntrigue(intrigue);
-                if result.contains(&action) {
-                    continue;
-                }
-                result.push(action);
+                result.push(Self::PlayIntrigue(intrigue));
             }
         }
 
@@ -66,15 +64,29 @@ impl Action {
                     BaseGameState::DuneImperium(_) => {
                         let available_agents = &core.available_agents;
 
-                        let mut sources_with_board_agents: Option<Vec<(Option<usize>, AgentKind)>> = None;
-                        for &imperium in &core.imperium_hand {
+                        let locations = state.locations();
+                        let mut board_agents: Option<SmallVec<[(usize, AgentKind); 4]>> = None;
+                        let mut occupancy: Option<SmallVec<[(bool, bool); 32]>> = None;
+                        for (index, imperium) in core.imperiums_in(PersonalZone::Hand).enumerate() {
+                            if core.imperiums_in(PersonalZone::Hand).take(index).any(|card| card == imperium) {
+                                continue;
+                            }
+                            let metadata = imperium.metadata();
                             let mut move_board_agent = false;
                             let mut ignore_agent_icons = false;
                             let mut ignore_enemy_agents = false;
                             let mut ignore_self_agents = false;
                             let mut ignore_influence_requirement = false;
-                            let mut added_icons = Vec::new();
-                            for rule in imperium.metadata().placement_rules {
+                            let mut base_icons = 0u16;
+                            let mut exact_icons = 0u16;
+                            let mut add_icon = |icon: AgentIcon| {
+                                base_icons |= 1u16 << icon.base_icon() as u8;
+                                exact_icons |= 1u16 << icon as u8;
+                            };
+                            for &icon in metadata.agent_icons {
+                                add_icon(icon);
+                            }
+                            for rule in metadata.placement_rules {
                                 let PlacementRule::Pre(modifier) = rule.modifier else {
                                     continue;
                                 };
@@ -85,7 +97,11 @@ impl Action {
                                     continue;
                                 }
                                 match modifier {
-                                    PrePlacementRule::AddAgentIcons(icons) => added_icons.extend_from_slice(icons),
+                                    PrePlacementRule::AddAgentIcons(icons) => {
+                                        for &icon in icons {
+                                            add_icon(icon);
+                                        }
+                                    }
                                     PrePlacementRule::IgnoreAgentIcons => ignore_agent_icons = true,
                                     PrePlacementRule::IgnoreEnemyAgents => ignore_enemy_agents = true,
                                     PrePlacementRule::IgnoreSelfAgents => ignore_self_agents = true,
@@ -93,31 +109,41 @@ impl Action {
                                     PrePlacementRule::MoveBoardAgent => move_board_agent = true,
                                 }
                             }
-                            let sources: Vec<(Option<usize>, AgentKind)> = if move_board_agent {
-                                sources_with_board_agents
+                            let movable_agents: &[(usize, AgentKind)] = if move_board_agent {
+                                board_agents
                                     .get_or_insert_with(|| {
-                                        state
-                                            .locations()
+                                        locations
                                             .iter()
                                             .enumerate()
                                             .flat_map(|(index, location)| {
                                                 location.tokens.iter().filter_map(move |token| match token {
-                                                    LocationToken::Agent { seat, kind } if *seat == turn.seat => {
-                                                        Some((Some(index), *kind))
-                                                    }
+                                                    LocationToken::Agent { seat, kind } if *seat == turn.seat => Some((index, *kind)),
                                                     _ => None,
                                                 })
                                             })
-                                            .chain(available_agents.iter().copied().map(|kind| (None, kind)))
-                                            .collect::<Vec<_>>()
+                                            .collect()
                                     })
-                                    .clone()
+                                    .as_slice()
                             } else if !available_agents.is_empty() {
-                                available_agents.iter().copied().map(|kind| (None, kind)).collect()
+                                &[]
                             } else {
                                 continue;
                             };
-                            for (location_index, location) in state.locations().iter().enumerate() {
+                            let occupancy = occupancy.get_or_insert_with(|| {
+                                locations
+                                    .iter()
+                                    .map(|location| {
+                                        let mut has_self_agent = false;
+                                        let mut has_enemy_agent = false;
+                                        for LocationToken::Agent { seat, .. } in &location.tokens {
+                                            has_self_agent |= *seat == turn.seat;
+                                            has_enemy_agent |= *seat != turn.seat;
+                                        }
+                                        (has_self_agent, has_enemy_agent)
+                                    })
+                                    .collect()
+                            });
+                            for (location_index, location) in locations.iter().enumerate() {
                                 let metadata = location.metadata();
                                 if !ignore_influence_requirement
                                     && let Some(requirement) = metadata.required_influence
@@ -125,28 +151,18 @@ impl Action {
                                 {
                                     continue;
                                 }
-                                let has_self_agent = location
-                                    .tokens
-                                    .iter()
-                                    .any(|token| matches!(token, LocationToken::Agent { seat, .. } if *seat == turn.seat));
+                                let (has_self_agent, has_enemy_agent) = occupancy[location_index];
                                 if has_self_agent && !ignore_self_agents {
                                     continue;
                                 }
-                                let sources = sources.clone();
-                                let requires_infiltration = !ignore_enemy_agents
-                                    && location
-                                        .tokens
-                                        .iter()
-                                        .any(|token| matches!(token, LocationToken::Agent { seat, .. } if *seat != turn.seat));
+                                let requires_infiltration = !ignore_enemy_agents && has_enemy_agent;
                                 if requires_infiltration || !ignore_agent_icons {
-                                    let agent_icon = metadata.agent_icon;
-                                    if !imperium.metadata().agent_icons.iter().chain(&added_icons).any(|&icon| {
-                                        if requires_infiltration {
-                                            icon == agent_icon.infiltration_icon()
-                                        } else {
-                                            icon.base_icon() == agent_icon
-                                        }
-                                    }) {
+                                    let (icons, required_icon) = if requires_infiltration {
+                                        (exact_icons, metadata.agent_icon.infiltration_icon())
+                                    } else {
+                                        (base_icons, metadata.agent_icon)
+                                    };
+                                    if icons & (1u16 << required_icon as u8) == 0 {
                                         continue;
                                     }
                                 }
@@ -156,14 +172,20 @@ impl Action {
                                     {
                                         continue;
                                     }
-                                    result.extend(sources.iter().map(|&(from_location, agent_kind)| Self::SendAgent {
-                                        agent_kind,
-                                        imperium,
-                                        from_location,
-                                        to_location: location_index,
-                                        entry_option: option_index,
-                                        use_spy_from: None,
-                                    }));
+                                    result.extend(
+                                        movable_agents
+                                            .iter()
+                                            .map(|&(index, kind)| (Some(index), kind))
+                                            .chain(available_agents.iter().copied().map(|kind| (None, kind)))
+                                            .map(|(from_location, agent_kind)| Self::SendAgent {
+                                                agent_kind,
+                                                imperium,
+                                                from_location,
+                                                to_location: location_index,
+                                                entry_option: option_index,
+                                                use_spy_from: None,
+                                            }),
+                                    );
                                 }
                             }
                         }
@@ -174,17 +196,17 @@ impl Action {
             }
             TurnKind::RevealTurn => {
                 let remaining_persuasion = core.persuasion.saturating_sub(core.persuasion_spent);
-                for &imperium in &state.imperium_row {
+                for (index, &imperium) in state.imperium_row.iter().enumerate() {
+                    if state.imperium_row[..index].contains(&imperium) {
+                        continue;
+                    }
                     let Some(AcquireCost::Persuasion(cost)) = imperium.metadata().acquire_cost else {
                         debug_unreachable!("Imperium Row cards must have a persuasion cost");
                     };
                     if cost > remaining_persuasion {
                         continue;
                     }
-                    let action = Self::AcquireImperium(imperium);
-                    if !result.contains(&action) {
-                        result.push(action);
-                    }
+                    result.push(Self::AcquireImperium(imperium));
                 }
                 match &state.base_game {
                     BaseGameState::DuneImperium(base_game) => {

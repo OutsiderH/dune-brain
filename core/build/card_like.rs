@@ -366,8 +366,8 @@ enum PlacementRule {
     IgnoreSelfAgents,
     IgnoreInfluenceRequirement,
     MoveBoardAgent,
-    DoubleBaseSpiceProduction,
-    DoubleLocationInfluence,
+    DoubleFactionLocationBaseInfluenceGain,
+    DoubleMakerLocationBaseSpiceProduction,
 }
 
 #[derive(Debug, Deserialize)]
@@ -596,8 +596,12 @@ fn generate() -> Result<String, String> {
                 PlacementRule::IgnoreSelfAgents => ("Pre", "IgnoreSelfAgents".into()),
                 PlacementRule::IgnoreInfluenceRequirement => ("Pre", "IgnoreInfluenceRequirement".into()),
                 PlacementRule::MoveBoardAgent => ("Pre", "MoveBoardAgent".into()),
-                PlacementRule::DoubleBaseSpiceProduction => ("Post", "DoubleBaseSpiceProduction".into()),
-                PlacementRule::DoubleLocationInfluence => ("Post", "DoubleLocationInfluence".into()),
+                PlacementRule::DoubleFactionLocationBaseInfluenceGain => {
+                    ("Post", "DoubleFactionLocationBaseInfluenceGain".into())
+                }
+                PlacementRule::DoubleMakerLocationBaseSpiceProduction => {
+                    ("Post", "DoubleMakerLocationBaseSpiceProduction".into())
+                }
             };
             write!(
                 output,

@@ -1,13 +1,13 @@
 [[starter]]
 id             = 1
-display_name = "convincing_argument"
+display_name   = "convincing_argument"
 source         = "imperium"
 copies         = 2
 reveal_effects = [{ type = "gain_persuasion", amount = 2 }]
 
 [[starter]]
 id             = 2
-display_name = "dagger"
+display_name   = "dagger"
 source         = "imperium"
 agent_icons    = ["landsraad"]
 copies         = 2
@@ -15,14 +15,14 @@ reveal_effects = [{ type = "gain_strength", amount = 1 }]
 
 [[starter]]
 id             = 3
-display_name = "diplomacy"
+display_name   = "diplomacy"
 source         = "imperium"
 agent_icons    = ["emperor", "spacing_guild", "bene_gesserit", "fremen"]
 reveal_effects = [{ type = "gain_persuasion", amount = 1 }]
 
 [[starter]]
 id             = 4
-display_name = "dune_the_desert_planet"
+display_name   = "dune_the_desert_planet"
 source         = "imperium"
 agent_icons    = ["spice_trade"]
 copies         = 2
@@ -30,21 +30,21 @@ reveal_effects = [{ type = "gain_persuasion", amount = 1 }]
 
 [[starter]]
 id             = 5
-display_name = "reconnaissance"
+display_name   = "reconnaissance"
 source         = "imperium"
 agent_icons    = ["city"]
 reveal_effects = [{ type = "gain_persuasion", amount = 1 }]
 
 [[starter]]
-id             = 6
-display_name = "seek_allies"
-source         = "imperium"
-agent_icons    = ["emperor", "spacing_guild", "bene_gesserit", "fremen"]
-agent_effects  = [{ type = "trash_self" }]
+id            = 6
+display_name  = "seek_allies"
+source        = "imperium"
+agent_icons   = ["emperor", "spacing_guild", "bene_gesserit", "fremen"]
+agent_effects = [{ type = "trash_self" }]
 
 [[starter]]
 id             = 7
-display_name = "signet_ring"
+display_name   = "signet_ring"
 source         = "imperium"
 agent_icons    = ["landsraad", "city", "spice_trade"]
 agent_effects  = [{ type = "signet_ring" }]

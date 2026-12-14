@@ -51,7 +51,6 @@ pub(crate) struct Placement {
     pub(crate) modifier: PlacementRule,
 }
 
-// TODO feat(p5): uniform as `Effect`
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub(crate) enum PlacementRule {
     Pre(PrePlacementRule),
@@ -70,8 +69,8 @@ pub(crate) enum PrePlacementRule {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub(crate) enum PostPlacementRule {
-    DoubleBaseSpiceProduction,
-    DoubleLocationInfluence,
+    DoubleFactionLocationBaseInfluenceGain,
+    DoubleMakerLocationBaseSpiceProduction,
 }
 
 include!(concat!(env!("OUT_DIR"), "/card_like.rs"));

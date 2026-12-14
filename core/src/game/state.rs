@@ -4,7 +4,7 @@ use smallvec::SmallVec;
 
 use crate::err::{EffectResolveFailed, PlayerNotFound};
 use crate::game::{
-    AgentKind, Faction, Phase, PlayerSeat,
+    AgentKind, Faction, PersonalZone, Phase, PlayerSeat,
     contents::{
         card_like::{Conflict, Imperium, Intrigue, Leader, PostPlacementRule},
         faction::{FactionMetadata, MAX_INFLUENCE},
@@ -23,6 +23,10 @@ pub(crate) struct GameState {
     pub(crate) imperium_deck: Vec<Imperium>,
     pub(crate) intrigue_deck: Vec<Intrigue>,
 
+    players: [Option<Player>; 4],
+    factions: [FactionState; 4],
+    locations: Vec<LocationState>,
+
     pub(crate) turn: TurnState,
     pub(crate) base_game: BaseGameState,
     pub(crate) tech_board: Option<TechBoardState>,
@@ -35,10 +39,6 @@ pub(crate) struct GameState {
     pub(crate) conspiracy_stoneburner: Option<ConspiracyStoneburnerState>,
     pub(crate) conspiracy_imperial_edict: Option<ConspiracyImperialEdictState>,
     pub(crate) conspiracy_overthrow: Option<ConspiracyOverthrowState>,
-
-    players: [Option<Player>; 4],
-    factions: [FactionState; 4],
-    locations: Vec<LocationState>,
 }
 
 impl GameState {
@@ -253,22 +253,54 @@ pub(crate) struct PlayerCore {
     pub(crate) water: u8,
     pub(crate) solari: u8,
 
-    pub(crate) imperium_deck: Vec<Imperium>,
-    pub(crate) imperium_hand: Vec<Imperium>,
-    pub(crate) imperium_sink: Vec<Imperium>,
+    imperium_deck: Vec<Imperium>,
+    imperium_hand: Vec<Imperium>,
+    in_play: Vec<InPlayImperium>,
+    discard: Vec<Imperium>,
+
     pub(crate) intrigue_hand: Vec<Intrigue>,
-    pub(crate) in_play: Vec<Imperium>,
-    pub(crate) discard: Vec<Imperium>,
+
     pub(crate) personal_imperium_row: Vec<Imperium>,
 
     pub(crate) persuasion: u8,
     pub(crate) persuasion_spent: u8,
+
+    per_game_persistent_effects: Vec<&'static Effect>,
+    per_round_persistent_effects: Vec<&'static Effect>,
+    per_turn_persistent_effects: Vec<&'static Effect>,
+}
+
+impl PlayerCore {
+    pub(crate) fn imperiums_in(&self, zone: PersonalZone) -> impl Iterator<Item = Imperium> + '_ {
+        let (cards, in_play): (&[Imperium], &[InPlayImperium]) = match zone {
+            PersonalZone::Deck => (&self.imperium_deck, &[]),
+            PersonalZone::Discard => (&self.discard, &[]),
+            PersonalZone::Hand => (&self.imperium_hand, &[]),
+            PersonalZone::InPlay => (&[], &self.in_play),
+        };
+        cards.iter().copied().chain(in_play.iter().map(|card| card.imperium))
+    }
+
+    pub(crate) fn persistent_effects(&self) -> impl Iterator<Item = &'static Effect> + '_ {
+        self.per_game_persistent_effects
+            .iter()
+            .chain(&self.per_round_persistent_effects)
+            .chain(&self.per_turn_persistent_effects)
+            .chain(self.in_play.iter().flat_map(|card| card.persistent_effects.iter().flatten()))
+            .copied()
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+struct InPlayImperium {
+    imperium: Imperium,
+    persistent_effects: Option<Vec<&'static Effect>>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub(crate) struct FactionState {
     metadata: &'static FactionMetadata,
-    influence_track: [u8; 4],
+    influence_track: [Option<u8>; 4],
     pub(crate) alliance_token: Option<PlayerSeat>,
 }
 
@@ -278,16 +310,19 @@ impl FactionState {
     }
 
     pub(crate) fn influence(&self, seat: PlayerSeat) -> Result<u8, PlayerNotFound> {
-        self.influence_track.get(seat as usize).copied().ok_or(PlayerNotFound { seat })
+        self.influence_track
+            .get(seat as usize)
+            .copied()
+            .flatten()
+            .ok_or(PlayerNotFound { seat })
     }
 
-    pub(crate) fn can_adjust_influence(&self, seat: PlayerSeat, amount: NonZeroI8) -> bool {
-        self.influence(seat).is_ok_and(|current| {
-            if amount.get() < 0 {
-                current >= amount.get().unsigned_abs()
-            } else {
-                current < MAX_INFLUENCE
-            }
+    pub(crate) fn can_adjust_influence(&self, seat: PlayerSeat, amount: NonZeroI8) -> Result<bool, PlayerNotFound> {
+        let current = self.influence(seat)?;
+        Ok(if amount.get() < 0 {
+            current >= amount.get().unsigned_abs()
+        } else {
+            current < MAX_INFLUENCE
         })
     }
 
@@ -295,7 +330,10 @@ impl FactionState {
         let influence = self
             .influence_track
             .get_mut(seat as usize)
-            .expect("no influence track entry for the requested seat");
+            .and_then(Option::as_mut)
+            .ok_or(EffectResolveFailed {
+                msg: "no influence track entry for the requested seat",
+            })?;
         if amount.get() < 0 {
             *influence = influence.checked_sub(amount.get().unsigned_abs()).ok_or(EffectResolveFailed {
                 msg: "influence cannot be adjusted by the requested amount",

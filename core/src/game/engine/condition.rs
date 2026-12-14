@@ -1,6 +1,6 @@
 use std::num::NonZeroU8;
 
-use crate::{err::PlayerNotFound, game::{Faction, PlayerSeat, state::GameState}};
+use crate::{err::PlayerNotFound, game::{Faction, PersonalZone, PlayerSeat, state::GameState}};
 
 use super::effect::EffectSource;
 
@@ -26,9 +26,8 @@ impl Condition {
                 state
                     .player(seat)?
                     .core()
-                    .in_play
-                    .iter()
-                    .any(|&card| card != imperium && card.metadata().factions.contains(&faction))
+                    .imperiums_in(PersonalZone::InPlay)
+                    .any(|card| card != imperium && card.metadata().factions.contains(&faction))
             }
             Self::AnyPlayerHasSwordmaster => {
                 state.players().any(|player| player.core().sword_master)
