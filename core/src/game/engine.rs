@@ -1,9 +1,12 @@
 use smallvec::SmallVec;
 
-use crate::game::{
-    AgentIcon, AgentKind, PersonalZone,
-    contents::card_like::{AcquireCost, Imperium, Intrigue, IntrigueKind, PlacementRule, PrePlacementRule},
-    state::{BaseGameState, CombatRewardRank, GameState, LocationToken, Player, TurnKind},
+use crate::{
+    err::IllegalAction,
+    game::{
+        AgentIcon, AgentKind, PersonalZone,
+        contents::card_like::{AcquireCost, Imperium, Intrigue, IntrigueKind, PlacementRule, PrePlacementRule},
+        state::{BaseGameState, CombatRewardRank, GameState, LocationToken, Player, TurnKind},
+    },
 };
 
 pub(crate) mod condition;
@@ -24,7 +27,7 @@ pub(crate) enum Action {
     },
     Reveal,
     AcquireImperium(Imperium),
-    Resolve {
+    ResolveEffect {
         pending_index: usize,
         selection: Option<ResolveSelection>,
     },
@@ -67,8 +70,12 @@ impl Action {
                         let locations = state.locations();
                         let mut board_agents: Option<SmallVec<[(usize, AgentKind); 4]>> = None;
                         let mut occupancy: Option<SmallVec<[(bool, bool); 32]>> = None;
-                        for (index, imperium) in core.imperiums_in(PersonalZone::Hand).enumerate() {
-                            if core.imperiums_in(PersonalZone::Hand).take(index).any(|card| card == imperium) {
+                        for (imperium_index, imperium) in core.imperiums_in(PersonalZone::Hand).enumerate() {
+                            if core
+                                .imperiums_in(PersonalZone::Hand)
+                                .take(imperium_index)
+                                .any(|card| card == imperium)
+                            {
                                 continue;
                             }
                             let metadata = imperium.metadata();
@@ -234,6 +241,28 @@ impl Action {
             _ => (),
         }
 
+        if let Some(pending) = turn.pending.last() {
+            for (pending_index, entry) in pending.iter().enumerate() {
+                let source = Some(entry.source);
+                if pending[..pending_index].contains(entry) || !entry.effect.can_resolve_for(turn.seat, state, source).unwrap() {
+                    continue;
+                }
+
+                if let ComplexEffect::Selectional(effect) = entry.effect {
+                    let selections = effect.legal_selections_for(turn.seat, state, source).unwrap();
+                    result.extend(selections.iter().copied().map(|selection| Self::ResolveEffect {
+                        pending_index,
+                        selection: Some(selection),
+                    }));
+                } else {
+                    result.push(Self::ResolveEffect {
+                        pending_index,
+                        selection: None,
+                    });
+                }
+            }
+        }
+
         if Self::can_pass(state) {
             result.push(Self::Pass);
         }
@@ -241,17 +270,22 @@ impl Action {
         result.into_boxed_slice()
     }
 
-    pub(crate) fn make_action(self, _state: &mut GameState) {
+    pub(crate) fn make_action(self, state: &mut GameState) -> Result<(), IllegalAction> {
         match self {
             Self::PlayIntrigue(_) => {
                 todo!("on intrigue effect implemented")
             }
-            Self::SendAgent { .. } => {}
+            Self::SendAgent { .. } => {
+                if state.turn.kind != TurnKind::PlayerTurnBegin {
+                    return Err(IllegalAction { action: self });
+                }
+            }
             Self::Reveal => {}
             Self::AcquireImperium(_) => {}
-            Self::Resolve { .. } => {}
+            Self::ResolveEffect { .. } => {}
             Self::Pass => {}
         }
+        Ok(())
     }
 
     fn can_pass(state: &GameState) -> bool {

@@ -3,7 +3,7 @@ use crate::game::{
     contents::Source,
     engine::{
         condition::Condition,
-        effect::{ComplexEffect, Effect},
+        effect::{ComplexEffect, Effect, SelectionalEffect},
     },
 };
 
@@ -24,8 +24,10 @@ pub(crate) struct LocationMetadata {
     pub(crate) source: Source,
     pub(crate) display_name: &'static str,
     pub(crate) agent_icon: AgentIcon,
+    pub(crate) combat_icon: bool,
     pub(crate) maker: bool,
     pub(crate) required_influence: Option<InfluenceRequirement>,
+    pub(crate) limit_once_per_game: bool,
     pub(crate) entry_options: &'static [EntryOption],
 }
 

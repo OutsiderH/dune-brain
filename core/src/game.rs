@@ -1,6 +1,5 @@
 pub(crate) mod contents;
 pub(crate) mod engine;
-pub(crate) mod scoring;
 pub(crate) mod state;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

@@ -271,7 +271,7 @@ pub(crate) struct PlayerCore {
 }
 
 impl PlayerCore {
-    pub(crate) fn imperiums_in(&self, zone: PersonalZone) -> impl Iterator<Item = Imperium> + '_ {
+    pub(crate) fn imperiums_in(&self, zone: PersonalZone) -> impl Iterator<Item = Imperium> {
         let (cards, in_play): (&[Imperium], &[InPlayImperium]) = match zone {
             PersonalZone::Deck => (&self.imperium_deck, &[]),
             PersonalZone::Discard => (&self.discard, &[]),
@@ -281,7 +281,7 @@ impl PlayerCore {
         cards.iter().copied().chain(in_play.iter().map(|card| card.imperium))
     }
 
-    pub(crate) fn persistent_effects(&self) -> impl Iterator<Item = &'static Effect> + '_ {
+    pub(crate) fn persistent_effects(&self) -> impl Iterator<Item = &'static Effect> {
         self.per_game_persistent_effects
             .iter()
             .chain(&self.per_round_persistent_effects)
@@ -362,11 +362,20 @@ pub(crate) struct LocationState {
     pub(crate) tokens: Vec<LocationToken>,
     pub(crate) extra_spice: u8,
     pub(crate) controller: Option<PlayerSeat>,
+    visited_by: [bool; PlayerSeat::BY_INDEX.len()],
 }
 
 impl LocationState {
     pub(crate) const fn metadata(&self) -> &'static LocationMetadata {
         self.metadata
+    }
+
+    pub(crate) fn has_visited(&self, seat: PlayerSeat) -> bool {
+        self.visited_by[seat as usize]
+    }
+
+    pub(crate) fn record_visit(&mut self, seat: PlayerSeat) {
+        self.visited_by[seat as usize] = true;
     }
 }
 

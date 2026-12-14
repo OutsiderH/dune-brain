@@ -1,6 +1,6 @@
 use std::{error::Error, fmt};
 
-use crate::game::PlayerSeat;
+use crate::game::{PlayerSeat, engine::Action};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct PlayerNotFound {
@@ -27,6 +27,19 @@ impl fmt::Display for EffectResolveFailed {
 }
 
 impl Error for EffectResolveFailed {}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct IllegalAction {
+    pub(crate) action: Action,
+}
+
+impl fmt::Display for IllegalAction {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "action {:?} is not legal in the current game state", self.action)
+    }
+}
+
+impl Error for IllegalAction {}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct StandingTie;

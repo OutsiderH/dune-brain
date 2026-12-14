@@ -112,6 +112,7 @@ struct Card {
 #[derive(Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub(super) enum CardEffect {
+    AcquireFoldspace,
     AdjustAnyInfluence {
         amount: NonZeroI8,
     },
@@ -143,6 +144,7 @@ pub(super) enum CardEffect {
     ForEachOpponent {
         effect: Vec<CardEffect>,
     },
+    GainHighCouncilSeat,
     GainPersuasion {
         amount: NonZeroU8,
     },
@@ -159,6 +161,7 @@ pub(super) enum CardEffect {
     GainStrength {
         amount: NonZeroU8,
     },
+    GainSwordmaster,
     GainVictoryPoints {
         amount: NonZeroU8,
     },
@@ -201,6 +204,8 @@ pub(super) enum CardEffect {
     SpendWater {
         amount: NonZeroU8,
     },
+    StealIntrigue,
+    TakeMentat,
     TheVoice,
     TrashImperium,
     TrashSelf,
@@ -261,10 +266,12 @@ fn effect_code(effect: &CardEffect) -> String {
         format!("{variant} {{ amount: unsafe {{ std::num::NonZeroU8::new_unchecked({amount}) }} }}")
     };
     let simple = match effect {
+        AcquireFoldspace => "AcquireFoldspace".into(),
         DiscountSpiceMustFlow { amount } => {
             let effect = with_amount("DiscountSpiceMustFlow", amount);
             return format!("Effect::{effect}");
         }
+        GainHighCouncilSeat => "GainHighCouncilSeat".into(),
         GainPersuasion { amount } => with_amount("GainPersuasion", amount),
         GainPersuasionPerFactionInPlay { amount, faction } => {
             format!(
@@ -274,8 +281,11 @@ fn effect_code(effect: &CardEffect) -> String {
         GainSolari { amount } => with_amount("GainSolari", amount),
         GainSpice { amount } => with_amount("GainSpice", amount),
         GainStrength { amount } => with_amount("GainStrength", amount),
+        GainSwordmaster => "GainSwordmaster".into(),
         GainVictoryPoints { amount } => with_amount("GainVictoryPoints", amount),
         GainWater { amount } => with_amount("GainWater", amount),
+        StealIntrigue => "StealIntrigue".into(),
+        TakeMentat => "TakeMentat".into(),
         _ => {
             let complex = match effect {
                 AdjustInfluence { amount, faction } => {

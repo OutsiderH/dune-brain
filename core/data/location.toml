@@ -1,118 +1,124 @@
-# ! this file is AI-generated
-
 [[location]]
 id            = 1
 source        = "imperium"
 display_name  = "arrakeen"
 agent_icon    = "city"
-entry_options = [{}]
+combat_icon   = true
+entry_options = [{ rewards = [{ type = "recruit_troops", amount = 1 }, { type = "draw_imperium" }] }]
 
 [[location]]
 id            = 2
 source        = "imperium"
 display_name  = "carthag"
 agent_icon    = "city"
-entry_options = [{}]
+combat_icon   = true
+entry_options = [{ rewards = [{ type = "recruit_troops", amount = 1 }, { type = "draw_intrigue" }] }]
 
 [[location]]
 id            = 3
 source        = "imperium"
 display_name  = "conspire"
 agent_icon    = "emperor"
-entry_options = [{ costs = [{ type = "spend_spice", amount = 4 }] }]
+entry_options = [{ costs = [{ type = "spend_spice", amount = 4 }], rewards = [{ type = "gain_solari", amount = 5 }, { type = "recruit_troops", amount = 2 }, { type = "draw_intrigue" }] }]
 
 [[location]]
 id            = 4
 source        = "imperium"
 display_name  = "foldspace"
 agent_icon    = "spacing_guild"
-entry_options = [{}]
+entry_options = [{ rewards = [{ type = "acquire_foldspace" }] }]
 
 [[location]]
 id            = 5
 source        = "imperium"
 display_name  = "hagga_basin"
 agent_icon    = "spice_trade"
+combat_icon   = true
 maker         = true
-entry_options = [{ costs = [{ type = "spend_water", amount = 1 }] }]
+entry_options = [{ costs = [{ type = "spend_water", amount = 1 }], rewards = [{ type = "gain_spice", amount = 2 }] }]
 
 [[location]]
 id            = 6
 source        = "imperium"
 display_name  = "hall_of_oratory"
 agent_icon    = "landsraad"
-entry_options = [{}]
+entry_options = [{ rewards = [{ type = "recruit_troops", amount = 1 }] }]
 
 [[location]]
 id            = 7
 source        = "imperium"
 display_name  = "hardy_warriors"
 agent_icon    = "fremen"
-entry_options = [{ costs = [{ type = "spend_water", amount = 1 }] }]
+combat_icon   = true
+entry_options = [{ costs = [{ type = "spend_water", amount = 1 }], rewards = [{ type = "recruit_troops", amount = 2 }] }]
 
 [[location]]
 id            = 8
 source        = "imperium"
 display_name  = "heighliner"
 agent_icon    = "spacing_guild"
-entry_options = [{ costs = [{ type = "spend_spice", amount = 6 }] }]
+combat_icon   = true
+entry_options = [{ costs = [{ type = "spend_spice", amount = 6 }], rewards = [{ type = "recruit_troops", amount = 5 }, { type = "gain_water", amount = 2 }] }]
 
 [[location]]
-id            = 9
-source        = "imperium"
-display_name  = "high_council"
-agent_icon    = "landsraad"
-entry_options = [{ costs = [{ type = "spend_solari", amount = 5 }] }]
+id                  = 9
+source              = "imperium"
+display_name        = "high_council"
+agent_icon          = "landsraad"
+limit_once_per_game = true
+entry_options       = [{ costs = [{ type = "spend_solari", amount = 5 }], rewards = [{ type = "gain_high_council_seat" }] }]
 
 [[location]]
 id            = 10
 source        = "imperium"
 display_name  = "imperial_basin"
 agent_icon    = "spice_trade"
+combat_icon   = true
 maker         = true
-entry_options = [{}]
+entry_options = [{ rewards = [{ type = "gain_spice", amount = 1 }] }]
 
 [[location]]
 id            = 11
 source        = "imperium"
 display_name  = "mentat"
 agent_icon    = "landsraad"
-entry_options = [{ costs = [{ type = "spend_solari", amount = 2 }] }]
+entry_options = [{ costs = [{ type = "spend_solari", amount = 2 }], rewards = [{ type = "draw_imperium" }, { type = "take_mentat" }] }]
 
 [[location]]
 id            = 12
 source        = "imperium"
 display_name  = "rally_troops"
 agent_icon    = "landsraad"
-entry_options = [{ costs = [{ type = "spend_solari", amount = 4 }] }]
+entry_options = [{ costs = [{ type = "spend_solari", amount = 4 }], rewards = [{ type = "recruit_troops", amount = 4 }] }]
 
 [[location]]
 id            = 13
 source        = "imperium"
 display_name  = "research_station"
 agent_icon    = "city"
-entry_options = [{ costs = [{ type = "spend_water", amount = 2 }] }]
+combat_icon   = true
+entry_options = [{ costs = [{ type = "spend_water", amount = 2 }], rewards = [{ type = "draw_imperium" }, { type = "draw_imperium" }, { type = "draw_imperium" }] }]
 
 [[location]]
 id            = 14
 source        = "imperium"
 display_name  = "secrets"
 agent_icon    = "bene_gesserit"
-entry_options = [{}]
+entry_options = [{ rewards = [{ type = "draw_intrigue" }, { type = "steal_intrigue" }] }]
 
 [[location]]
 id            = 15
 source        = "imperium"
 display_name  = "secure_contract"
 agent_icon    = "spice_trade"
-entry_options = [{}]
+entry_options = [{ rewards = [{ type = "gain_solari", amount = 3 }] }]
 
 [[location]]
 id            = 16
 source        = "imperium"
 display_name  = "selective_breeding"
 agent_icon    = "bene_gesserit"
-entry_options = [{ costs = [{ type = "spend_spice", amount = 2 }] }]
+entry_options = [{ costs = [{ type = "spend_spice", amount = 2 }], rewards = [{ type = "may", cost = { type = "trash_imperium" }, to = [{ type = "draw_imperium" }, { type = "draw_imperium" }] }] }]
 
 [[location]]
 id = 17
@@ -120,10 +126,10 @@ source = "imperium"
 display_name = "sell_melange"
 agent_icon = "spice_trade"
 entry_options = [
-    { costs = [{ type = "spend_spice", amount = 2 }] },
-    { costs = [{ type = "spend_spice", amount = 3 }] },
-    { costs = [{ type = "spend_spice", amount = 4 }] },
-    { costs = [{ type = "spend_spice", amount = 5 }] },
+    { costs = [{ type = "spend_spice", amount = 2 }], rewards = [{ type = "gain_solari", amount = 6 }] },
+    { costs = [{ type = "spend_spice", amount = 3 }], rewards = [{ type = "gain_solari", amount = 8 }] },
+    { costs = [{ type = "spend_spice", amount = 4 }], rewards = [{ type = "gain_solari", amount = 10 }] },
+    { costs = [{ type = "spend_spice", amount = 5 }], rewards = [{ type = "gain_solari", amount = 12 }] },
 ]
 
 [[location]]
@@ -131,37 +137,41 @@ id                 = 18
 source             = "imperium"
 display_name       = "sietch_tabr"
 agent_icon         = "city"
+combat_icon        = true
 required_influence = { faction = "fremen", amount = 2 }
-entry_options      = [{}]
+entry_options      = [{ rewards = [{ type = "recruit_troops", amount = 1 }, { type = "gain_water", amount = 1 }] }]
 
 [[location]]
 id            = 19
 source        = "imperium"
 display_name  = "stillsuits"
 agent_icon    = "fremen"
-entry_options = [{}]
+combat_icon   = true
+entry_options = [{ rewards = [{ type = "gain_water", amount = 1 }] }]
 
 [[location]]
-id            = 20
-source        = "imperium"
-display_name  = "swordmaster"
-agent_icon    = "landsraad"
-entry_options = [{ costs = [{ type = "spend_solari", amount = 8 }] }]
+id                  = 20
+source              = "imperium"
+display_name        = "swordmaster"
+agent_icon          = "landsraad"
+limit_once_per_game = true
+entry_options       = [{ costs = [{ type = "spend_solari", amount = 8 }], rewards = [{ type = "gain_swordmaster" }] }]
 
 [[location]]
 id            = 21
 source        = "imperium"
 display_name  = "the_great_flat"
 agent_icon    = "spice_trade"
+combat_icon   = true
 maker         = true
-entry_options = [{ costs = [{ type = "spend_water", amount = 2 }] }]
+entry_options = [{ costs = [{ type = "spend_water", amount = 2 }], rewards = [{ type = "gain_spice", amount = 3 }] }]
 
 [[location]]
 id            = 22
 source        = "imperium"
 display_name  = "wealth"
 agent_icon    = "emperor"
-entry_options = [{}]
+entry_options = [{ rewards = [{ type = "gain_solari", amount = 2 }] }]
 
 [[location]]
 id            = 23
@@ -197,6 +207,7 @@ id            = 27
 source        = "immortality"
 display_name  = "research_station"
 agent_icon    = "city"
+combat_icon   = true
 entry_options = [{ costs = [{ type = "spend_water", amount = 2 }] }]
 
 [[location]]
@@ -211,6 +222,7 @@ id            = 29
 source        = "uprising"
 display_name  = "arrakeen"
 agent_icon    = "city"
+combat_icon   = true
 entry_options = [{}]
 
 [[location]]
@@ -225,6 +237,7 @@ id            = 31
 source        = "uprising"
 display_name  = "deep_desert"
 agent_icon    = "spice_trade"
+combat_icon   = true
 maker         = true
 entry_options = [{ costs = [{ type = "spend_water", amount = 3 }] }]
 
@@ -240,6 +253,7 @@ id            = 33
 source        = "uprising"
 display_name  = "desert_tactics"
 agent_icon    = "fremen"
+combat_icon   = true
 entry_options = [{ costs = [{ type = "spend_water", amount = 1 }] }]
 
 [[location]]
@@ -261,6 +275,7 @@ id            = 36
 source        = "uprising"
 display_name  = "fremkit"
 agent_icon    = "fremen"
+combat_icon   = true
 entry_options = [{}]
 
 [[location]]
@@ -275,6 +290,7 @@ id            = 38
 source        = "uprising"
 display_name  = "hagga_basin"
 agent_icon    = "spice_trade"
+combat_icon   = true
 maker         = true
 entry_options = [{ costs = [{ type = "spend_water", amount = 1 }] }]
 
@@ -283,6 +299,7 @@ id            = 39
 source        = "uprising"
 display_name  = "heighliner"
 agent_icon    = "spacing_guild"
+combat_icon   = true
 entry_options = [{ costs = [{ type = "spend_spice", amount = 5 }] }]
 
 [[location]]
@@ -297,6 +314,7 @@ id            = 41
 source        = "uprising"
 display_name  = "imperial_basin"
 agent_icon    = "spice_trade"
+combat_icon   = true
 maker         = true
 entry_options = [{}]
 
@@ -313,6 +331,7 @@ id            = 43
 source        = "uprising"
 display_name  = "research_station"
 agent_icon    = "city"
+combat_icon   = true
 entry_options = [{ costs = [{ type = "spend_water", amount = 2 }] }]
 
 [[location]]
@@ -342,6 +361,7 @@ id                 = 47
 source             = "uprising"
 display_name       = "sietch_tabr"
 agent_icon         = "city"
+combat_icon        = true
 required_influence = { faction = "fremen", amount = 2 }
 entry_options      = [{}]
 
@@ -350,6 +370,7 @@ id            = 48
 source        = "uprising"
 display_name  = "spice_refinery"
 agent_icon    = "city"
+combat_icon   = true
 entry_options = [{}, { costs = [{ type = "spend_spice", amount = 1 }] }]
 
 [[location]]
@@ -366,6 +387,7 @@ id            = 50
 source        = "uprising.immortality"
 display_name  = "research_station"
 agent_icon    = "city"
+combat_icon   = true
 entry_options = [{ costs = [{ type = "spend_water", amount = 2 }] }]
 
 [[location]]
@@ -373,6 +395,7 @@ id            = 51
 source        = "uprising.six_players"
 display_name  = "carthag"
 agent_icon    = "city"
+combat_icon   = true
 entry_options = [{}]
 
 [[location]]
@@ -387,6 +410,7 @@ id            = 53
 source        = "uprising.six_players"
 display_name  = "deep_desert"
 agent_icon    = "spice_trade"
+combat_icon   = true
 maker         = true
 entry_options = [{ costs = [{ type = "spend_water", amount = 2 }] }]
 
@@ -395,6 +419,7 @@ id            = 54
 source        = "uprising.six_players"
 display_name  = "desert_mastery"
 agent_icon    = "fremen"
+combat_icon   = true
 entry_options = [{}]
 
 [[location]]
@@ -416,6 +441,7 @@ id            = 57
 source        = "uprising.six_players"
 display_name  = "habbanya_erg"
 agent_icon    = "spice_trade"
+combat_icon   = true
 maker         = true
 entry_options = [{ costs = [{ type = "spend_water", amount = 1 }] }]
 
@@ -424,6 +450,7 @@ id            = 58
 source        = "uprising.six_players"
 display_name  = "hardy_warriors"
 agent_icon    = "fremen"
+combat_icon   = true
 entry_options = [{ costs = [{ type = "spend_water", amount = 1 }] }]
 
 [[location]]
@@ -453,6 +480,7 @@ id                 = 62
 source             = "uprising.six_players"
 display_name       = "sietch_tabr"
 agent_icon         = "city"
+combat_icon        = true
 required_influence = { faction = "fremen", amount = 2 }
 entry_options      = [{}]
 
@@ -477,6 +505,7 @@ id            = 65
 source        = "bloodlines"
 display_name  = "tuek_s_sietch"
 agent_icon    = "spice_trade"
+combat_icon   = true
 entry_options = [{}]
 
 [[location]]

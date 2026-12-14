@@ -5,7 +5,7 @@ use crate::{
     game::{
         CombatUnitZone, Faction, PersonalZone, PlayerSeat,
         contents::card_like::Imperium,
-        state::{GameState, Player},
+        state::{BaseGameState, GameState, Player},
     },
 };
 
@@ -14,6 +14,7 @@ use super::condition::Condition;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub(crate) enum EffectSource {
     Imperium { imperium: Imperium },
+    Location,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -24,14 +25,19 @@ pub(crate) enum EffectKind {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub(crate) enum Effect {
+    AcquireFoldspace,
     DiscountSpiceMustFlow { amount: NonZeroU8 },
+    GainHighCouncilSeat,
     GainPersuasion { amount: NonZeroU8 },
     GainPersuasionPerFactionInPlay { amount: NonZeroU8, faction: Faction },
     GainSolari { amount: NonZeroU8 },
     GainSpice { amount: NonZeroU8 },
     GainStrength { amount: NonZeroU8 },
+    GainSwordmaster,
     GainVictoryPoints { amount: NonZeroU8 },
     GainWater { amount: NonZeroU8 },
+    StealIntrigue,
+    TakeMentat,
     Complex(ComplexEffect),
 }
 
@@ -51,7 +57,8 @@ impl Effect {
         source: Option<EffectSource>,
     ) -> Result<bool, PlayerNotFound> {
         Ok(match self {
-            Self::DiscountSpiceMustFlow { .. } => false,
+            Self::AcquireFoldspace => matches!(&state.base_game, BaseGameState::DuneImperium(game) if game.remaining_foldspace > 0),
+            Self::GainHighCouncilSeat | Self::GainSwordmaster | Self::StealIntrigue => true,
             Self::GainPersuasionPerFactionInPlay { faction, .. } => state
                 .player(seat)?
                 .core()
@@ -61,6 +68,7 @@ impl Effect {
                 Player::RegularPlayer(_) => true,
                 Player::CommanderPlayer(_) => todo!("commander strength effects"),
             },
+            Self::TakeMentat => matches!(&state.base_game, BaseGameState::DuneImperium(game) if game.mentat_ownership.is_none()),
             Self::Complex(effect) => effect.can_resolve_for(seat, state, source)?,
             _ => {
                 state.player(seat)?;
@@ -254,7 +262,11 @@ impl ComplexEffect {
                 let Some(EffectSource::Imperium { imperium }) = source else {
                     panic!("TrashSelf requires an Imperium card source");
                 };
-                state.player(seat)?.core().imperiums_in(PersonalZone::InPlay).any(|card| card == imperium)
+                state
+                    .player(seat)?
+                    .core()
+                    .imperiums_in(PersonalZone::InPlay)
+                    .any(|card| card == imperium)
             }
             Self::When { condition, effect } => {
                 !condition.evaluate_for(seat, state, source)? || Effect::can_resolve_all_for(effect, seat, state, source)?
@@ -307,8 +319,15 @@ impl SelectionalEffect {
             },
             Self::DiscardImperium { .. } => state.player(seat)?.core().imperiums_in(PersonalZone::Hand).next().is_some(),
             Self::FactionImperiumToHand { zone, faction } => {
-                assert!(*zone != PersonalZone::Hand, "FactionImperiumToHand cannot take a card from the hand");
-                state.player(seat)?.core().imperiums_in(*zone).any(|card| card.metadata().factions.contains(faction))
+                assert!(
+                    *zone != PersonalZone::Hand,
+                    "FactionImperiumToHand cannot take a card from the hand"
+                );
+                state
+                    .player(seat)?
+                    .core()
+                    .imperiums_in(*zone)
+                    .any(|card| card.metadata().factions.contains(faction))
             }
             Self::RetreatTroops { .. } => match state.player(seat)? {
                 Player::RegularPlayer(_) => true,
@@ -357,7 +376,10 @@ impl SelectionalEffect {
                 selections
             }
             Self::FactionImperiumToHand { zone, faction } => {
-                assert!(*zone != PersonalZone::Hand, "FactionImperiumToHand cannot take a card from the hand");
+                assert!(
+                    *zone != PersonalZone::Hand,
+                    "FactionImperiumToHand cannot take a card from the hand"
+                );
                 let cards = state.player(seat)?.core().imperiums_in(*zone);
                 let mut selections = Vec::new();
                 for imperium in cards.filter(|card| card.metadata().factions.contains(faction)) {
@@ -396,7 +418,11 @@ impl SelectionalEffect {
             Self::TrashImperium => {
                 let core = state.player(seat)?.core();
                 let mut selections = vec![ResolveSelection::TrashImperium { selection: None }];
-                for from in [PersonalZone::Hand, PersonalZone::InPlay, PersonalZone::Discard] {
+                for from in [
+                    PersonalZone::Hand,
+                    PersonalZone::InPlay,
+                    PersonalZone::Discard,
+                ] {
                     for imperium in core.imperiums_in(from) {
                         let selection = ResolveSelection::TrashImperium {
                             selection: Some(TrashImperiumSelection { from, imperium }),

@@ -7,7 +7,7 @@ use std::{env, fs, path::PathBuf};
 
 use serde::Deserialize;
 
-use super::card_like::{AgentIcon, SOURCE_RELEASE_ORDER, source_variant, write_enum};
+use super::card_like::{AgentIcon, CardEffect, SOURCE_RELEASE_ORDER, effect_list as card_effect_list, source_variant, write_enum};
 use super::faction::Faction;
 
 const DATA_PATH: &str = "data/location.toml";
@@ -25,8 +25,12 @@ struct Location {
     display_name: String,
     agent_icon: AgentIcon,
     #[serde(default)]
+    combat_icon: bool,
+    #[serde(default)]
     maker: bool,
     required_influence: Option<InfluenceRequirement>,
+    #[serde(default)]
+    limit_once_per_game: bool,
     entry_options: Vec<EntryOption>,
 }
 
@@ -35,7 +39,7 @@ struct Location {
 struct EntryOption {
     costs: Option<Vec<LocationEffect>>,
     #[serde(default)]
-    rewards: Vec<LocationEffect>,
+    rewards: Vec<CardEffect>,
 }
 
 #[derive(Deserialize)]
@@ -112,6 +116,7 @@ pub(super) fn generate_locations() {
         writeln!(metadata, "                source: Source::{},", source_variant(source)).unwrap();
         writeln!(metadata, "                display_name: {display_name:?},").unwrap();
         writeln!(metadata, "                agent_icon: AgentIcon::{agent_icon:?},").unwrap();
+        writeln!(metadata, "                combat_icon: {},", location.combat_icon).unwrap();
         writeln!(metadata, "                maker: {},", location.maker).unwrap();
         let influence = location.required_influence.as_ref().map_or_else(
             || "None".into(),
@@ -120,12 +125,13 @@ pub(super) fn generate_locations() {
             },
         );
         writeln!(metadata, "                required_influence: {influence},").unwrap();
+        writeln!(metadata, "                limit_once_per_game: {},", location.limit_once_per_game).unwrap();
         writeln!(metadata, "                entry_options: &[").unwrap();
         for option in &location.entry_options {
             let costs = option.costs.as_deref().map_or_else(|| "None".into(), |costs| {
                 format!("Some({})", effect_list(costs))
             });
-            let rewards = effect_list(&option.rewards);
+            let rewards = card_effect_list(&option.rewards);
             writeln!(metadata, "                    EntryOption {{").unwrap();
             writeln!(metadata, "                        costs: {costs},").unwrap();
             writeln!(metadata, "                        rewards: {rewards},\n                    }},").unwrap();
