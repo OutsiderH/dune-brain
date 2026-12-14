@@ -257,7 +257,7 @@ fn condition_code(condition: &CardCondition) -> String {
 }
 
 pub(super) fn effect_list(effects: &[CardEffect]) -> String {
-    format!("&[{}]", effects.iter().map(effect_code).collect::<Vec<_>>().join(", "))
+    format!("Box::new([{}])", effects.iter().map(effect_code).collect::<Vec<_>>().join(", "))
 }
 
 fn effect_code(effect: &CardEffect) -> String {
@@ -298,12 +298,7 @@ fn effect_code(effect: &CardEffect) -> String {
                 }
                 AdjustAnyInfluenceBehindOpponent { amount } => with_amount("AdjustAnyInfluenceBehindOpponent", amount),
                 ChooseOne { options } => {
-                    let options = options
-                        .iter()
-                        .map(effect_code)
-                        .collect::<Vec<_>>()
-                        .join(", ");
-                    format!("Selectional(SelectionalEffect::ChooseOne {{ options: &[{options}] }})")
+                    format!("Selectional(SelectionalEffect::ChooseOne {{ options: {} }})", effect_list(options))
                 }
                 DeployTroops { maximum } | RetreatTroops { maximum } => {
                     let variant = if matches!(effect, DeployTroops { .. }) {
@@ -327,7 +322,7 @@ fn effect_code(effect: &CardEffect) -> String {
                 May { cost, to } => {
                     let cost = cost
                         .as_deref()
-                        .map_or("None".into(), |cost| format!("Some(&{})", effect_code(cost)));
+                        .map_or("None".into(), |cost| format!("Some(Box::new({}))", effect_code(cost)));
                     format!("May {{ cost: {cost}, to: {} }}", effect_list(to))
                 }
                 Override { before, condition, after } => format!(
@@ -571,7 +566,7 @@ fn generate() -> Result<String, String> {
         write_enum(&mut output, name, &entries)?;
     }
     writeln!(output, "impl Imperium {{").unwrap();
-    writeln!(output, "    pub(crate) const fn metadata(self) -> &'static ImperiumMetadata {{").unwrap();
+    writeln!(output, "    pub(crate) fn metadata(self) -> &'static ImperiumMetadata {{").unwrap();
     writeln!(output, "        match self {{").unwrap();
     for (variant, source, icons, placement_rules, cost, factions, acquire_effects, agent_effects, reveal_effects) in
         imperium_metadata.into_values()
@@ -582,7 +577,8 @@ fn generate() -> Result<String, String> {
             || "None".into(),
             |(cost_type, amount)| format!("Some(AcquireCost::{cost_type:?}({amount}))"),
         );
-        writeln!(output, "            Self::{variant} => const {{ &ImperiumMetadata {{").unwrap();
+        writeln!(output, "            Self::{variant} => {{").unwrap();
+        writeln!(output, "                static METADATA: std::sync::LazyLock<ImperiumMetadata> = std::sync::LazyLock::new(|| ImperiumMetadata {{").unwrap();
         writeln!(output, "                source: Source::{source},").unwrap();
         let factions = factions
             .iter()
@@ -628,7 +624,7 @@ fn generate() -> Result<String, String> {
         ] {
             writeln!(output, "                {name}: {},", effect_list(&effects)).unwrap();
         }
-        writeln!(output, "            }} }},").unwrap();
+        writeln!(output, "                }});\n                &METADATA\n            }},").unwrap();
     }
     writeln!(output, "        }}\n    }}\n}}").unwrap();
     writeln!(output, "\nimpl Intrigue {{").unwrap();
@@ -643,14 +639,15 @@ fn generate() -> Result<String, String> {
     }
     writeln!(output, "        }}\n    }}\n}}").unwrap();
     writeln!(output, "\nimpl Leader {{").unwrap();
-    writeln!(output, "    pub(crate) const fn metadata(self) -> &'static LeaderMetadata {{").unwrap();
+    writeln!(output, "    pub(crate) fn metadata(self) -> &'static LeaderMetadata {{").unwrap();
     writeln!(output, "        match self {{").unwrap();
     for (variant, source, signet_ring) in leader_metadata.into_values() {
         let source = source_variant(&source);
-        writeln!(output, "            Self::{variant} => const {{ &LeaderMetadata {{").unwrap();
+        writeln!(output, "            Self::{variant} => {{").unwrap();
+        writeln!(output, "                static METADATA: std::sync::LazyLock<LeaderMetadata> = std::sync::LazyLock::new(|| LeaderMetadata {{").unwrap();
         writeln!(output, "                source: Source::{source},").unwrap();
         writeln!(output, "                signet_ring: {},", effect_list(&signet_ring)).unwrap();
-        writeln!(output, "            }} }},").unwrap();
+        writeln!(output, "                }});\n                &METADATA\n            }},").unwrap();
     }
     writeln!(output, "        }}\n    }}\n}}").unwrap();
     Ok(output)

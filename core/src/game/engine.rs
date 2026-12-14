@@ -1,12 +1,9 @@
 use smallvec::SmallVec;
 
-use crate::{
-    err::IllegalAction,
-    game::{
-        AgentIcon, AgentKind, PersonalZone,
-        contents::card_like::{AcquireCost, Imperium, Intrigue, IntrigueKind, PlacementRule, PrePlacementRule},
-        state::{BaseGameState, CombatRewardRank, GameState, LocationToken, Player, TurnKind},
-    },
+use crate::game::{
+    AgentIcon, AgentKind, PersonalZone,
+    contents::card_like::{AcquireCost, Imperium, Intrigue, IntrigueKind, PlacementRule, PrePlacementRule},
+    state::{BaseGameState, CombatRewardRank, GameState, Player, TurnKind},
 };
 
 pub(crate) mod condition;
@@ -99,7 +96,7 @@ impl Action {
                                 };
                                 if !rule
                                     .condition
-                                    .is_none_or(|condition| condition.evaluate_for(turn.seat, state, None).unwrap())
+                                    .is_none_or(|condition| condition.evaluate_for(turn.seat, state, None).is_ok_and(|met| met))
                                 {
                                     continue;
                                 }
@@ -118,43 +115,26 @@ impl Action {
                             }
                             let movable_agents: &[(usize, AgentKind)] = if move_board_agent {
                                 board_agents
-                                    .get_or_insert_with(|| {
-                                        locations
-                                            .iter()
-                                            .enumerate()
-                                            .flat_map(|(index, location)| {
-                                                location.tokens.iter().filter_map(move |token| match token {
-                                                    LocationToken::Agent { seat, kind } if *seat == turn.seat => Some((index, *kind)),
-                                                    _ => None,
-                                                })
-                                            })
-                                            .collect()
-                                    })
+                                    .get_or_insert_with(|| state.board_agents(turn.seat).collect())
                                     .as_slice()
                             } else if !available_agents.is_empty() {
                                 &[]
                             } else {
                                 continue;
                             };
-                            let occupancy = occupancy.get_or_insert_with(|| {
-                                locations
-                                    .iter()
-                                    .map(|location| {
-                                        let mut has_self_agent = false;
-                                        let mut has_enemy_agent = false;
-                                        for LocationToken::Agent { seat, .. } in &location.tokens {
-                                            has_self_agent |= *seat == turn.seat;
-                                            has_enemy_agent |= *seat != turn.seat;
-                                        }
-                                        (has_self_agent, has_enemy_agent)
-                                    })
-                                    .collect()
-                            });
+                            let occupancy = occupancy
+                                .get_or_insert_with(|| locations.iter().map(|location| location.agent_occupancy(turn.seat)).collect());
                             for (location_index, location) in locations.iter().enumerate() {
                                 let metadata = location.metadata();
+                                if metadata.limit_once_per_game && location.has_visited(turn.seat) {
+                                    continue;
+                                }
                                 if !ignore_influence_requirement
                                     && let Some(requirement) = metadata.required_influence
-                                    && state.faction(requirement.faction).influence(turn.seat).unwrap() < requirement.amount
+                                    && !state
+                                        .faction(requirement.faction)
+                                        .influence(turn.seat)
+                                        .is_ok_and(|influence| influence >= requirement.amount)
                                 {
                                     continue;
                                 }
@@ -174,8 +154,8 @@ impl Action {
                                     }
                                 }
                                 for (option_index, option) in metadata.entry_options.iter().enumerate() {
-                                    if let Some(costs) = option.costs
-                                        && !Effect::can_resolve_all_for(costs, turn.seat, state, None).unwrap()
+                                    if let Some(costs) = &option.costs
+                                        && !Effect::can_resolve_all_for(costs, turn.seat, state, None).is_ok_and(|payable| payable)
                                     {
                                         continue;
                                     }
@@ -248,7 +228,7 @@ impl Action {
                     continue;
                 }
 
-                if let ComplexEffect::Selectional(effect) = entry.effect {
+                if let ComplexEffect::Selectional(effect) = &entry.effect {
                     let selections = effect.legal_selections_for(turn.seat, state, source).unwrap();
                     result.extend(selections.iter().copied().map(|selection| Self::ResolveEffect {
                         pending_index,
@@ -270,30 +250,24 @@ impl Action {
         result.into_boxed_slice()
     }
 
-    pub(crate) fn make_action(self, state: &mut GameState) -> Result<(), IllegalAction> {
+    pub(crate) fn make_action_unchecked(self, state: &mut GameState) {
         match self {
             Self::PlayIntrigue(_) => {
                 todo!("on intrigue effect implemented")
             }
-            Self::SendAgent { .. } => {
-                if state.turn.kind != TurnKind::PlayerTurnBegin {
-                    return Err(IllegalAction { action: self });
-                }
-            }
+            Self::SendAgent { .. } => {}
             Self::Reveal => {}
             Self::AcquireImperium(_) => {}
             Self::ResolveEffect { .. } => {}
             Self::Pass => {}
         }
-        Ok(())
     }
-
     fn can_pass(state: &GameState) -> bool {
         if state.turn.pending.len() != 1 {
             return false;
         }
         for pending in state.turn.pending.last().into_iter().flatten() {
-            let effect = pending.effect;
+            let effect = &pending.effect;
             if !matches!(effect, ComplexEffect::May { .. })
                 && effect.can_resolve_for(state.turn.seat, state, Some(pending.source)).unwrap()
             {

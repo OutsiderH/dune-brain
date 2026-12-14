@@ -60,7 +60,7 @@ pub(super) fn generate_factions() {
 
     let mut entries = Vec::with_capacity(factions.len());
     let mut metadata =
-        String::from("impl Faction {\n    pub(crate) const fn metadata(self) -> &'static FactionMetadata {\n        match self {\n");
+        String::from("impl Faction {\n    pub(crate) fn metadata(self) -> &'static FactionMetadata {\n        match self {\n");
     for (entry, faction) in data.faction.iter().zip(factions) {
         let FactionEntry {
             id,
@@ -82,14 +82,15 @@ pub(super) fn generate_factions() {
             format!("{faction:?}"),
             "{DATA_PATH}: unexpected faction for ID {id}"
         );
-        writeln!(metadata, "            Self::Id{id} => const {{ &FactionMetadata {{").unwrap();
+        writeln!(metadata, "            Self::Id{id} => {{").unwrap();
+        writeln!(metadata, "                static METADATA: std::sync::LazyLock<FactionMetadata> = std::sync::LazyLock::new(|| FactionMetadata {{").unwrap();
         writeln!(metadata, "                source: Source::{},", source_variant(source)).unwrap();
         writeln!(metadata, "                display_name: {display_name:?},").unwrap();
         writeln!(metadata, "                influence_rewards: [").unwrap();
         for rewards in influence_rewards {
             writeln!(metadata, "                    {},", effect_list(rewards)).unwrap();
         }
-        metadata.push_str("                ],\n            } },\n");
+        metadata.push_str("                ],\n                });\n                &METADATA\n            },\n");
         entries.push((*id, format!("Id{id}")));
     }
     metadata.push_str("        }\n    }\n}\n");

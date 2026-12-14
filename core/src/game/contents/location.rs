@@ -13,13 +13,13 @@ pub(crate) struct InfluenceRequirement {
     pub(crate) amount: u8,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub(crate) struct EntryOption {
-    pub(crate) costs: Option<&'static [Effect]>,
-    pub(crate) rewards: &'static [Effect],
+    pub(crate) costs: Option<Box<[Effect]>>,
+    pub(crate) rewards: Box<[Effect]>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub(crate) struct LocationMetadata {
     pub(crate) source: Source,
     pub(crate) display_name: &'static str,
@@ -28,7 +28,7 @@ pub(crate) struct LocationMetadata {
     pub(crate) maker: bool,
     pub(crate) required_influence: Option<InfluenceRequirement>,
     pub(crate) limit_once_per_game: bool,
-    pub(crate) entry_options: &'static [EntryOption],
+    pub(crate) entry_options: Box<[EntryOption]>,
 }
 
 include!(concat!(env!("OUT_DIR"), "/location.rs"));

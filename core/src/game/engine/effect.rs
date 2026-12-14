@@ -23,7 +23,7 @@ pub(crate) enum EffectKind {
     Persistent,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub(crate) enum Effect {
     AcquireFoldspace,
     DiscountSpiceMustFlow { amount: NonZeroU8 },
@@ -42,7 +42,7 @@ pub(crate) enum Effect {
 }
 
 impl Effect {
-    pub(crate) const fn kind(self) -> EffectKind {
+    pub(crate) const fn kind(&self) -> EffectKind {
         match self {
             Self::DiscountSpiceMustFlow { .. } => EffectKind::Persistent,
             Self::Complex(effect) => effect.kind(),
@@ -91,12 +91,12 @@ impl Effect {
         _seat: PlayerSeat,
         _state: &mut GameState,
         _source: Option<EffectSource>,
-    ) -> Result<&'static [Effect], EffectResolveFailed> {
+    ) -> Result<Box<[Effect]>, EffectResolveFailed> {
         todo!()
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub(crate) enum ComplexEffect {
     AdjustInfluence {
         amount: NonZeroI8,
@@ -111,22 +111,22 @@ pub(crate) enum ComplexEffect {
     DrawImperium,
     DrawIntrigue,
     ForEachOpponent {
-        effect: &'static [Effect],
+        effect: Box<[Effect]>,
     },
     May {
-        cost: Option<&'static Effect>,
-        to: &'static [Effect],
+        cost: Option<Box<Effect>>,
+        to: Box<[Effect]>,
     },
     Override {
-        before: &'static [Effect],
+        before: Box<[Effect]>,
         condition: Condition,
-        after: &'static [Effect],
+        after: Box<[Effect]>,
     },
     RecruitAndDeployTroops {
         amount: NonZeroU8,
     },
     ResolveAll {
-        effects: &'static [Effect],
+        effects: Box<[Effect]>,
     },
     SignetRing,
     SpendSolari {
@@ -148,13 +148,13 @@ pub(crate) enum ComplexEffect {
     TrashSelf,
     When {
         condition: Condition,
-        effect: &'static [Effect],
+        effect: Box<[Effect]>,
     },
     Selectional(SelectionalEffect),
 }
 
 impl ComplexEffect {
-    pub(crate) const fn kind(self) -> EffectKind {
+    pub(crate) const fn kind(&self) -> EffectKind {
         match self {
             Self::Selectional(effect) => effect.kind(),
             _ => EffectKind::Regular,
@@ -241,7 +241,7 @@ impl ComplexEffect {
             },
             Self::ResolveAll { effects } => Effect::can_resolve_all_for(effects, seat, state, source)?,
             Self::SignetRing => {
-                Effect::can_resolve_all_for(state.player(seat)?.core().leader.metadata().signet_ring, seat, state, source)?
+                Effect::can_resolve_all_for(&state.player(seat)?.core().leader.metadata().signet_ring, seat, state, source)?
             }
             Self::SpendSolari { amount } => state.player(seat)?.core().solari >= amount.get(),
             Self::SpendSpice { amount } => state.player(seat)?.core().spice >= amount.get(),
@@ -276,9 +276,9 @@ impl ComplexEffect {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub(crate) enum SelectionalEffect {
-    ChooseOne { options: &'static [Effect] },
+    ChooseOne { options: Box<[Effect]> },
     DeployTroops { maximum: Option<NonZeroU8> },
     DiscardImperium { amount: NonZeroU8 },
     FactionImperiumToHand { zone: PersonalZone, faction: Faction },
@@ -289,7 +289,7 @@ pub(crate) enum SelectionalEffect {
 }
 
 impl SelectionalEffect {
-    pub(crate) const fn kind(self) -> EffectKind {
+    pub(crate) const fn kind(&self) -> EffectKind {
         match self {
             Self::TheVoice => EffectKind::Persistent,
             _ => EffectKind::Regular,
@@ -439,9 +439,9 @@ impl SelectionalEffect {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub(crate) struct PendingEffect {
-    pub(crate) effect: &'static ComplexEffect,
+    pub(crate) effect: ComplexEffect,
     pub(crate) source: EffectSource,
 }
 

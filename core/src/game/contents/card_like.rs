@@ -21,16 +21,16 @@ pub(crate) enum AcquireCost {
     Specimens(u8),
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct ImperiumMetadata {
     pub(crate) source: Source,
     pub(crate) factions: &'static [Faction],
     pub(crate) agent_icons: &'static [AgentIcon],
     pub(crate) placement_rules: &'static [Placement],
     pub(crate) acquire_cost: Option<AcquireCost>,
-    pub(crate) acquire_effects: &'static [Effect],
-    pub(crate) agent_effects: &'static [Effect],
-    pub(crate) reveal_effects: &'static [Effect],
+    pub(crate) acquire_effects: Box<[Effect]>,
+    pub(crate) agent_effects: Box<[Effect]>,
+    pub(crate) reveal_effects: Box<[Effect]>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -39,10 +39,10 @@ pub(crate) struct IntrigueMetadata {
     pub(crate) kind: &'static [IntrigueKind],
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct LeaderMetadata {
     pub(crate) source: Source,
-    pub(crate) signet_ring: &'static [Effect],
+    pub(crate) signet_ring: Box<[Effect]>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

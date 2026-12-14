@@ -82,7 +82,7 @@ pub(super) fn generate_locations() {
     let mut entries = Vec::with_capacity(locations.len());
     let mut previous_key = None;
     let mut metadata = String::from(
-        "impl Location {\n    pub(crate) const fn metadata(self) -> &'static LocationMetadata {\n        match self {\n",
+        "impl Location {\n    pub(crate) fn metadata(self) -> &'static LocationMetadata {\n        match self {\n",
     );
     for (index, location) in locations.iter().enumerate() {
         let id = location.id;
@@ -112,7 +112,8 @@ pub(super) fn generate_locations() {
             "{DATA_PATH}: entry_options must contain at least one option for {display_name} (ID {id})"
         );
         entries.push((id, format!("Id{id}")));
-        writeln!(metadata, "            Self::Id{id} => const {{ &LocationMetadata {{").unwrap();
+        writeln!(metadata, "            Self::Id{id} => {{").unwrap();
+        writeln!(metadata, "                static METADATA: std::sync::LazyLock<LocationMetadata> = std::sync::LazyLock::new(|| LocationMetadata {{").unwrap();
         writeln!(metadata, "                source: Source::{},", source_variant(source)).unwrap();
         writeln!(metadata, "                display_name: {display_name:?},").unwrap();
         writeln!(metadata, "                agent_icon: AgentIcon::{agent_icon:?},").unwrap();
@@ -126,7 +127,7 @@ pub(super) fn generate_locations() {
         );
         writeln!(metadata, "                required_influence: {influence},").unwrap();
         writeln!(metadata, "                limit_once_per_game: {},", location.limit_once_per_game).unwrap();
-        writeln!(metadata, "                entry_options: &[").unwrap();
+        writeln!(metadata, "                entry_options: Box::new([").unwrap();
         for option in &location.entry_options {
             let costs = option.costs.as_deref().map_or_else(|| "None".into(), |costs| {
                 format!("Some({})", effect_list(costs))
@@ -136,7 +137,7 @@ pub(super) fn generate_locations() {
             writeln!(metadata, "                        costs: {costs},").unwrap();
             writeln!(metadata, "                        rewards: {rewards},\n                    }},").unwrap();
         }
-        writeln!(metadata, "                ],\n            }} }},").unwrap();
+        writeln!(metadata, "                ]),\n                }});\n                &METADATA\n            }},").unwrap();
         previous_key = Some(key);
     }
     writeln!(metadata, "        }}\n    }}\n}}").unwrap();
@@ -150,7 +151,7 @@ pub(super) fn generate_locations() {
 }
 
 fn effect_list(effects: &[LocationEffect]) -> String {
-    let mut output = String::from("&[");
+    let mut output = String::from("Box::new([");
     for effect in effects {
         let (variant, amount) = match effect {
             LocationEffect::GainSolari { amount } => ("GainSolari", amount),
@@ -185,7 +186,7 @@ fn effect_list(effects: &[LocationEffect]) -> String {
         )
         .unwrap();
     }
-    output.push(']');
+    output.push_str("])");
     output
 }
 

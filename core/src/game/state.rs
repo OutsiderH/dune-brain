@@ -68,7 +68,7 @@ impl GameState {
         .ok_or(PlayerNotFound { seat })
     }
 
-    pub(crate) fn players(&self) -> impl Iterator<Item = &Player> + '_ {
+    pub(crate) fn players(&self) -> impl Iterator<Item = &Player> {
         PlayerSeat::BY_INDEX.into_iter().filter_map(|seat| self.player(seat).ok())
     }
 
@@ -114,6 +114,15 @@ impl GameState {
 
     pub(crate) fn locations(&self) -> &[LocationState] {
         &self.locations
+    }
+
+    pub(crate) fn board_agents(&self, seat: PlayerSeat) -> impl Iterator<Item = (usize, AgentKind)> {
+        self.locations().iter().enumerate().flat_map(move |(index, location)| {
+            location.tokens.iter().filter_map(move |token| match token {
+                LocationToken::Agent { seat: owner, kind } if *owner == seat => Some((index, *kind)),
+                _ => None,
+            })
+        })
     }
 }
 
@@ -265,9 +274,9 @@ pub(crate) struct PlayerCore {
     pub(crate) persuasion: u8,
     pub(crate) persuasion_spent: u8,
 
-    per_game_persistent_effects: Vec<&'static Effect>,
-    per_round_persistent_effects: Vec<&'static Effect>,
-    per_turn_persistent_effects: Vec<&'static Effect>,
+    per_game_persistent_effects: Vec<Effect>,
+    per_round_persistent_effects: Vec<Effect>,
+    per_turn_persistent_effects: Vec<Effect>,
 }
 
 impl PlayerCore {
@@ -281,20 +290,19 @@ impl PlayerCore {
         cards.iter().copied().chain(in_play.iter().map(|card| card.imperium))
     }
 
-    pub(crate) fn persistent_effects(&self) -> impl Iterator<Item = &'static Effect> {
+    pub(crate) fn persistent_effects(&self) -> impl Iterator<Item = &Effect> {
         self.per_game_persistent_effects
             .iter()
             .chain(&self.per_round_persistent_effects)
             .chain(&self.per_turn_persistent_effects)
             .chain(self.in_play.iter().flat_map(|card| card.persistent_effects.iter().flatten()))
-            .copied()
     }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 struct InPlayImperium {
     imperium: Imperium,
-    persistent_effects: Option<Vec<&'static Effect>>,
+    persistent_effects: Option<Vec<Effect>>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -326,7 +334,11 @@ impl FactionState {
         })
     }
 
-    pub(crate) fn adjust_influence(&mut self, seat: PlayerSeat, amount: NonZeroI8) -> Result<Box<[Effect]>, EffectResolveFailed> {
+    pub(crate) fn adjust_influence(
+        &mut self,
+        seat: PlayerSeat,
+        amount: NonZeroI8,
+    ) -> Result<Box<[Effect]>, EffectResolveFailed> {
         let influence = self
             .influence_track
             .get_mut(seat as usize)
@@ -368,6 +380,16 @@ pub(crate) struct LocationState {
 impl LocationState {
     pub(crate) const fn metadata(&self) -> &'static LocationMetadata {
         self.metadata
+    }
+
+    pub(crate) fn agent_occupancy(&self, seat: PlayerSeat) -> (bool, bool) {
+        let mut has_self_agent = false;
+        let mut has_enemy_agent = false;
+        for LocationToken::Agent { seat: owner, .. } in &self.tokens {
+            has_self_agent |= *owner == seat;
+            has_enemy_agent |= *owner != seat;
+        }
+        (has_self_agent, has_enemy_agent)
     }
 
     pub(crate) fn has_visited(&self, seat: PlayerSeat) -> bool {
